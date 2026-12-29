@@ -30,7 +30,8 @@ try {
         }));
         assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
         assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
-        assert.equal(await page.locator('header .site-identity img').getAttribute('src'), '/img/branding/logo+t-d.svg');
+        assert.equal(await page.locator('header .site-identity img').getAttribute('src'), '/img/branding/wordmark-dark.svg');
+        await page.waitForFunction(() => { const logo = document.querySelector('header .site-identity img'); return logo?.complete && logo.naturalWidth > 0; });
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
         await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();

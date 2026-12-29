@@ -136,7 +136,7 @@ const links = [
                 aria-label="Jelle Stekelenburg, home"
                 @click="menuOpen = false"
                 ><img
-                    src="/img/branding/logo+t-d.svg"
+                    src="/img/branding/wordmark-dark.svg"
                     alt="Jelle Stekelenburg"
                     width="528"
                     height="95"
@@ -457,7 +457,7 @@ const links = [
         <footer class="site-footer shell">
             <a href="#home" class="site-identity"
                 ><img
-                    src="/img/branding/logo+t-d.svg"
+                    src="/img/branding/wordmark-dark.svg"
                     alt="Jelle Stekelenburg"
                     width="528"
                     height="95" /></a
