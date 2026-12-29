@@ -46,7 +46,7 @@ function choose(index: number) {
     active.value = index;
 }
 onMounted(() => {
-    media = window.matchMedia('(min-width: 900px)');
+    media = window.matchMedia('(min-width: 1000px) and (min-height: 780px)');
     updateWidth();
     media.addEventListener('change', updateWidth);
 });

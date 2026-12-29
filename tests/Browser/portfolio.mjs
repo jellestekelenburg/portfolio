@@ -30,6 +30,9 @@ try {
         }));
         assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
         assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
+        assert.equal(await page.locator('header .site-identity img').getAttribute('src'), '/img/branding/logo+t-d.svg');
+        await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
+        await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
         await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();
         await page.waitForFunction(() => { const image = document.querySelector('.work-image img'); return image?.complete && image.naturalWidth > 0; });
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
@@ -75,6 +78,16 @@ try {
     assert.deepEqual(animationErrors, []);
     await motionPage.close();
     console.log('Motion canvas, pause/resume and principle explorer: passed');
+    const short = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
+    await short.goto(baseUrl);
+    await short.locator('.principle-stage').waitFor();
+    assert.equal(await short.locator('.principle-stage--scroll').count(), 0, 'Short viewport must not pin the accordion');
+    await short.getByRole('button', { name: 'Build for the next person.' }).click();
+    await short.getByText('Prefer explicit interfaces, clear boundaries', { exact: false }).waitFor();
+    assert.ok(await short.locator('#principle-panel-3').isVisible());
+    await short.screenshot({ path: `${screenshotDir}/portfolio-short-viewport.png` });
+    await short.close();
+    console.log('Short viewport accordion fallback and original brand: passed');
     const page = await browser.newPage();
     const response = await page.goto(`${baseUrl}/does-not-exist`);
     assert.equal(response.status(), 404);

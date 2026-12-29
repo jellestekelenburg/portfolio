@@ -100,12 +100,12 @@ const lineY = computed(() => [115, 210, 305, 398][props.active] ?? 115);
             </g>
             <path
                 :d="`M 330 ${lineY} H 365 L 393 ${lineY + 28} H 538`"
-                stroke="#29b65c"
+                stroke="#a8d62c"
                 stroke-dasharray="3 5"
                 stroke-width="1"
                 class="architecture-connector"
             />
-            <rect x="389" :y="lineY + 24" width="8" height="8" fill="#38db6a" />
+            <rect x="389" :y="lineY + 24" width="8" height="8" fill="#c6ff33" />
         </svg>
         <div class="architecture-caption">
             <span class="architecture-square" /> SYSTEM /

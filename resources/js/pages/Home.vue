@@ -55,16 +55,40 @@ const books = [
         number: '01',
     },
     {
-        title: 'Shoe Dog',
-        author: 'Phil Knight',
-        theme: 'Building through uncertainty',
+        title: 'The Scout Mindset',
+        author: 'Julia Galef',
+        theme: 'Seek truth over certainty',
         number: '02',
     },
     {
-        title: 'The Millionaire Next Door',
-        author: 'Thomas J. Stanley & William D. Danko',
-        theme: 'Long-term thinking',
+        title: 'Clear Thinking',
+        author: 'Shane Parrish',
+        theme: 'Better decisions under pressure',
         number: '03',
+    },
+    {
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        theme: 'Systems over goals',
+        number: '04',
+    },
+    {
+        title: 'Make It Stick',
+        author: 'Peter C. Brown, Henry L. Roediger III & Mark A. McDaniel',
+        theme: 'Learning that lasts',
+        number: '05',
+    },
+    {
+        title: 'How to Avoid a Climate Disaster',
+        author: 'Bill Gates',
+        theme: 'Thinking in systems',
+        number: '06',
+    },
+    {
+        title: 'The Psychology of Money',
+        author: 'Morgan Housel',
+        theme: 'Long-term judgment',
+        number: '07',
     },
 ];
 
@@ -111,10 +135,12 @@ const links = [
                 class="site-identity"
                 aria-label="Jelle Stekelenburg, home"
                 @click="menuOpen = false"
-                ><span class="identity-mark" aria-hidden="true"
-                    ><i /><i /><i /><i /></span
-                ><span>Jelle Stekelenburg</span></a
-            >
+                ><img
+                    src="/img/branding/logo+t-d.svg"
+                    alt="Jelle Stekelenburg"
+                    width="528"
+                    height="95"
+            /></a>
             <button
                 type="button"
                 class="menu-toggle"
@@ -355,10 +381,20 @@ const links = [
                 </div>
                 <div class="learning-list">
                     <div class="reading-intro">
-                        <span class="eyebrow">From my reading list</span>
+                        <span class="eyebrow"
+                            >A selection from my bookshelf</span
+                        >
                         <p>
                             Different perspectives,<br />
                             the same curiosity.
+                        </p>
+                        <p class="reading-reflection">
+                            Reading is how I challenge my own assumptions. I
+                            would rather change my mind when the evidence
+                            changes than defend an idea just because it is mine.
+                            Learning isn't about collecting information. It's
+                            about recalling, questioning and applying it when it
+                            matters.
                         </p>
                         <div class="reading-motif" aria-hidden="true">
                             <span
@@ -420,9 +456,11 @@ const links = [
         </main>
         <footer class="site-footer shell">
             <a href="#home" class="site-identity"
-                ><span class="identity-mark" aria-hidden="true"
-                    ><i /><i /><i /><i /></span
-                ><span>Jelle Stekelenburg</span></a
+                ><img
+                    src="/img/branding/logo+t-d.svg"
+                    alt="Jelle Stekelenburg"
+                    width="528"
+                    height="95" /></a
             ><span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
             <nav aria-label="Social links">
                 <a

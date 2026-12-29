@@ -94,7 +94,7 @@ function draw() {
                 1,
                 (front ? 0.91 : gain) * light * edge * fade,
             );
-            ctx.fillStyle = front && hero ? '#edf3ee' : '#22e66d';
+            ctx.fillStyle = front && hero ? '#edf3ee' : '#c6ff33';
             ctx.fillRect(
                 Math.round(x - square / 2),
                 Math.round(y - square / 2),
