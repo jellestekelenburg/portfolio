@@ -42,9 +42,9 @@ function draw() {
     const ax = width * (hero ? 0.46 : 0.37) + Math.sin(t * 0.25) * size * 0.035;
     const ay = height * (hero ? 0.66 : 0.67);
     const bx = width * (hero ? 0.84 : 0.73) + Math.cos(t * 0.18) * size * 0.06;
-    const by = height * (hero ? 0.39 : 0.44);
+    const by = height * (hero ? 0.55 : 0.5);
     const ar = size * (hero ? 0.38 : 0.44);
-    const br = size * (hero ? 0.5 : 0.48);
+    const br = size * (hero ? 0.47 : 0.46);
     const gain = 0.65 + progress * 0.45;
 
     for (let y = step / 2; y < height; y += step) {

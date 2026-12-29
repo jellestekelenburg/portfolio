@@ -30,6 +30,9 @@ try {
         }));
         assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
         assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
+        await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => { const image = document.querySelector('.work-image img'); return image?.complete && image.naturalWidth > 0; });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
         await page.getByRole('button', { name: 'Critical', exact: true }).click();
         await page.getByText('Authorization, payment or data integrity', { exact: true }).waitFor();
@@ -61,13 +64,13 @@ try {
     await motionPage.waitForTimeout(180);
     assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
     await motionPage.getByRole('button', { name: 'Resume decorative motion' }).click();
-    await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('.hero-line > span')).opacity === '1');
+    await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
     await motionPage.locator('.principle-stage').evaluate((stage) => {
         const top = stage.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top: top + (stage.offsetHeight - window.innerHeight) * 0.7, behavior: 'instant' });
     });
-    await motionPage.waitForFunction(() => document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true');
+    await motionPage.waitForFunction(() => { const panel = document.querySelector('#principle-panel-2'); return document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('.principle-panel').length === 1 && panel && getComputedStyle(panel).opacity === '1'; });
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
     assert.deepEqual(animationErrors, []);
     await motionPage.close();

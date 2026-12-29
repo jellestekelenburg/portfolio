@@ -68,7 +68,7 @@ const lineY = computed(() => [115, 210, 305, 398][props.active] ?? 115);
 <template>
     <div class="architecture-visual" aria-hidden="true">
         <svg
-            viewBox="0 0 540 500"
+            viewBox="0 0 540 540"
             class="architecture-svg"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"

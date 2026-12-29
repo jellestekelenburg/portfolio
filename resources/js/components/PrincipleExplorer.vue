@@ -83,8 +83,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', updateWidth));
                             :aria-controls="`principle-panel-${index}`"
                             @click="choose(index)"
                         >
-                            <span>{{ principle.title }}</span
-                            ><span
+                            <span>{{ principle.title }}</span><span
                                 class="principle-indicator"
                                 aria-hidden="true"
                                 >{{ active === index ? '−' : '+' }}</span
