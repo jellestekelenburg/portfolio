@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+const require = createRequire(process.env.PORTFOLIO_BROWSER_PACKAGE || import.meta.url);
+const { chromium } = require('playwright');
+const baseUrl = process.env.PORTFOLIO_URL || 'http://127.0.0.1:8000';
+const screenshotDir = process.env.PORTFOLIO_SCREENSHOTS || 'artifacts';
+await mkdir(screenshotDir, { recursive: true });
+
+const browser = await chromium.launch({ headless: true });
+try {
+    for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+        const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        page.on('response', (response) => {
+            if (response.status() >= 400 && response.url().startsWith(baseUrl)) {
+                errors.push(`${response.status()} ${response.url()}`);
+            }
+        });
+        const response = await page.goto(baseUrl);
+        assert.equal(response.status(), 200);
+        await page.getByRole('heading', { name: 'Build for the moments that matter.' }).waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        const layout = await page.evaluate(() => ({
+            width: document.documentElement.scrollWidth,
+            viewport: window.innerWidth,
+            fontsLoaded: document.fonts.check('400 24px Playfair Display') && document.fonts.check('400 16px DM Sans'),
+        }));
+        assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
+        assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
+        await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
+        await page.getByRole('button', { name: 'Critical', exact: true }).click();
+        await page.getByText('Authorization, payment or data integrity', { exact: true }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Critical', exact: true }).getAttribute('aria-pressed'), 'true');
+        await page.getByRole('button', { name: 'Small', exact: true }).click();
+        await page.getByText('A text or spacing change', { exact: true }).waitFor();
+        await page.getByRole('link', { name: 'Learning', exact: true }).click();
+        assert.ok(page.url().endsWith('#learning'));
+        assert.deepEqual(errors, []);
+        await page.close();
+        console.log(`Portfolio ${viewport.width}px: passed`);
+    }
+    const page = await browser.newPage();
+    const response = await page.goto(`${baseUrl}/does-not-exist`);
+    assert.equal(response.status(), 404);
+    await page.getByRole('heading', { name: 'A missing piece.' }).waitFor();
+    assert.equal(await page.getByRole('link').count(), 1);
+    assert.equal(await page.getByRole('link', { name: 'Back to home' }).getAttribute('href'), '/');
+    console.log('404 and safe navigation: passed');
+} finally {
+    await browser.close();
+}

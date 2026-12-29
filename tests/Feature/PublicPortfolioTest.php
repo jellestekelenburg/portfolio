@@ -1,0 +1,29 @@
+<?php
+
+use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    $this->withoutVite();
+});
+
+it('serves the public engineering portfolio with meaningful metadata', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('AI-native software engineer')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Home')
+            ->where('seo.siteName', 'Jelle Stekelenburg')
+            ->where('seo.description', 'Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking.'));
+});
+
+it('returns a proper not-found page for unknown and removed authentication routes', function (string $path) {
+    $this->get($path)
+        ->assertNotFound()
+        ->assertInertia(fn (Assert $page) => $page->component('NotFound'));
+})->with(['/missing-page', '/login', '/register', '/forgot-password']);
+
+it('does not expose authentication or private storage endpoints', function () {
+    expect(app('router')->getRoutes()->hasNamedRoute('register'))->toBeFalse()
+        ->and(app('router')->getRoutes()->hasNamedRoute('login'))->toBeFalse()
+        ->and(app('router')->getRoutes()->hasNamedRoute('storage.local.upload'))->toBeFalse();
+});

@@ -1,16 +1,10 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import Lenis from 'lenis';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
-import CustomCursor from '@/components/ui/CustomCursor.vue';
-import { useTheme } from '@/composables/useTheme';
-new Lenis({
-    autoRaf: true,
-});
-import 'lenis/dist/lenis.css';
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+const appName = 'Jelle Stekelenburg';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -20,13 +14,9 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({
-            render: () => h('div', [h(App, props), h(CustomCursor)]),
-        })
+        createApp({ render: () => h(App, props) })
             .use(plugin)
             .mount(el);
     },
-    progress: {
-        color: '#4B5563',
-    },
-}).then(() => useTheme().setThemeOnLoad());
+    progress: { color: '#c9e78b' },
+});

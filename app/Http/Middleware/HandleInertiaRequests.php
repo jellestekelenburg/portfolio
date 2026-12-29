@@ -35,28 +35,24 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $siteName = config('app.name', 'Jelle Stekelenburg');
-        $description = 'Jelle Stekelenburg is a developer from the Netherlands focused on building fast, modern, and user-friendly web experiences.';
+        $siteName = 'Jelle Stekelenburg';
+        $description = 'Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking.';
 
         return [
             ...parent::share($request),
             'name' => $siteName,
-            'auth' => [
-                'user' => $request->user(),
-            ],
             'seo' => [
                 'siteName' => $siteName,
                 'description' => $description,
                 'url' => $request->url(),
                 'image' => asset('img/og.webp'),
                 'imageType' => 'image/webp',
-                'imageWidth' => 1000,
-                'imageHeight' => 743,
+                'imageWidth' => 1200,
+                'imageHeight' => 630,
                 'imageAlt' => $siteName,
                 'locale' => 'en_US',
                 'twitterCard' => 'summary_large_image',
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 }

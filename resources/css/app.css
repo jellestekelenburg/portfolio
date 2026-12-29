@@ -1,5 +1,49 @@
 @import 'tailwindcss';
 @import './components/hero.css';
+@import './components/portfolio.css';
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('/fonts/dm-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'DM Sans';
+    src: url('/fonts/dm-bold.woff') format('woff');
+    font-weight: 600 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair-italic.woff') format('woff');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('/fonts/space-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('/fonts/space-bold.woff') format('woff');
+    font-weight: 600 800;
+    font-style: normal;
+    font-display: swap;
+}
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @theme {
@@ -40,14 +84,14 @@
     @apply mx-auto max-w-6xl px-6 lg:px-8;
 }
 
-body,
-html {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-}
-
 html {
     scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
 
 .grain-overlay {
