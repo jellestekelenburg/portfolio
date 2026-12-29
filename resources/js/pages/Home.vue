@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-    ArrowDown,
-    ArrowUpRight,
-    Github,
-    Menu,
-    Pause,
-    Play,
-    X,
-} from 'lucide-vue-next';
+import { ArrowUpRight, Github, Menu, Pause, Play, X } from 'lucide-vue-next';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
@@ -15,6 +7,7 @@ import ChangeRisk from '@/components/ChangeRisk.vue';
 import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
 import ScrollWords from '@/components/ScrollWords.vue';
 import SystemsGrid from '@/components/SystemsGrid.vue';
+import { Button } from '@/components/ui/button';
 
 const principles = [
     {
@@ -235,10 +228,13 @@ const links = [
                             duration: reduce ? 0 : 0.7,
                             delay: reduce ? 0 : 0.54,
                         }"
-                        ><a class="primary-link" href="#approach"
-                            >Explore my approach
-                            <ArrowDown :size="20" aria-hidden="true" /></a
-                    ></motion.div>
+                        ><Button
+                            class="source-primary"
+                            href="#approach"
+                            variant="default"
+                            >Explore my approach</Button
+                        ></motion.div
+                    >
                 </div>
                 <button
                     v-if="!reduce"
@@ -446,11 +442,12 @@ const links = [
                         workflows or simply exchanging ideas? I'd love to hear
                         from you.
                     </p>
-                    <a
-                        class="primary-link"
+                    <Button
+                        class="source-primary"
                         href="mailto:jellemaarten02@gmail.com"
-                        >Say hello <ArrowUpRight :size="20" aria-hidden="true"
-                    /></a>
+                        variant="default"
+                        >Say hello</Button
+                    >
                 </div>
             </section>
         </main>

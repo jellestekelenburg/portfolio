@@ -1215,3 +1215,48 @@
     letter-spacing: normal;
     margin-top: 23px;
 }
+
+/* Keep the original 25-pixel bolt and stepped text reveal. Only its new
+   portfolio dimensions, typography and surface are overridden here. */
+.engineering-site .button-pixel-bolt.source-primary {
+    --pixel-bolt-size: 4rem;
+    display: inline-grid;
+    width: max-content;
+    max-width: 100%;
+    height: var(--pixel-bolt-size);
+    min-height: var(--pixel-bolt-size);
+    margin-top: 32px;
+    padding: 0;
+    color: #111507;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: none;
+    line-height: 1.15;
+}
+.engineering-site .source-primary .button-pixel-bolt__bg-mid,
+.engineering-site .source-primary .button-pixel-bolt__pixel {
+    background: var(--accent-bright);
+}
+.engineering-site .source-primary .button-pixel-bolt__bg-mid {
+    border-radius: 7px 0 0 7px;
+}
+.engineering-site .source-primary .button-pixel-bolt__inner {
+    padding: 0 calc(var(--pixel-bolt-size) + 10px) 0 23px;
+    min-height: var(--pixel-bolt-size);
+}
+.engineering-site .source-primary .button-pixel-bolt__text,
+.engineering-site .source-primary .button-pixel-bolt__inner::after {
+    color: #111507;
+    text-transform: none;
+}
+@media (max-width: 620px) {
+    .engineering-site .button-pixel-bolt.source-primary {
+        --pixel-bolt-size: 3.25rem;
+        margin-top: 26px;
+        font-size: 15px;
+    }
+    .engineering-site .source-primary .button-pixel-bolt__inner {
+        padding-inline: 18px calc(var(--pixel-bolt-size) + 8px);
+    }
+}

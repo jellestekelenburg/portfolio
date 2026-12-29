@@ -70,6 +70,17 @@ try {
     await motionPage.getByRole('button', { name: 'Resume decorative motion' }).click();
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
+    const primaryButton = motionPage.getByRole('link', { name: 'Explore my approach' });
+    const pixelCount = await primaryButton.locator('.button-pixel-bolt__pixel').count();
+    assert.equal(pixelCount, 25, 'Original pixel-bolt animation must remain intact');
+    const offPixels = () => primaryButton.locator('.button-pixel-bolt__pixel').evaluateAll((pixels) => pixels.filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length);
+    assert.equal(await offPixels(), 1);
+    await primaryButton.hover();
+    await motionPage.waitForFunction(() => { const pixels = document.querySelectorAll('.hero-content .button-pixel-bolt__pixel'); return [...pixels].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 14; });
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-pixel-button-hover.png` });
+    await motionPage.mouse.move(2, 2);
+    await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-content .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 1);
+
     await motionPage.locator('.principle-stage').evaluate((stage) => {
         const top = stage.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({ top: top + (stage.offsetHeight - window.innerHeight) * 0.7, behavior: 'instant' });
