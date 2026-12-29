@@ -1,30 +1,46 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUpRight } from 'lucide-vue-next';
+import {
+    ArrowDown,
+    ArrowUpRight,
+    Github,
+    Menu,
+    Pause,
+    Play,
+    X,
+} from 'lucide-vue-next';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
+import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
 import ChangeRisk from '@/components/ChangeRisk.vue';
+import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
+import ScrollWords from '@/components/ScrollWords.vue';
 import SystemsGrid from '@/components/SystemsGrid.vue';
 
 const principles = [
     {
         number: '01',
+        label: 'Security',
         title: 'Security is a starting point.',
         text: 'Think in trust boundaries, least privilege and explicit authorization. A secure system should not depend on everybody remembering every rule.',
         keywords: 'Authorization / data protection / threat modelling',
     },
     {
         number: '02',
+        label: 'Reliability',
         title: 'Make reliability deliberate.',
         text: 'Design for things going wrong: concurrent requests, partial failure, retries and sudden load. Correctness is more important than a clever shortcut.',
         keywords: 'Transactions / idempotency / load balancing',
     },
     {
         number: '03',
+        label: 'Judgment',
         title: 'Use intelligence with judgment.',
         text: 'AI is an integral part of how I work. I use it to explore, implement and challenge solutions while keeping responsibility for the architecture and the outcome.',
         keywords: 'Agentic development / verification / code review',
     },
     {
         number: '04',
+        label: 'Longevity',
         title: 'Build for the next person.',
         text: 'Prefer explicit interfaces, clear boundaries and ordinary solutions that remain understandable as a codebase grows. Software should outlive the tools that built it.',
         keywords: 'Maintainability / typed interfaces / observability',
@@ -62,6 +78,23 @@ const tools = [
     'AWS',
     'Git',
 ];
+
+const menuOpen = ref(false);
+const motionPaused = ref(false);
+const hero = ref<HTMLElement | null>(null);
+const reduce = useReducedMotion();
+const { scrollYProgress } = useScroll({
+    target: hero,
+    offset: ['start start', 'end start'],
+});
+const visualY = useTransform(scrollYProgress, [0, 1], [0, 110]);
+const visualOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 0.72, 0]);
+const titleLines = ['Build for the', 'moments that', 'matter.'];
+const links = [
+    { label: 'Approach', href: '#approach' },
+    { label: 'Work', href: '#work' },
+    { label: 'Learning', href: '#learning' },
+];
 </script>
 
 <template>
@@ -72,107 +105,203 @@ const tools = [
             image-alt="Jelle Stekelenburg"
         />
         <a class="skip-link" href="#main">Skip to content</a>
-        <header class="site-header shell">
+        <header class="site-header" @keydown.esc="menuOpen = false">
             <a
                 href="#home"
                 class="site-identity"
                 aria-label="Jelle Stekelenburg, home"
+                @click="menuOpen = false"
                 ><span class="identity-mark" aria-hidden="true"
                     ><i /><i /><i /><i /></span
-                ><span
-                    >Jelle<br />Stekelenburg<span class="identity-dot"
-                        >.</span
-                    ></span
-                ></a
+                ><span>Jelle Stekelenburg</span></a
             >
-            <nav aria-label="Main navigation" class="site-nav">
-                <a href="#approach">Approach</a><a href="#learning">Learning</a
-                ><a href="#contact"
-                    >Contact <ArrowUpRight :size="14" aria-hidden="true"
+            <button
+                type="button"
+                class="menu-toggle"
+                :aria-expanded="menuOpen"
+                aria-controls="main-navigation"
+                :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+                @click="menuOpen = !menuOpen"
+            >
+                <X v-if="menuOpen" :size="25" /><Menu v-else :size="25" />
+            </button>
+            <nav
+                id="main-navigation"
+                aria-label="Main navigation"
+                :class="['site-nav', { 'is-open': menuOpen }]"
+            >
+                <a
+                    v-for="link in links"
+                    :key="link.href"
+                    :href="link.href"
+                    @click="menuOpen = false"
+                    >{{ link.label }}</a
+                >
+                <a
+                    href="https://github.com/jellestekelenburg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    class="nav-github"
+                    ><Github :size="21"
+                /></a>
+                <a href="#contact" class="nav-contact" @click="menuOpen = false"
+                    >Contact <ArrowUpRight :size="15" aria-hidden="true"
                 /></a>
             </nav>
         </header>
         <main id="main">
-            <section id="home" class="hero shell">
-                <div class="hero-label eyebrow">
-                    <span class="status-square" /> Independent thinking.
-                    Software engineering.
-                </div>
-                <div class="hero-layout">
-                    <div class="hero-content">
-                        <h1>
-                            Build for<br />the moments<br /><em
-                                >that matter.</em
-                            >
-                        </h1>
-                        <p class="hero-lede">
-                            I'm Jelle, an AI-native software engineer focused on
-                            mission-critical software, secure architecture and
-                            systems designed to last.
-                        </p>
-                        <a class="primary-link" href="#approach"
+            <section id="home" ref="hero" class="hero">
+                <motion.div
+                    class="hero-art"
+                    :style="{
+                        y: reduce || motionPaused ? 0 : visualY,
+                        opacity: reduce || motionPaused ? 1 : visualOpacity,
+                    }"
+                    aria-hidden="true"
+                    ><SystemsGrid :paused="motionPaused"
+                /></motion.div>
+                <div class="hero-content shell">
+                    <h1 class="hero-heading">
+                        <span class="sr-only"
+                            >Build for the moments that matter.</span
+                        >
+                        <span
+                            v-for="(line, index) in titleLines"
+                            :key="line"
+                            class="hero-line"
+                            aria-hidden="true"
+                            ><motion.span
+                                :initial="
+                                    reduce ? false : { y: '108%', opacity: 0 }
+                                "
+                                :animate="{ y: '0%', opacity: 1 }"
+                                :transition="{
+                                    duration: reduce ? 0 : 0.82,
+                                    delay: reduce ? 0 : index * 0.11,
+                                    ease: [0.2, 0.8, 0.2, 1],
+                                }"
+                                :class="{ 'accent-line': index === 2 }"
+                                >{{ line }}
+                                <span
+                                    v-if="index === 2"
+                                    class="pixel-sign"
+                                    aria-hidden="true"
+                                    ><i /><i /><i /><i /><i /></span></motion.span
+                        ></span>
+                    </h1>
+                    <motion.p
+                        class="hero-lede"
+                        :initial="reduce ? false : { opacity: 0, y: 12 }"
+                        :animate="{ opacity: 1, y: 0 }"
+                        :transition="{
+                            duration: reduce ? 0 : 0.7,
+                            delay: reduce ? 0 : 0.42,
+                        }"
+                        >I'm Jelle, an AI-native software engineer focused on
+                        mission-critical software, secure architecture and
+                        systems designed to last.</motion.p
+                    >
+                    <motion.div
+                        :initial="reduce ? false : { opacity: 0, y: 10 }"
+                        :animate="{ opacity: 1, y: 0 }"
+                        :transition="{
+                            duration: reduce ? 0 : 0.7,
+                            delay: reduce ? 0 : 0.54,
+                        }"
+                        ><a class="primary-link" href="#approach"
                             >Explore my approach
-                            <ArrowDown :size="17" aria-hidden="true"
-                        /></a>
-                    </div>
-                    <SystemsGrid />
+                            <ArrowDown :size="20" aria-hidden="true" /></a
+                    ></motion.div>
                 </div>
-                <div class="hero-end eyebrow">
-                    <span>Based in the Netherlands</span
-                    ><span>01 — The work behind the work</span>
+                <button
+                    v-if="!reduce"
+                    class="motion-control"
+                    type="button"
+                    :aria-pressed="motionPaused"
+                    :aria-label="
+                        motionPaused
+                            ? 'Resume decorative motion'
+                            : 'Pause decorative motion'
+                    "
+                    @click="motionPaused = !motionPaused"
+                >
+                    <Play v-if="motionPaused" :size="13" /><Pause
+                        v-else
+                        :size="13"
+                    /><span>Motion {{ motionPaused ? 'off' : 'on' }}</span>
+                </button>
+            </section>
+            <section id="approach" class="manifesto">
+                <div class="manifesto-surface" aria-hidden="true" />
+                <div class="manifesto-content shell">
+                    <motion.h2
+                        class="display-title"
+                        :initial="reduce ? false : { opacity: 0, y: 34 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :viewport="{ once: true, amount: 0.4 }"
+                        :transition="{
+                            duration: reduce ? 0 : 0.85,
+                            ease: [0.22, 1, 0.36, 1],
+                        }"
+                        >Good software<br />is <em>quiet.</em>
+                        <span class="pixel-sign" aria-hidden="true"
+                            ><i /><i /><i /><i /><i /></span
+                    ></motion.h2>
+                    <ScrollWords
+                        text="The best systems are often the ones nobody has to think about. I care about what happens beneath the interface: how data moves, how systems fail, and what it takes to keep them dependable."
+                    />
                 </div>
             </section>
-            <section id="approach" class="shell editorial-section">
-                <div class="section-index eyebrow">
-                    <span>01 / Engineering</span
-                    ><span>Principles over tools</span>
+            <section class="principles-section">
+                <div class="chapter-heading shell">
+                    <motion.h2
+                        class="display-title"
+                        :initial="reduce ? false : { opacity: 0, y: 28 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :viewport="{ once: true, amount: 0.35 }"
+                        :transition="{ duration: reduce ? 0 : 0.7 }"
+                        >My engineering<br /><em>principles.</em>
+                        <span
+                            class="pixel-sign pixel-sign--small"
+                            aria-hidden="true"
+                            ><i /><i /><i /><i /><i /></span
+                    ></motion.h2>
                 </div>
-                <div class="section-intro">
-                    <h2>Good software<br />is <em>quiet.</em></h2>
-                    <p class="section-lede">
-                        The best systems are often the ones nobody has to think
-                        about. I care about what happens beneath the interface:
-                        how data moves, how systems fail, and what it takes to
-                        keep them dependable.
-                    </p>
-                </div>
-                <div class="principles">
-                    <article
-                        v-for="principle in principles"
-                        :key="principle.number"
-                        class="principle-row"
-                    >
-                        <span class="eyebrow principle-number">{{
-                            principle.number
-                        }}</span>
-                        <h3>{{ principle.title }}</h3>
-                        <div>
-                            <p>{{ principle.text }}</p>
-                            <p class="keywords">{{ principle.keywords }}</p>
-                        </div>
-                    </article>
-                </div>
+                <PrincipleExplorer :principles="principles" />
                 <ChangeRisk />
             </section>
-            <section class="shell editorial-section work-section" id="work">
-                <div class="section-index eyebrow">
-                    <span>02 / Practice</span><span>Learning by building</span>
-                </div>
-                <div class="section-intro">
-                    <h2>Ideas into<br /><em>systems.</em></h2>
-                    <p class="section-lede">
-                        Much of engineering happens outside a public portfolio.
-                        Personal projects give me a place to explore how systems
-                        work at a deeper level, from architecture to the details
-                        that make a product useful.
-                    </p>
+            <section id="work" class="work-section">
+                <div class="split-intro shell">
+                    <div aria-hidden="true" class="side-pattern" />
+                    <div>
+                        <motion.h2
+                            class="display-title"
+                            :initial="reduce ? false : { opacity: 0, y: 28 }"
+                            :while-in-view="{ opacity: 1, y: 0 }"
+                            :viewport="{ once: true, amount: 0.4 }"
+                            :transition="{ duration: reduce ? 0 : 0.75 }"
+                            >Ideas into<br /><em>systems.</em></motion.h2
+                        >
+                        <p class="section-lede">
+                            Much of engineering happens outside a public
+                            portfolio. Personal projects give me a place to
+                            explore how systems work at a deeper level, from
+                            architecture to the details that make a product
+                            useful.
+                        </p>
+                    </div>
                 </div>
                 <article class="work-feature">
                     <div class="work-image">
-                        <img
+                        <motion.img
                             src="/img/file-manager.webp"
                             alt="Nuvio file management application interface"
                             loading="lazy"
+                            :initial="reduce ? false : { opacity: 0.4, y: 20 }"
+                            :while-in-view="{ opacity: 1, y: 0 }"
+                            :viewport="{ once: true, amount: 0.25 }"
+                            :transition="{ duration: reduce ? 0 : 0.8 }"
                         />
                     </div>
                     <div class="work-copy">
@@ -192,27 +321,31 @@ const tools = [
                             target="_blank"
                             rel="noopener noreferrer"
                             >Source code
-                            <ArrowUpRight :size="18" aria-hidden="true"
+                            <ArrowUpRight :size="19" aria-hidden="true"
                         /></a>
                     </div>
                 </article>
-                <div class="tool-line">
+                <div class="tool-line shell">
                     <p class="eyebrow">My day-to-day toolkit</p>
                     <ul aria-label="Engineering tools">
                         <li v-for="tool in tools" :key="tool">{{ tool }}</li>
                     </ul>
                 </div>
             </section>
-            <section
-                id="learning"
-                class="shell editorial-section learning-section"
-            >
-                <div class="section-index eyebrow">
-                    <span>03 / Beyond the code</span
-                    ><span>Always a student</span>
-                </div>
-                <div class="section-intro">
-                    <h2>Stay<br /><em>curious.</em></h2>
+            <section id="learning" class="learning-section">
+                <div class="chapter-heading learning-heading shell">
+                    <motion.h2
+                        class="display-title"
+                        :initial="reduce ? false : { opacity: 0, y: 28 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :viewport="{ once: true, amount: 0.35 }"
+                        :transition="{ duration: reduce ? 0 : 0.7 }"
+                        >Stay <em>curious.</em>
+                        <span
+                            class="pixel-sign pixel-sign--small"
+                            aria-hidden="true"
+                            ><i /><i /><i /><i /><i /></span
+                    ></motion.h2>
                     <p class="section-lede">
                         I enjoy learning beyond my own field. Books on business,
                         biographies and decision-making remind me that
@@ -220,69 +353,88 @@ const tools = [
                         things we choose to build.
                     </p>
                 </div>
-                <div class="reading-intro">
-                    <span class="eyebrow">From my reading list</span>
-                    <p>Different perspectives, the same curiosity.</p>
-                </div>
-                <div class="reading-shelf">
-                    <article
-                        v-for="book in books"
-                        :key="book.title"
-                        class="book"
-                    >
-                        <div class="book-cover" aria-hidden="true">
-                            <span>JS / READING</span>
-                            <div>{{ book.title }}</div>
-                            <span class="book-number">{{ book.number }}</span>
+                <div class="learning-list">
+                    <div class="reading-intro">
+                        <span class="eyebrow">From my reading list</span>
+                        <p>
+                            Different perspectives,<br />
+                            the same curiosity.
+                        </p>
+                        <div class="reading-motif" aria-hidden="true">
+                            <span
+                                v-for="n in 35"
+                                :key="n"
+                                :class="{
+                                    'is-lit':
+                                        n === 10 ||
+                                        n === 11 ||
+                                        n === 17 ||
+                                        n === 18 ||
+                                        n === 24 ||
+                                        n === 25,
+                                }"
+                            />
                         </div>
-                        <div class="book-meta">
-                            <h3>{{ book.title }}</h3>
-                            <p>{{ book.author }}</p>
-                            <span class="eyebrow">{{ book.theme }}</span>
-                        </div>
-                    </article>
+                    </div>
+                    <div class="reading-rows">
+                        <article
+                            v-for="book in books"
+                            :key="book.title"
+                            class="reading-row"
+                        >
+                            <span class="eyebrow">{{ book.number }}</span>
+                            <div>
+                                <h3>{{ book.title }}</h3>
+                                <p>{{ book.author }}</p>
+                            </div>
+                            <span class="book-theme">{{ book.theme }}</span>
+                        </article>
+                    </div>
                 </div>
             </section>
-            <section
-                id="contact"
-                class="shell editorial-section contact-section"
-            >
-                <div class="section-index eyebrow">
-                    <span>04 / Connections</span
-                    ><span>Good conversations welcome</span>
+            <section id="contact" class="contact-section">
+                <div class="contact-art" aria-hidden="true">
+                    <SystemsGrid variant="contact" :paused="motionPaused" />
                 </div>
-                <div class="contact-layout">
-                    <div>
-                        <h2>Let's think<br /><em>together.</em></h2>
-                        <p>
-                            Interested in building reliable software, thoughtful
-                            AI workflows or simply exchanging ideas? I'd love to
-                            hear from you.
-                        </p>
-                        <a
-                            class="primary-link"
-                            href="mailto:jellemaarten02@gmail.com"
-                            >Say hello
-                            <ArrowUpRight :size="18" aria-hidden="true"
-                        /></a>
-                    </div>
-                    <SystemsGrid :intensity="0.7" />
+                <div class="contact-layout shell">
+                    <motion.h2
+                        class="display-title"
+                        :initial="reduce ? false : { opacity: 0, y: 25 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :viewport="{ once: true, amount: 0.4 }"
+                        :transition="{ duration: reduce ? 0 : 0.75 }"
+                        >Let's think<br /><em>together.</em></motion.h2
+                    >
+                    <p>
+                        Interested in building reliable software, thoughtful AI
+                        workflows or simply exchanging ideas? I'd love to hear
+                        from you.
+                    </p>
+                    <a
+                        class="primary-link"
+                        href="mailto:jellemaarten02@gmail.com"
+                        >Say hello <ArrowUpRight :size="20" aria-hidden="true"
+                    /></a>
                 </div>
             </section>
         </main>
-        <footer class="shell site-footer">
-            <span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
+        <footer class="site-footer shell">
+            <a href="#home" class="site-identity"
+                ><span class="identity-mark" aria-hidden="true"
+                    ><i /><i /><i /><i /></span
+                ><span>Jelle Stekelenburg</span></a
+            ><span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
             <nav aria-label="Social links">
                 <a
                     href="https://github.com/jellestekelenburg"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >GitHub <ArrowUpRight :size="13" aria-hidden="true" /></a
+                    >GitHub <ArrowUpRight :size="14" aria-hidden="true" /></a
                 ><a
                     href="https://www.linkedin.com/in/jelle-stekelenburg/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >LinkedIn <ArrowUpRight :size="13" aria-hidden="true" /></a
+                    >LinkedIn <ArrowUpRight :size="14" aria-hidden="true" /></a
                 ><a href="#home">Back to top ↑</a>
             </nav>
         </footer>

@@ -10,7 +10,7 @@
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101210">
+    <meta name="theme-color" content="#030303">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="preload" href="{{ asset('fonts/playfair-regular.woff') }}" as="font" type="font/woff" crossorigin>

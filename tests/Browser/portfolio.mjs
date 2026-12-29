@@ -26,7 +26,7 @@ try {
         const layout = await page.evaluate(() => ({
             width: document.documentElement.scrollWidth,
             viewport: window.innerWidth,
-            fontsLoaded: document.fonts.check('400 24px Playfair Display') && document.fonts.check('400 16px DM Sans'),
+            fontsLoaded: document.fonts.check('400 24px DM Sans') && document.fonts.check('400 16px DM Sans'),
         }));
         assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
         assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
@@ -36,12 +36,42 @@ try {
         assert.equal(await page.getByRole('button', { name: 'Critical', exact: true }).getAttribute('aria-pressed'), 'true');
         await page.getByRole('button', { name: 'Small', exact: true }).click();
         await page.getByText('A text or spacing change', { exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Make reliability deliberate.' }).click();
+        await page.getByText('Design for things going wrong:', { exact: false }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Make reliability deliberate.' }).getAttribute('aria-expanded'), 'true');
+        if (viewport.width < 621) await page.getByRole('button', { name: 'Open menu' }).click();
         await page.getByRole('link', { name: 'Learning', exact: true }).click();
         assert.ok(page.url().endsWith('#learning'));
         assert.deepEqual(errors, []);
         await page.close();
         console.log(`Portfolio ${viewport.width}px: passed`);
     }
+    const motionPage = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+    const animationErrors = [];
+    motionPage.on('pageerror', (error) => animationErrors.push(error.message));
+    await motionPage.goto(baseUrl);
+    await motionPage.getByRole('heading', { name: 'Build for the moments that matter.' }).waitFor();
+    await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); return canvas && canvas.width > 1 && canvas.height > 1; });
+    await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; return data.some((value, i) => i % 4 === 3 && value > 0); });
+    const before = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
+    await motionPage.waitForFunction((previous) => document.querySelector('.systems-field--hero').toDataURL() !== previous, before);
+    await motionPage.getByRole('button', { name: 'Pause decorative motion' }).click();
+    assert.equal(await motionPage.getByRole('button', { name: 'Resume decorative motion' }).getAttribute('aria-pressed'), 'true');
+    const frozen = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
+    await motionPage.waitForTimeout(180);
+    assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
+    await motionPage.getByRole('button', { name: 'Resume decorative motion' }).click();
+    await motionPage.waitForFunction(() => getComputedStyle(document.querySelector('.hero-line > span')).opacity === '1');
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
+    await motionPage.locator('.principle-stage').evaluate((stage) => {
+        const top = stage.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + (stage.offsetHeight - window.innerHeight) * 0.7, behavior: 'instant' });
+    });
+    await motionPage.waitForFunction(() => document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true');
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
+    assert.deepEqual(animationErrors, []);
+    await motionPage.close();
+    console.log('Motion canvas, pause/resume and principle explorer: passed');
     const page = await browser.newPage();
     const response = await page.goto(`${baseUrl}/does-not-exist`);
     assert.equal(response.status(), 404);

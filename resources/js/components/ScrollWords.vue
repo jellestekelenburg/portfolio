@@ -1,0 +1,39 @@
+<script setup lang="ts">
+import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion-v';
+import { computed, ref } from 'vue';
+
+const props = defineProps<{ text: string }>();
+const element = ref<HTMLElement | null>(null);
+const reducedMotion = useReducedMotion();
+const words = computed(() => props.text.split(' '));
+const progress = ref(0);
+const { scrollYProgress } = useScroll({
+    target: element,
+    offset: ['start 90%', 'end 38%'],
+});
+useMotionValueEvent(scrollYProgress, 'change', (value) => {
+    progress.value = value;
+});
+
+function opacity(index: number) {
+    if (reducedMotion.value) return 1;
+    const threshold = index / Math.max(1, words.value.length);
+    return (
+        0.32 +
+        0.68 * Math.max(0, Math.min(1, (progress.value - threshold) * 8 + 0.12))
+    );
+}
+</script>
+
+<template>
+    <p ref="element" class="scroll-words">
+        <span class="sr-only">{{ text }}</span>
+        <span
+            v-for="(word, index) in words"
+            :key="index"
+            aria-hidden="true"
+            :style="{ opacity: opacity(index) }"
+            >{{ word }}{{ index < words.length - 1 ? ' ' : '' }}</span
+        >
+    </p>
+</template>
