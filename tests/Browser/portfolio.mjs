@@ -525,7 +525,7 @@ try {
     await phone.waitForFunction(() => {
         const header = document.querySelector('.site-header').getBoundingClientRect();
         const heading = document.querySelector('#approach h2').getBoundingClientRect();
-        return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight;
+        return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight && getComputedStyle(heading).opacity==='1';
     });
     const menu = phone.getByRole('button', { name: 'Open menu' });
     await menu.tap();

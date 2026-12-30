@@ -85,10 +85,14 @@
     @apply mx-auto max-w-6xl px-6 lg:px-8;
 }
 
-/* Direct chapter links must land in one action, even across a sticky
-   scroll story. Scroll-driven effects still follow native page scrolling. */
 html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
 
 .grain-overlay {

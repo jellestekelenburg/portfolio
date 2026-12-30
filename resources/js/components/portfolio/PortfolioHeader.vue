@@ -66,6 +66,35 @@ onBeforeUnmount(() => {
     if (frame) cancelAnimationFrame(frame);
 });
 
+function navigateToChapter(event: MouseEvent, href: string) {
+    menuOpen.value = false;
+
+    // Cross-page links and modified clicks retain native browser behavior.
+    if (
+        props.project ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+    )
+        return;
+
+    const section = document.getElementById(href.slice(1));
+    if (!section) return;
+    event.preventDefault();
+
+    // A native smooth-scroll anchor can be interrupted when a sticky
+    // accordion changes its content. Direct chapter navigation is one jump,
+    // including repeat visits to an already-selected hash.
+    if (window.location.hash !== href) {
+        window.history.pushState(window.history.state, '', href);
+    }
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    scheduleChapterUpdate();
+}
+
 function dismissMenu(event: KeyboardEvent) {
     if (!menuOpen.value) return;
     event.preventDefault();
@@ -97,7 +126,7 @@ function onHeaderFocusOut(event: FocusEvent) {
             :href="props.project ? '/' : '#home'"
             class="site-identity inline-flex min-h-11 items-center gap-[9px] text-[18px] leading-[1.1] font-medium tracking-[-0.045em] whitespace-nowrap nav:gap-3 nav:text-xl split:text-[clamp(18px,1.55vw,23px)]"
             aria-label="Jelle Stekelenburg, home"
-            @click="menuOpen = false"
+            @click="navigateToChapter($event, '#home')"
         >
             <img
                 src="/img/branding/logo-inverse.svg"
@@ -139,7 +168,7 @@ function onHeaderFocusOut(event: FocusEvent) {
                         ? 'location'
                         : undefined
                 "
-                @click="menuOpen = false"
+                @click="navigateToChapter($event, link.href)"
             >
                 {{ link.label }}
                 <span
