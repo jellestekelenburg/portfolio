@@ -73,7 +73,7 @@ function choose(index: number) {
         top:
             track.start +
             track.distance * ((index + 0.5) / props.principles.length),
-        behavior: 'smooth',
+        behavior: 'instant',
     });
 }
 

@@ -109,7 +109,6 @@ try {
             await page.getByRole('link',{name,exact:true}).click();
             await page.waitForFunction(hash=>document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')===hash,hash);
             assert.ok(page.url().endsWith(hash));
-            const section=page.locator(hash);
             await page.waitForFunction(hash=>{
             const top=document.querySelector(hash).getBoundingClientRect().top;
             const bottom=document.querySelector('.site-header').getBoundingClientRect().bottom;
@@ -266,7 +265,17 @@ try {
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
     for (const [index, title] of ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'].entries()) {
         await motionPage.getByRole('button', { name: title }).click();
-        await motionPage.locator(`.architecture-visual[data-state="${index}"]`).waitFor();
+        try {
+            await motionPage.locator(`.architecture-visual[data-state="${index}"]`).waitFor({timeout:5000});
+        } catch (error) {
+            console.log('Principle click diagnostic', index, await motionPage.evaluate(() => ({
+                scrollY, active:document.querySelector('.principle-stage')?.dataset.active,
+                stage:document.querySelector('.principle-stage')?.getBoundingClientRect().toJSON(),
+                sticky:document.querySelector('.principle-sticky')?.getBoundingClientRect().toJSON(),
+            })));
+            await motionPage.screenshot({path:`${screenshotDir}/portfolio-principle-click-failure.png`});
+            throw error;
+        }
         await motionPage.waitForFunction((index) => {
             const panel = document.querySelector(`#principle-panel-${index}`);
             return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1';
