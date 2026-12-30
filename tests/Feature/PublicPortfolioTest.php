@@ -16,6 +16,18 @@ it('serves the public engineering portfolio with meaningful metadata', function 
             ->where('seo.description', 'Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking.'));
 });
 
+it('serves the public Nuvio project story with its own crawlable metadata', function () {
+    $this->get(route('projects.nuvio'))
+        ->assertOk()
+        ->assertSee('Nuvio - Jelle Stekelenburg')
+        ->assertSee(route('projects.nuvio'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('projects/Nuvio')
+            ->where('seo.title', 'Nuvio')
+            ->where('seo.type', 'article')
+            ->where('seo.url', route('projects.nuvio')));
+});
+
 it('returns a proper not-found page for unknown and removed authentication routes', function (string $path) {
     $this->get($path)
         ->assertNotFound()

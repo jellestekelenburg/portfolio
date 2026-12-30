@@ -2,9 +2,14 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="dark">
 <head>
     @php
-        $siteName = 'Jelle Stekelenburg';
-        $description = 'Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking.';
-        $url = url('/');
+        $siteName = config('portfolio.site_name');
+        $pages = config('portfolio.pages');
+        $routeName = request()->route()?->getName() ?? '';
+        $isPublicPage = isset($pages[$routeName]);
+        $page = $pages[$routeName] ?? $pages['home'];
+        $description = $page['description'];
+        $title = $isPublicPage ? $page['title'] . ' - ' . $siteName : $siteName;
+        $url = $isPublicPage ? request()->url() : url('/');
         $image = asset('img/og.webp');
     @endphp
 
@@ -23,12 +28,12 @@
     @vite(['resources/js/app.ts'])
 
     <x-inertia::head>
-        <title>{{ request()->routeIs('home') ? 'AI-native software engineer - ' . $siteName : $siteName }}</title>
+        <title>{{ $title }}</title>
         <meta data-inertia="description" name="description" content="{{ $description }}">
-        <meta data-inertia="robots" name="robots" content="{{ request()->routeIs('home') ? 'index, follow' : 'noindex, nofollow' }}">
+        <meta data-inertia="robots" name="robots" content="{{ $isPublicPage ? 'index, follow' : 'noindex, nofollow' }}">
         <link data-inertia="canonical" rel="canonical" href="{{ $url }}">
-        <meta data-inertia="og:type" property="og:type" content="website">
-        <meta data-inertia="og:title" property="og:title" content="{{ $siteName }}">
+        <meta data-inertia="og:type" property="og:type" content="{{ $page['type'] }}">
+        <meta data-inertia="og:title" property="og:title" content="{{ $title }}">
         <meta data-inertia="og:description" property="og:description" content="{{ $description }}">
         <meta data-inertia="og:url" property="og:url" content="{{ $url }}">
         <meta data-inertia="og:site_name" property="og:site_name" content="{{ $siteName }}">
@@ -39,7 +44,7 @@
         <meta data-inertia="og:image:height" property="og:image:height" content="630">
         <meta data-inertia="og:image:alt" property="og:image:alt" content="{{ $siteName }}">
         <meta data-inertia="twitter:card" name="twitter:card" content="summary_large_image">
-        <meta data-inertia="twitter:title" name="twitter:title" content="{{ $siteName }}">
+        <meta data-inertia="twitter:title" name="twitter:title" content="{{ $title }}">
         <meta data-inertia="twitter:description" name="twitter:description" content="{{ $description }}">
         <meta data-inertia="twitter:image" name="twitter:image" content="{{ $image }}">
         <meta data-inertia="twitter:image:alt" name="twitter:image:alt" content="{{ $siteName }}">

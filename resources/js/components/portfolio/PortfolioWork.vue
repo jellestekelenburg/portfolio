@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ArrowUpRight } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { ArrowRight, ArrowUpRight } from 'lucide-vue-next';
 import { motion, useReducedMotion } from 'motion-v';
 import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
-import NuvioUploadExplorer from '@/components/portfolio/NuvioUploadExplorer.vue';
+import NuvioPreview from '@/components/portfolio/NuvioPreview.vue';
 
-const { paused } = defineProps<{ paused: boolean }>();
+const props = defineProps<{ paused: boolean }>();
+const emit = defineEmits<{ 'update:paused': [value: boolean] }>();
 const reduce = useReducedMotion();
 
 const tools = [
@@ -27,7 +29,7 @@ const tools = [
         >
             <EditorialMotif
                 variant="systems"
-                :paused="paused"
+                :paused="props.paused"
                 class="side-pattern mt-2.5 w-full max-w-[300px] max-split:order-2 split:mt-0 split:max-w-[440px]"
             />
             <div>
@@ -53,15 +55,9 @@ const tools = [
             <div
                 class="work-image grid place-items-center overflow-hidden bg-[#0b0d07] p-5 nav:p-[clamp(24px,4vw,70px)] split:min-h-[350px]"
             >
-                <motion.img
-                    class="h-auto max-h-[450px] w-full object-contain drop-shadow-[0_16px_30px_#0009]"
-                    src="/img/file-manager.webp"
-                    alt="Nuvio file management application interface"
-                    loading="lazy"
-                    :initial="reduce ? false : { opacity: 0.4, y: 20 }"
-                    :while-in-view="{ opacity: 1, y: 0 }"
-                    :viewport="{ once: true, amount: 0.25 }"
-                    :transition="{ duration: reduce ? 0 : 0.8 }"
+                <NuvioPreview
+                    :paused="props.paused"
+                    @update:paused="emit('update:paused', $event)"
                 />
             </div>
             <div
@@ -76,15 +72,15 @@ const tools = [
                     Inertia and S3. I wanted to explore the architecture behind
                     something as familiar as uploading a file.
                 </p>
-                <p class="work-detail mt-4 max-w-[62ch] text-portfolio-muted">
-                    Uploads are planned up front: smaller files are grouped into
-                    bounded batches, while larger ones use signed S3 multipart
-                    requests. Structural changes to each user's folder tree are
-                    serialized in a database transaction.
-                </p>
                 <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                    <a
+                    <Link
                         class="text-link inline-flex w-fit items-center gap-2.5 text-base text-portfolio-accent hover:underline"
+                        href="/projects/nuvio"
+                        >Explore project
+                        <ArrowRight :size="19" aria-hidden="true"
+                    /></Link>
+                    <a
+                        class="text-link inline-flex w-fit items-center gap-2.5 text-base text-portfolio-secondary hover:text-portfolio-accent hover:underline"
                         href="https://nuvio-production-4iz7fa.laravel.cloud/"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -100,7 +96,6 @@ const tools = [
                     /></a>
                 </div>
             </div>
-            <NuvioUploadExplorer :paused="paused" />
         </article>
         <div
             class="tool-line shell border-b border-portfolio-line py-[30px] nav:flex nav:items-center nav:gap-[35px]"

@@ -35,15 +35,19 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $siteName = 'Jelle Stekelenburg';
-        $description = 'Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking.';
+        $siteName = config('portfolio.site_name');
+        $pages = config('portfolio.pages');
+        $routeName = $request->route()?->getName() ?? '';
+        $page = $pages[$routeName] ?? $pages['home'];
 
         return [
             ...parent::share($request),
             'name' => $siteName,
             'seo' => [
                 'siteName' => $siteName,
-                'description' => $description,
+                'title' => $page['title'],
+                'description' => $page['description'],
+                'type' => $page['type'],
                 'url' => $request->url(),
                 'image' => asset('img/og.webp'),
                 'imageType' => 'image/webp',

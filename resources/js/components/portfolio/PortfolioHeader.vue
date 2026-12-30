@@ -3,6 +3,8 @@ import { useEventListener, useResizeObserver } from '@vueuse/core';
 import { Menu, X } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
+const props = defineProps<{ project?: boolean }>();
+
 const links = [
     { label: 'Approach', href: '#approach' },
     { label: 'Work', href: '#work' },
@@ -45,7 +47,8 @@ function updateCurrentChapter() {
 }
 
 function scheduleChapterUpdate() {
-    if (!frame) frame = requestAnimationFrame(updateCurrentChapter);
+    if (!props.project && !frame)
+        frame = requestAnimationFrame(updateCurrentChapter);
 }
 
 useEventListener('scroll', scheduleChapterUpdate, { passive: true });
@@ -90,7 +93,7 @@ function onHeaderFocusOut(event: FocusEvent) {
         @focusout="onHeaderFocusOut"
     >
         <a
-            href="#home"
+            :href="props.project ? '/' : '#home'"
             class="site-identity inline-flex min-h-11 items-center gap-[9px] text-[18px] leading-[1.1] font-medium tracking-[-0.045em] whitespace-nowrap nav:gap-3 nav:text-xl split:text-[clamp(18px,1.55vw,23px)]"
             aria-label="Jelle Stekelenburg, home"
             @click="menuOpen = false"
@@ -124,7 +127,7 @@ function onHeaderFocusOut(event: FocusEvent) {
             <a
                 v-for="link in links"
                 :key="link.href"
-                :href="link.href"
+                :href="props.project ? `/${link.href}` : link.href"
                 class="relative inline-flex min-h-11 items-center gap-2 border-b border-portfolio-line py-[15px] text-[17px] text-portfolio-secondary transition-colors duration-200 hover:text-portfolio-accent aria-[current=location]:text-portfolio-paper nav:border-0 nav:py-0 nav:text-[13px] split:text-sm"
                 :aria-current="current === link.href ? 'location' : undefined"
                 @click="menuOpen = false"

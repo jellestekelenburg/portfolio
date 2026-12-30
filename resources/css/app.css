@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './components/hero.css';
 @import './components/portfolio.css';
+@import './components/nuvio-visual.css';
 
 @font-face {
     font-family: 'DM Sans';
