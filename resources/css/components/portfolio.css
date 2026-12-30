@@ -76,7 +76,7 @@
     gap: 25px;
     padding: 0 var(--gutter);
     height: var(--header-height);
-    background: #030303f5;
+    background: var(--ink);
 }
 .site-identity {
     display: inline-flex;
