@@ -323,8 +323,15 @@
         opacity: 0.65;
     }
 }
+.editorial-motif--reading .motif-cell:not(.is-path, .is-outline) {
+    opacity: 0.075;
+}
+.editorial-motif--reading .motif-cell.is-outline {
+    background: #718645;
+    opacity: 0.65;
+}
 .editorial-motif--reading .motif-cell.is-path {
-    animation-duration: 5.4s;
+    animation-duration: 6.4s;
 }
 .contact-art {
     mask-image: linear-gradient(to bottom, transparent, #000 35%, #000);

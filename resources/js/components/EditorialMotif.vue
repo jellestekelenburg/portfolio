@@ -80,45 +80,50 @@ const systemPaths = [
     ],
 ];
 
-// Seven columns meet at a common centre, an abstract reading motif.
+// Two open pages with different line lengths, read in sequence. The
+// geometry is deliberate, not a random grid: outline, spine, then text.
+const readingColumns = 25;
+const readingRows = 13;
+const readingOutline = new Set<number>();
+
+function outline(column: number, row: number) {
+    readingOutline.add(row * readingColumns + column);
+}
+
+for (let column = 1; column <= 23; column++) {
+    const nearSpine = Math.abs(column - 12) <= 3;
+    outline(column, nearSpine ? 2 : 1);
+    outline(column, nearSpine ? 11 : 10);
+}
+for (const column of [1, 23]) {
+    for (let row = 2; row < 10; row++) outline(column, row);
+}
+for (let row = 3; row < 11; row++) outline(12, row);
+
 const readingPaths = [
-    [
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [3, 2],
-    ],
-    [
-        [0, 4],
-        [1, 3],
-        [2, 2],
-        [3, 2],
-    ],
-    [
-        [6, 0],
-        [5, 1],
-        [4, 2],
-        [3, 2],
-    ],
-    [
-        [6, 4],
-        [5, 3],
-        [4, 2],
-        [3, 2],
-    ],
-];
+    { column: 3, row: 3, length: 7 },
+    { column: 3, row: 5, length: 5 },
+    { column: 3, row: 7, length: 7 },
+    { column: 3, row: 9, length: 4 },
+    { column: 15, row: 3, length: 6 },
+    { column: 15, row: 5, length: 7 },
+    { column: 15, row: 7, length: 4 },
+    { column: 15, row: 9, length: 7 },
+].map(({ column, row, length }) =>
+    Array.from({ length }, (_, step) => [column + step, row]),
+);
 
 const cells = computed(() => {
     const systems = props.variant === 'systems';
-    const columns = systems ? 17 : 7;
-    const rows = systems ? 11 : 5;
+    const columns = systems ? 17 : readingColumns;
+    const rows = systems ? 11 : readingRows;
     const phases = new Map<number, number>();
 
     (systems ? systemPaths : readingPaths).forEach((path, lane) => {
         path.forEach(([column, row], step) => {
             const index = row * columns + column;
             const phase =
-                step * (systems ? 0.12 : 0.38) + (systems ? lane * 0.24 : 0);
+                step * (systems ? 0.12 : 0.09) + lane * (systems ? 0.24 : 0.56);
 
             phases.set(index, Math.max(phases.get(index) ?? 0, phase));
         });
@@ -127,6 +132,7 @@ const cells = computed(() => {
     return Array.from({ length: columns * rows }, (_, index) => ({
         index,
         phase: phases.get(index),
+        outline: !systems && readingOutline.has(index),
     }));
 });
 </script>
@@ -135,12 +141,13 @@ const cells = computed(() => {
     <div
         ref="motif"
         aria-hidden="true"
+        :data-motif="variant === 'reading' ? 'open-book' : 'system-paths'"
         class="editorial-motif grid max-w-full content-center"
         :class="[
             `editorial-motif--${variant}`,
             variant === 'systems'
                 ? 'aspect-[17/11] w-full grid-cols-[repeat(17,minmax(0,1fr))] grid-rows-[repeat(11,minmax(0,1fr))] place-items-center justify-self-start'
-                : 'w-fit grid-cols-7 grid-rows-5 gap-[clamp(9px,1vw,14px)]',
+                : 'aspect-[25/13] w-full max-w-[360px] grid-cols-[repeat(25,minmax(0,1fr))] grid-rows-[repeat(13,minmax(0,1fr))] place-items-center',
             { 'is-running': visible && !paused },
         ]"
     >
@@ -149,8 +156,11 @@ const cells = computed(() => {
             :key="cell.index"
             class="motif-cell block aspect-square bg-[#47572b] opacity-[0.28]"
             :class="[
-                variant === 'systems' ? 'w-1' : 'w-[clamp(17px,1.65vw,24px)]',
-                { 'is-path': cell.phase !== undefined },
+                variant === 'systems' ? 'w-1' : 'w-[clamp(3px,0.5vw,6px)]',
+                {
+                    'is-path': cell.phase !== undefined,
+                    'is-outline': cell.outline,
+                },
             ]"
             :style="
                 cell.phase !== undefined

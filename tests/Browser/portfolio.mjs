@@ -64,6 +64,11 @@ try {
         const readingMotif = await page.locator('.editorial-motif--reading').boundingBox();
         assert.ok(readingMotif.width >= (viewport.width > 900 ? 220 : 170), 'Reading motif scales with the editorial layout');
         assert.ok(readingMotif.x >= 0 && readingMotif.x + readingMotif.width <= viewport.width, 'Reading motif fits the viewport');
+        const bookMotif=page.locator('.editorial-motif--reading');
+        assert.equal(await bookMotif.getAttribute('data-motif'),'open-book');
+        assert.ok(await bookMotif.locator('.is-outline').count()>40);
+        assert.ok(await bookMotif.locator('.is-path').count()>40);
+
 
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
@@ -244,6 +249,30 @@ try {
                 document.querySelectorAll('.principle-panel').length===1 && panel && getComputedStyle(panel).opacity==='1';
         },index);
     };
+    async function verifyWorkFromFooter(target,touch=false) {
+        for (let attempt=0;attempt<2;attempt++) {
+            // The second attempt starts with #work still in the URL, as happens
+            // when a reader scrolls down and chooses the same chapter again.
+            await target.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+            await target.waitForFunction(()=>document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')==='#contact');
+            if (touch) await target.getByRole('button',{name:'Open menu'}).tap();
+            const link=target.getByRole('link',{name:'Work',exact:true});
+            if (touch) await link.tap(); else await link.click();
+            await target.waitForFunction(()=>{
+                const work=document.querySelector('#work').getBoundingClientRect();
+                const header=document.querySelector('.site-header').getBoundingClientRect();
+                const marker=document.querySelector('#main-navigation [aria-current="location"]');
+                return location.hash==='#work' && marker?.getAttribute('href')==='#work' &&
+                    Math.abs(work.top-header.bottom)<3;
+            });
+            // Verify it remains at the destination after any old sticky
+            // accordion transitions have had time to settle.
+            await target.waitForTimeout(500);
+            assert.ok(await target.evaluate(()=>Math.abs(document.querySelector('#work').getBoundingClientRect().top-document.querySelector('.site-header').getBoundingClientRect().bottom)<3));
+            assert.equal(await target.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#work');
+        }
+    }
+    await verifyWorkFromFooter(motionPage);
     await motionPage.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
     for (const index of [0,1,2,3,2,1,0]) {
         await scrollPrinciple(motionPage,index);
@@ -288,6 +317,7 @@ try {
     const laptop = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
     await laptop.goto(baseUrl);
     await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
+    await verifyWorkFromFooter(laptop);
     for (const index of [0,1,2,3,2,1,0]) {
         await scrollPrinciple(laptop,index);
         assert.ok(await laptop.locator('.principle-list').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2 && !['auto','scroll'].includes(getComputedStyle(el).overflowY)));
@@ -534,6 +564,17 @@ try {
         }, index);
         assert.ok(await phone.locator('.skip-link').evaluate((element) => element.getBoundingClientRect().bottom < 0));
         await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-books-${title}-320.png` });
+    }
+    for (let attempt=0;attempt<2;attempt++) {
+        await phone.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+        await phone.waitForFunction(()=>document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')==='#contact');
+        await phone.getByRole('button',{name:'Open menu'}).tap();
+        await phone.getByRole('link',{name:'Work',exact:true}).tap();
+        await phone.waitForFunction(()=>location.hash==='#work' &&
+            document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')==='#work' &&
+            Math.abs(document.querySelector('#work').getBoundingClientRect().top-document.querySelector('.site-header').getBoundingClientRect().bottom)<3);
+        await phone.waitForTimeout(500);
+        assert.ok(await phone.evaluate(()=>Math.abs(document.querySelector('#work').getBoundingClientRect().top-document.querySelector('.site-header').getBoundingClientRect().bottom)<3));
     }
     const phonePreview = phone.locator('.work-image img');
     await phonePreview.scrollIntoViewIfNeeded();
