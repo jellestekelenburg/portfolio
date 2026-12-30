@@ -60,9 +60,23 @@ try {
         await page.getByRole('button', { name: 'Make reliability deliberate.' }).click();
         await page.getByText('Design for things going wrong:', { exact: false }).waitFor();
         assert.equal(await page.getByRole('button', { name: 'Make reliability deliberate.' }).getAttribute('aria-expanded'), 'true');
-        if (viewport.width < 621) await page.getByRole('button', { name: 'Open menu' }).click();
+        if (viewport.width < 621) {
+            const menu = page.getByRole('button', { name: 'Open menu' });
+            await menu.click();
+            await page.getByRole('link', { name: 'Learning', exact: true }).focus();
+            await page.keyboard.press('Escape');
+            assert.ok(await menu.evaluate((element) => element === document.activeElement));
+            assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+            await menu.click();
+            assert.ok(await page.getByRole('link', { name: 'GitHub profile' }).isVisible());
+        }
         await page.getByRole('link', { name: 'Learning', exact: true }).click();
         assert.ok(page.url().endsWith('#learning'));
+        await page.waitForFunction(() => {
+            const header = document.querySelector('.site-header').getBoundingClientRect();
+            const heading = document.querySelector('#learning h2').getBoundingClientRect();
+            return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight;
+        });
         assert.deepEqual(errors, []);
         await page.close();
         console.log(`Portfolio ${viewport.width}px: passed`);
@@ -180,6 +194,25 @@ try {
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-touch-320.png` });
     await cta.tap();
     assert.ok(phone.url().endsWith('#approach'), 'Tapping the CTA must navigate without requiring hover');
+    await phone.waitForFunction(() => {
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        const heading = document.querySelector('#approach h2').getBoundingClientRect();
+        return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight;
+    });
+    const menu = phone.getByRole('button', { name: 'Open menu' });
+    await menu.tap();
+    assert.equal(await phone.getByRole('button', { name: 'Close menu' }).getAttribute('aria-expanded'), 'true');
+    assert.ok(await phone.getByRole('link', { name: 'GitHub profile' }).isVisible());
+    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-menu-320.png` });
+    await phone.getByRole('link', { name: 'Learning', exact: true }).tap();
+    assert.ok(phone.url().endsWith('#learning'));
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    await phone.waitForFunction(() => {
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        const heading = document.querySelector('#learning h2').getBoundingClientRect();
+        return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight && getComputedStyle(document.querySelector('#learning h2')).opacity === '1';
+    });
+    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-learning-anchor-320.png` });
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
     assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');
     assert.deepEqual(touchErrors, []);

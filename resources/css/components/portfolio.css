@@ -145,6 +145,11 @@
     color: var(--paper);
     background: transparent;
     padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
+}
+.nav-github-label {
+    display: none;
 }
 .hero {
     position: relative;
@@ -980,7 +985,8 @@
         font-size: 19px;
     }
     .menu-toggle {
-        display: block;
+        display: grid;
+        place-items: center;
         cursor: pointer;
     }
     .site-nav {
@@ -995,6 +1001,8 @@
         gap: 0;
         border-bottom: 1px solid #25442d;
         padding: 8px var(--gutter) 22px;
+        max-height: calc(100dvh - var(--header-height));
+        overflow-y: auto;
     }
     .site-nav.is-open {
         display: flex;
@@ -1009,8 +1017,8 @@
         margin-top: 6px;
         width: fit-content;
     }
-    .site-nav .nav-github {
-        display: none;
+    .nav-github-label {
+        display: inline;
     }
     .hero {
         min-height: max(730px, 100svh);

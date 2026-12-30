@@ -98,6 +98,25 @@ const tools = [
 ];
 
 const menuOpen = ref(false);
+const menuButton = ref<HTMLButtonElement | null>(null);
+
+function dismissMenu(event: KeyboardEvent) {
+    if (!menuOpen.value) return;
+    event.preventDefault();
+    menuOpen.value = false;
+    menuButton.value?.focus({ preventScroll: true });
+}
+
+function onHeaderFocusOut(event: FocusEvent) {
+    const header = event.currentTarget;
+    if (
+        header instanceof HTMLElement &&
+        event.relatedTarget instanceof Node &&
+        !header.contains(event.relatedTarget)
+    ) {
+        menuOpen.value = false;
+    }
+}
 const motionPaused = ref(false);
 const hero = ref<HTMLElement | null>(null);
 const reduce = useReducedMotion();
@@ -123,7 +142,11 @@ const links = [
             image-alt="Jelle Stekelenburg"
         />
         <a class="skip-link" href="#main">Skip to content</a>
-        <header class="site-header" @keydown.esc="menuOpen = false">
+        <header
+            class="site-header"
+            @keydown.esc="dismissMenu"
+            @focusout="onHeaderFocusOut"
+        >
             <a
                 href="#home"
                 class="site-identity"
@@ -137,6 +160,7 @@ const links = [
             /></a>
             <button
                 type="button"
+                ref="menuButton"
                 class="menu-toggle"
                 :aria-expanded="menuOpen"
                 aria-controls="main-navigation"
@@ -163,14 +187,18 @@ const links = [
                     rel="noopener noreferrer"
                     aria-label="GitHub profile"
                     class="nav-github"
-                    ><Github :size="21"
-                /></a>
+                    @click="menuOpen = false"
+                    ><Github :size="21" aria-hidden="true" /><span
+                        class="nav-github-label"
+                        >GitHub</span
+                    ></a
+                >
                 <a href="#contact" class="nav-contact" @click="menuOpen = false"
                     >Contact <ArrowUpRight :size="15" aria-hidden="true"
                 /></a>
             </nav>
         </header>
-        <main id="main">
+        <main id="main" tabindex="-1">
             <section id="home" ref="hero" class="hero">
                 <motion.div
                     class="hero-art"
@@ -255,7 +283,7 @@ const links = [
                     >
                 </button>
             </section>
-            <section id="approach" class="manifesto">
+            <section id="approach" tabindex="-1" class="manifesto">
                 <div class="manifesto-surface" aria-hidden="true" />
                 <div class="manifesto-content shell">
                     <motion.h2
@@ -288,7 +316,7 @@ const links = [
                 <PrincipleExplorer :principles="principles" />
                 <ChangeRisk />
             </section>
-            <section id="work" class="work-section">
+            <section id="work" tabindex="-1" class="work-section">
                 <div class="split-intro shell">
                     <div aria-hidden="true" class="side-pattern" />
                     <div>
@@ -349,7 +377,7 @@ const links = [
                     </ul>
                 </div>
             </section>
-            <section id="learning" class="learning-section">
+            <section id="learning" tabindex="-1" class="learning-section">
                 <div class="chapter-heading learning-heading shell">
                     <motion.h2
                         class="display-title"
@@ -415,7 +443,7 @@ const links = [
                     </div>
                 </div>
             </section>
-            <section id="contact" class="contact-section">
+            <section id="contact" tabindex="-1" class="contact-section">
                 <div class="contact-art" aria-hidden="true">
                     <SystemsGrid variant="contact" :paused="motionPaused" />
                 </div>
