@@ -52,7 +52,7 @@ const scenes: Scene[] = [
                 x: 18,
                 y: 212,
                 name: 'Denied',
-                detail: 'No side effect',
+                detail: 'Operation blocked',
                 emphasis: 'stopped',
             },
         ],
@@ -101,7 +101,7 @@ const scenes: Scene[] = [
             { d: 'M 310 95 V 212', text: 'deliver', x: 337, y: 154 },
             { d: 'M 238 242 H 162', text: 'commit', x: 200, y: 231 },
             {
-                d: 'M 238 227 H 199 V 82 H 238',
+                d: 'M 238 216 H 199 V 82 H 238',
                 text: 'retry / same key',
                 x: 117,
                 y: 160,
