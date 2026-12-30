@@ -6,9 +6,9 @@
         $pages = config('portfolio.pages');
         $routeName = request()->route()?->getName() ?? '';
         $isPublicPage = isset($pages[$routeName]);
-        $page = $pages[$routeName] ?? $pages['home'];
-        $description = $page['description'];
-        $title = $isPublicPage ? $page['title'] . ' - ' . $siteName : $siteName;
+        $pageMeta = $pages[$routeName] ?? $pages['home'];
+        $description = $pageMeta['description'];
+        $title = $isPublicPage ? $pageMeta['title'] . ' - ' . $siteName : $siteName;
         $url = $isPublicPage ? request()->url() : url('/');
         $image = asset('img/og.webp');
     @endphp
@@ -32,7 +32,7 @@
         <meta data-inertia="description" name="description" content="{{ $description }}">
         <meta data-inertia="robots" name="robots" content="{{ $isPublicPage ? 'index, follow' : 'noindex, nofollow' }}">
         <link data-inertia="canonical" rel="canonical" href="{{ $url }}">
-        <meta data-inertia="og:type" property="og:type" content="{{ $page['type'] }}">
+        <meta data-inertia="og:type" property="og:type" content="{{ $pageMeta['type'] }}">
         <meta data-inertia="og:title" property="og:title" content="{{ $title }}">
         <meta data-inertia="og:description" property="og:description" content="{{ $description }}">
         <meta data-inertia="og:url" property="og:url" content="{{ $url }}">
