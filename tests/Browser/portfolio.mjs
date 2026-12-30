@@ -266,6 +266,15 @@ try {
         return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight && getComputedStyle(document.querySelector('#learning h2')).opacity === '1';
     });
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-learning-anchor-320.png` });
+    assert.equal(await phone.locator('.reading-row').count(), 7);
+    assert.ok(await phone.getByText('Getting closer to the source', { exact: true }).isVisible());
+    const bookshelf = await phone.locator('.reading-row h3, .reading-row p, .book-theme').evaluateAll((elements) => elements.map((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return [...range.getClientRects()].map((rect) => rect.toJSON());
+    }));
+    assert.ok(bookshelf.flat().every((rect) => rect.left >= 0 && rect.right <= 320), 'All book titles, authors, and themes must fit at 320px');
+    await phone.locator('.reading-rows').screenshot({ path: `${screenshotDir}/portfolio-webkit-books-320.png` });
     const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
     await reliability.tap();
     await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });

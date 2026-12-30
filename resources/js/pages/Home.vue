@@ -56,7 +56,7 @@ const books = [
     {
         title: 'Clear Thinking',
         author: 'Shane Parrish',
-        theme: 'Better decisions under pressure',
+        theme: 'Getting closer to the source',
         number: '03',
     },
     {
