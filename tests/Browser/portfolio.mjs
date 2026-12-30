@@ -284,6 +284,19 @@ try {
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
     assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');
+    const contactText = await phone.locator('.contact-layout h2, .contact-layout p, .site-footer a').evaluateAll((elements) => elements.flatMap((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return [...range.getClientRects()].map((rect) => rect.toJSON());
+    }));
+    assert.ok(contactText.every((rect) => rect.left >= 0 && rect.right <= 320), 'Contact and footer must fit 320px');
+    assert.equal(await phone.locator('footer').getByRole('link', { name: 'GitHub' }).getAttribute('href'), 'https://github.com/jellestekelenburg');
+    assert.equal(await phone.locator('footer').getByRole('link', { name: 'LinkedIn' }).getAttribute('href'), 'https://www.linkedin.com/in/jelle-stekelenburg/');
+    await phone.locator('#contact').screenshot({ path: `${screenshotDir}/portfolio-webkit-contact-320.png` });
+    await phone.locator('footer').screenshot({ path: `${screenshotDir}/portfolio-webkit-footer-320.png` });
+    await phone.getByRole('link', { name: 'Back to top', exact: false }).tap();
+    assert.ok(phone.url().endsWith('#home'));
+    await phone.waitForFunction(() => window.scrollY < 2);
     assert.deepEqual(touchErrors, []);
     await phone.close();
     console.log('320px WebKit normal-motion touch CTA: passed');
