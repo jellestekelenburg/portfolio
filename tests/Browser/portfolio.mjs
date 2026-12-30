@@ -52,6 +52,11 @@ try {
         assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#learning', '#contact']);
         assert.ok(await page.locator('.editorial-motif .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationName === 'none')), 'Reduced motion must stop editorial animation');
         assert.ok(!(await page.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Reduced motion retains native cursor');
+        assert.equal(await page.locator('.portfolio-cursor').count(), 0, 'Reduced motion must not mount an animated reticle');
+        const readingMotif = await page.locator('.editorial-motif--reading').boundingBox();
+        assert.ok(readingMotif.width >= (viewport.width > 900 ? 220 : 170), 'Reading motif scales with the editorial layout');
+        assert.ok(readingMotif.x >= 0 && readingMotif.x + readingMotif.width <= viewport.width, 'Reading motif fits the viewport');
+
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
         await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();
@@ -116,6 +121,15 @@ try {
     assert.ok((await motionPage.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Fine pointer has the native custom cursor asset');
     assert.equal(await motionPage.locator('.hero-lede').evaluate((element) => getComputedStyle(element).cursor), 'text');
     assert.ok((await motionPage.locator('.site-nav a').first().evaluate((element) => getComputedStyle(element).cursor)).includes('cursor-link.svg'), 'Links retain distinct pointer affordance');
+    await motionPage.locator('.site-nav a').first().hover();
+    await motionPage.locator('.portfolio-cursor.is-visible.is-interactive').waitFor();
+    assert.equal(await motionPage.locator('.portfolio-cursor').evaluate((element) => getComputedStyle(element).pointerEvents), 'none');
+    await motionPage.locator('.hero-lede').hover();
+    await motionPage.waitForFunction(() => !document.querySelector('.portfolio-cursor').classList.contains('is-visible'));
+    await motionPage.mouse.move(900, 200);
+    await motionPage.locator('.portfolio-cursor.is-visible').waitFor();
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-cursor.png` });
+
 
     const primaryButton = motionPage.getByRole('link', { name: 'Explore my approach' });
     const pixelCount = await primaryButton.locator('.button-pixel-bolt__pixel').count();
@@ -153,6 +167,7 @@ try {
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motif-${variant}.png` });
     }
     await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
+    assert.equal(await motionPage.locator('.portfolio-cursor').count(), 0, 'Global pause disables the animated cursor');
     await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
     assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
     await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
@@ -342,6 +357,10 @@ try {
     assert.ok(!(await phone.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Touch retains native cursor');
     assert.ok(await phone.locator('.editorial-motif--systems').isVisible());
     assert.ok(await phone.locator('.editorial-motif--reading').isVisible());
+    assert.equal(await phone.locator('.portfolio-cursor').count(), 0, 'Touch never mounts the cursor reticle');
+    const readingMotif = await phone.locator('.editorial-motif--reading').boundingBox();
+    assert.ok(readingMotif.width >= 170 && readingMotif.x >= 0 && readingMotif.x + readingMotif.width <= 320);
+
     assert.deepEqual(touchErrors, []);
     await phone.close();
     console.log('320px WebKit normal-motion touch CTA: passed');

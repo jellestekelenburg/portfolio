@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ArrowUpRight, Menu, Pause, Play, X } from 'lucide-vue-next';
+import { Pause, Play } from 'lucide-vue-next';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
-import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
+import PortfolioCursor from '@/components/portfolio/PortfolioCursor.vue';
+import PortfolioFooter from '@/components/portfolio/PortfolioFooter.vue';
+import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
+import PortfolioReading from '@/components/portfolio/PortfolioReading.vue';
+import PortfolioWork from '@/components/portfolio/PortfolioWork.vue';
 import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
 import ScrollWords from '@/components/ScrollWords.vue';
 import SystemsGrid from '@/components/SystemsGrid.vue';
@@ -41,82 +45,6 @@ const principles = [
     },
 ];
 
-const books = [
-    {
-        title: 'Steve Jobs',
-        author: 'Walter Isaacson',
-        theme: 'Craft & conviction',
-        number: '01',
-    },
-    {
-        title: 'The Scout Mindset',
-        author: 'Julia Galef',
-        theme: 'Seek truth over certainty',
-        number: '02',
-    },
-    {
-        title: 'Clear Thinking',
-        author: 'Shane Parrish',
-        theme: 'Getting closer to the source',
-        number: '03',
-    },
-    {
-        title: 'Atomic Habits',
-        author: 'James Clear',
-        theme: 'Systems over goals',
-        number: '04',
-    },
-    {
-        title: 'Make It Stick',
-        author: 'Peter C. Brown, Henry L. Roediger III & Mark A. McDaniel',
-        theme: 'Learning that lasts',
-        number: '05',
-    },
-    {
-        title: 'How to Avoid a Climate Disaster',
-        author: 'Bill Gates',
-        theme: 'Thinking in systems',
-        number: '06',
-    },
-    {
-        title: 'The Psychology of Money',
-        author: 'Morgan Housel',
-        theme: 'Long-term judgment',
-        number: '07',
-    },
-];
-
-const tools = [
-    'Laravel',
-    'PHP',
-    'TypeScript',
-    'Vue',
-    'Inertia',
-    'MySQL',
-    'AWS',
-    'Git',
-];
-
-const menuOpen = ref(false);
-const menuButton = ref<HTMLButtonElement | null>(null);
-
-function dismissMenu(event: KeyboardEvent) {
-    if (!menuOpen.value) return;
-    event.preventDefault();
-    menuOpen.value = false;
-    menuButton.value?.focus({ preventScroll: true });
-}
-
-function onHeaderFocusOut(event: FocusEvent) {
-    const header = event.currentTarget;
-    if (
-        header instanceof HTMLElement &&
-        event.relatedTarget instanceof Node &&
-        !header.contains(event.relatedTarget)
-    ) {
-        menuOpen.value = false;
-    }
-}
 const motionPaused = ref(false);
 const hero = ref<HTMLElement | null>(null);
 const reduce = useReducedMotion();
@@ -127,71 +55,32 @@ const { scrollYProgress } = useScroll({
 const visualY = useTransform(scrollYProgress, [0, 1], [0, 110]);
 const visualOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 0.72, 0]);
 const titleLines = ['Build for the', 'moments that', 'matter'];
-const links = [
-    { label: 'Approach', href: '#approach' },
-    { label: 'Work', href: '#work' },
-    { label: 'Learning', href: '#learning' },
-    { label: 'Contact', href: '#contact' },
-];
 </script>
 
 <template>
-    <div class="engineering-site">
+    <div
+        class="engineering-site min-h-screen overflow-clip bg-portfolio-ink font-sans text-[17px] leading-[1.65] text-portfolio-paper"
+    >
+        <PortfolioCursor :paused="motionPaused" />
         <AppHead
             title="AI-native software engineer"
             description="Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking."
             image-alt="Jelle Stekelenburg"
         />
-        <a class="skip-link" href="#main">Skip to content</a>
-        <header
-            class="site-header"
-            :class="{ 'menu-is-open': menuOpen }"
-            @keydown.esc="dismissMenu"
-            @focusout="onHeaderFocusOut"
+        <a
+            class="skip-link fixed -top-[100px] left-5 z-[100] bg-portfolio-accent px-5 py-2.5 text-portfolio-ink focus:top-3"
+            href="#main"
+            >Skip to content</a
         >
-            <a
-                href="#home"
-                class="site-identity"
-                aria-label="Jelle Stekelenburg, home"
-                @click="menuOpen = false"
-            >
-                <img
-                    src="/img/branding/logo-inverse.svg"
-                    alt=""
-                    width="40"
-                    height="29"
-                />
-                <span>Jelle Stekelenburg</span>
-            </a>
-            <button
-                type="button"
-                ref="menuButton"
-                class="menu-toggle"
-                :aria-expanded="menuOpen"
-                aria-controls="main-navigation"
-                :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
-                @click="menuOpen = !menuOpen"
-            >
-                <X v-if="menuOpen" :size="25" /><Menu v-else :size="25" />
-            </button>
-            <nav
-                id="main-navigation"
-                aria-label="Main navigation"
-                :class="['site-nav', { 'is-open': menuOpen }]"
-            >
-                <a
-                    v-for="link in links"
-                    :key="link.href"
-                    :href="link.href"
-                    @click="menuOpen = false"
-                    >{{ link.label }}</a
-                >
-            </nav>
-        </header>
+        <PortfolioHeader />
         <main id="main" tabindex="-1">
-            <section id="home" ref="hero" class="hero">
+            <section
+                id="home"
+                ref="hero"
+                class="hero relative isolate flex min-h-[max(730px,100svh)] items-start overflow-hidden pt-(--header-height) nav:min-h-[850px] split:min-h-[max(740px,100svh)] split:items-center"
+            >
                 <motion.div
-                    class="hero-art"
+                    class="hero-art pointer-events-none absolute -right-[22%] -bottom-[7%] -z-10 h-[44%] w-[110%] nav:-right-[12%] nav:-bottom-[3%] nav:h-1/2 nav:w-[85%] split:-right-[5%] split:-bottom-[5%] split:h-[76%] split:w-3/5"
                     :style="{
                         y: reduce || motionPaused ? 0 : visualY,
                         opacity: reduce || motionPaused ? 1 : visualOpacity,
@@ -199,15 +88,19 @@ const links = [
                     aria-hidden="true"
                     ><SystemsGrid :paused="motionPaused"
                 /></motion.div>
-                <div class="hero-content shell">
-                    <h1 class="hero-heading">
+                <div
+                    class="hero-content relative z-[2] shell w-full pt-[70px] nav:pt-[105px] split:pt-10 split:pb-[90px]"
+                >
+                    <h1
+                        class="hero-heading w-max max-w-full text-[clamp(47px,9.7vw,61px)] leading-[0.96] tracking-[-0.046em] max-compact:text-[clamp(39px,12.6vw,47px)] nav:text-[clamp(61px,9vw,88px)] nav:tracking-[-0.052em] split:text-[clamp(68px,6.15vw,106px)]"
+                    >
                         <span class="sr-only"
                             >Build for the moments that matter.</span
                         >
                         <span
                             v-for="(line, index) in titleLines"
                             :key="line"
-                            class="hero-line"
+                            class="hero-line block overflow-hidden pb-[0.07em]"
                             aria-hidden="true"
                             ><motion.span
                                 :initial="
@@ -219,14 +112,17 @@ const links = [
                                     delay: reduce ? 0 : index * 0.11,
                                     ease: [0.2, 0.8, 0.2, 1],
                                 }"
-                                :class="{ 'accent-line': index === 2 }"
+                                class="block"
+                                :class="{
+                                    'text-portfolio-accent': index === 2,
+                                }"
                                 >{{ line
                                 }}<PixelPeriod
                                     v-if="index === 2" /></motion.span
                         ></span>
                     </h1>
                     <motion.p
-                        class="hero-lede"
+                        class="hero-lede mt-[27px] max-w-[340px] text-[17px] leading-[1.5] text-[#929792] nav:mt-[38px] nav:max-w-[500px] nav:text-[clamp(18px,1.52vw,22px)] split:max-w-[570px]"
                         :initial="reduce ? false : { opacity: 0, y: 12 }"
                         :animate="{ opacity: 1, y: 0 }"
                         :transition="{
@@ -254,7 +150,7 @@ const links = [
                 </div>
                 <button
                     v-if="!reduce"
-                    class="motion-control"
+                    class="motion-control absolute right-(--gutter) bottom-4 z-[4] inline-flex cursor-pointer items-center gap-[7px] border border-[#333c24] bg-[#080a06d9] px-2.5 py-[7px] text-[11px] text-[#b1b8a5] nav:bottom-6"
                     type="button"
                     :aria-pressed="motionPaused"
                     :aria-label="
@@ -272,9 +168,18 @@ const links = [
                     >
                 </button>
             </section>
-            <section id="approach" tabindex="-1" class="manifesto">
-                <div class="manifesto-surface" aria-hidden="true" />
-                <div class="manifesto-content shell">
+            <section
+                id="approach"
+                tabindex="-1"
+                class="manifesto relative isolate grid min-h-[590px] place-items-center overflow-hidden py-[90px] nav:min-h-[620px] nav:py-[100px] split:min-h-[740px] split:py-[145px]"
+            >
+                <div
+                    class="manifesto-surface absolute inset-x-0 inset-y-[18px] -z-10 bg-[#111210]"
+                    aria-hidden="true"
+                />
+                <div
+                    class="manifesto-content shell max-w-[1020px] px-[23px] text-center nav:px-[35px] split:px-(--gutter)"
+                >
                     <motion.h2
                         class="display-title"
                         :initial="reduce ? false : { opacity: 0, y: 34 }"
@@ -292,7 +197,7 @@ const links = [
                 </div>
             </section>
             <section class="principles-section">
-                <div class="chapter-heading shell">
+                <div class="shell chapter-heading">
                     <motion.h2
                         class="display-title"
                         :initial="reduce ? false : { opacity: 0, y: 28 }"
@@ -307,148 +212,31 @@ const links = [
                     v-model:paused="motionPaused"
                 />
             </section>
-            <section id="work" tabindex="-1" class="work-section">
-                <div class="split-intro shell">
-                    <EditorialMotif
-                        variant="systems"
-                        :paused="motionPaused"
-                        class="side-pattern"
-                    />
-                    <div>
-                        <motion.h2
-                            class="display-title"
-                            :initial="reduce ? false : { opacity: 0, y: 28 }"
-                            :while-in-view="{ opacity: 1, y: 0 }"
-                            :viewport="{ once: true, amount: 0.4 }"
-                            :transition="{ duration: reduce ? 0 : 0.75 }"
-                            >Ideas into<br /><em>systems<PixelPeriod /></em
-                        ></motion.h2>
-                        <p class="section-lede">
-                            Much of engineering happens outside a public
-                            portfolio. Personal projects give me a place to
-                            explore how systems work at a deeper level, from
-                            architecture to the details that make a product
-                            useful.
-                        </p>
-                    </div>
-                </div>
-                <article class="work-feature">
-                    <div class="work-image">
-                        <motion.img
-                            src="/img/file-manager.webp"
-                            alt="Nuvio file management application interface"
-                            loading="lazy"
-                            :initial="reduce ? false : { opacity: 0.4, y: 20 }"
-                            :while-in-view="{ opacity: 1, y: 0 }"
-                            :viewport="{ once: true, amount: 0.25 }"
-                            :transition="{ duration: reduce ? 0 : 0.8 }"
-                        />
-                    </div>
-                    <div class="work-copy">
-                        <p class="eyebrow">
-                            Personal project / File management
-                        </p>
-                        <h3>Nuvio<span>.</span></h3>
-                        <p>
-                            A personal cloud file manager built with Laravel,
-                            Vue, Inertia and S3. I wanted to explore the
-                            architecture behind something as familiar as
-                            uploading a file.
-                        </p>
-                        <p class="work-detail">
-                            Uploads are planned up front: smaller files are
-                            grouped into bounded batches, while larger ones use
-                            signed S3 multipart requests. Structural changes to
-                            each user's folder tree are serialized in a database
-                            transaction.
-                        </p>
-                        <a
-                            class="text-link"
-                            href="https://github.com/jellestekelenburg/Nuvio"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >Source code
-                            <ArrowUpRight :size="19" aria-hidden="true"
-                        /></a>
-                    </div>
-                </article>
-                <div class="tool-line shell">
-                    <p class="eyebrow">My day-to-day toolkit</p>
-                    <ul aria-label="Engineering tools">
-                        <li v-for="tool in tools" :key="tool">{{ tool }}</li>
-                    </ul>
-                </div>
-            </section>
-            <section id="learning" tabindex="-1" class="learning-section">
-                <div class="chapter-heading learning-heading shell">
-                    <motion.h2
-                        class="display-title"
-                        :initial="reduce ? false : { opacity: 0, y: 28 }"
-                        :while-in-view="{ opacity: 1, y: 0 }"
-                        :viewport="{ once: true, amount: 0.35 }"
-                        :transition="{ duration: reduce ? 0 : 0.7 }"
-                        >Stay <em>curious<PixelPeriod /></em
-                    ></motion.h2>
-                    <p class="section-lede">
-                        I enjoy learning beyond my own field. Books on business,
-                        biographies and decision-making remind me that
-                        engineering is ultimately about people, judgment and the
-                        things we choose to build.
-                    </p>
-                </div>
-                <div class="learning-list">
-                    <div class="reading-intro">
-                        <span class="eyebrow"
-                            >A selection from my bookshelf</span
-                        >
-                        <p>
-                            Different perspectives,<br />
-                            the same curiosity.
-                        </p>
-                        <p class="reading-reflection">
-                            Reading is how I challenge my own assumptions. I
-                            would rather change my mind when the evidence
-                            changes than defend an idea just because it is mine.
-                            Learning isn't about collecting information. It's
-                            about recalling, questioning and applying it when it
-                            matters.
-                        </p>
-                        <EditorialMotif
-                            variant="reading"
-                            :paused="motionPaused"
-                            class="reading-motif"
-                        />
-                    </div>
-                    <div class="reading-rows">
-                        <article
-                            v-for="book in books"
-                            :key="book.title"
-                            class="reading-row"
-                        >
-                            <span class="eyebrow">{{ book.number }}</span>
-                            <div>
-                                <h3>{{ book.title }}</h3>
-                                <p>{{ book.author }}</p>
-                            </div>
-                            <span class="book-theme">{{ book.theme }}</span>
-                        </article>
-                    </div>
-                </div>
-            </section>
-            <section id="contact" tabindex="-1" class="contact-section">
-                <div class="contact-art" aria-hidden="true">
+            <PortfolioWork :paused="motionPaused" />
+            <PortfolioReading :paused="motionPaused" />
+            <section
+                id="contact"
+                tabindex="-1"
+                class="contact-section relative isolate grid min-h-[540px] place-items-center overflow-hidden py-[75px] text-center nav:min-h-[560px] nav:py-[110px] split:min-h-[650px]"
+            >
+                <div
+                    class="contact-art pointer-events-none absolute -right-[30%] -bottom-[27%] -left-[45%] -z-10 h-4/5 opacity-[0.56] nav:-inset-x-[8%]"
+                    aria-hidden="true"
+                >
                     <SystemsGrid variant="contact" :paused="motionPaused" />
                 </div>
-                <div class="contact-layout shell">
+                <div class="contact-layout relative z-[2] shell">
                     <motion.h2
-                        class="display-title"
+                        class="display-title text-[62px] nav:text-[clamp(64px,7vw,110px)]"
                         :initial="reduce ? false : { opacity: 0, y: 25 }"
                         :while-in-view="{ opacity: 1, y: 0 }"
                         :viewport="{ once: true, amount: 0.4 }"
                         :transition="{ duration: reduce ? 0 : 0.75 }"
                         >Let's think<br /><em>together<PixelPeriod /></em
                     ></motion.h2>
-                    <p>
+                    <p
+                        class="mx-auto mt-[26px] max-w-[580px] text-portfolio-muted"
+                    >
                         Interested in building reliable software, thoughtful AI
                         workflows or simply exchanging ideas? I'd love to hear
                         from you.
@@ -462,29 +250,6 @@ const links = [
                 </div>
             </section>
         </main>
-        <footer class="site-footer shell">
-            <div class="footer-identity">
-                <img
-                    src="/img/branding/logo-inverse.svg"
-                    alt=""
-                    width="40"
-                    height="29"
-                />
-                <span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
-            </div>
-            <nav aria-label="Social links">
-                <a
-                    href="https://github.com/jellestekelenburg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >GitHub <ArrowUpRight :size="14" aria-hidden="true" /></a
-                ><a
-                    href="https://www.linkedin.com/in/jelle-stekelenburg/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >LinkedIn <ArrowUpRight :size="14" aria-hidden="true"
-                /></a>
-            </nav>
-        </footer>
+        <PortfolioFooter />
     </div>
 </template>

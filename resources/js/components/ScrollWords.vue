@@ -26,7 +26,10 @@ function opacity(index: number) {
 </script>
 
 <template>
-    <p ref="element" class="scroll-words">
+    <p
+        ref="element"
+        class="scroll-words mx-auto mt-8 max-w-[930px] text-[21px] leading-[1.48] tracking-[-0.03em] text-portfolio-paper nav:mt-[45px] nav:text-[clamp(22px,2.5vw,36px)] split:mt-[65px]"
+    >
         <span class="sr-only">{{ text }}</span>
         <span
             v-for="(word, index) in words"

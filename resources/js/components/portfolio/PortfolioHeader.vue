@@ -1,0 +1,82 @@
+<script setup lang="ts">
+import { Menu, X } from 'lucide-vue-next';
+import { ref } from 'vue';
+
+const links = [
+    { label: 'Approach', href: '#approach' },
+    { label: 'Work', href: '#work' },
+    { label: 'Learning', href: '#learning' },
+    { label: 'Contact', href: '#contact' },
+];
+const menuOpen = ref(false);
+const menuButton = ref<HTMLButtonElement | null>(null);
+
+function dismissMenu(event: KeyboardEvent) {
+    if (!menuOpen.value) return;
+    event.preventDefault();
+    menuOpen.value = false;
+    menuButton.value?.focus({ preventScroll: true });
+}
+
+function onHeaderFocusOut(event: FocusEvent) {
+    const header = event.currentTarget;
+    if (
+        header instanceof HTMLElement &&
+        event.relatedTarget instanceof Node &&
+        !header.contains(event.relatedTarget)
+    ) {
+        menuOpen.value = false;
+    }
+}
+</script>
+
+<template>
+    <header
+        class="site-header fixed inset-x-0 top-0 z-30 flex h-(--header-height) items-center justify-between gap-[25px] border-b border-white/5 bg-portfolio-ink px-(--gutter)"
+        :class="{ 'menu-is-open': menuOpen }"
+        @keydown.esc="dismissMenu"
+        @focusout="onHeaderFocusOut"
+    >
+        <a
+            href="#home"
+            class="site-identity inline-flex min-h-11 items-center gap-[9px] text-[18px] leading-[1.1] font-medium tracking-[-0.045em] whitespace-nowrap nav:gap-3 nav:text-xl split:text-[clamp(18px,1.55vw,23px)]"
+            aria-label="Jelle Stekelenburg, home"
+            @click="menuOpen = false"
+        >
+            <img
+                src="/img/branding/logo-inverse.svg"
+                alt=""
+                width="40"
+                height="29"
+                class="block h-auto w-[25px] shrink-0 nav:w-[30px]"
+            />
+            <span>Jelle Stekelenburg</span>
+        </a>
+        <button
+            type="button"
+            ref="menuButton"
+            class="menu-toggle grid min-h-11 min-w-11 cursor-pointer place-items-center bg-transparent p-2 text-portfolio-paper nav:hidden"
+            :aria-expanded="menuOpen"
+            aria-controls="main-navigation"
+            :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+            @click="menuOpen = !menuOpen"
+        >
+            <X v-if="menuOpen" :size="25" /><Menu v-else :size="25" />
+        </button>
+        <nav
+            id="main-navigation"
+            aria-label="Main navigation"
+            class="site-nav absolute inset-x-0 top-(--header-height) max-h-[calc(100dvh-var(--header-height))] flex-col items-stretch overflow-y-auto border-b border-portfolio-line bg-portfolio-ink px-(--gutter) pt-2 pb-[22px] nav:static nav:flex nav:max-h-none nav:flex-row nav:items-center nav:gap-5 nav:overflow-visible nav:border-0 nav:bg-transparent nav:p-0 split:gap-[clamp(24px,3.2vw,48px)]"
+            :class="menuOpen ? 'is-open flex' : 'hidden'"
+        >
+            <a
+                v-for="link in links"
+                :key="link.href"
+                :href="link.href"
+                class="inline-flex min-h-11 items-center gap-2 border-b border-portfolio-line py-[15px] text-[17px] text-portfolio-secondary transition-colors duration-200 hover:text-portfolio-accent nav:border-0 nav:py-0 nav:text-[13px] split:text-sm"
+                @click="menuOpen = false"
+                >{{ link.label }}</a
+            >
+        </nav>
+    </header>
+</template>

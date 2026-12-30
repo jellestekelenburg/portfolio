@@ -135,17 +135,23 @@ const cells = computed(() => {
     <div
         ref="motif"
         aria-hidden="true"
-        class="editorial-motif"
+        class="editorial-motif grid max-w-full content-center"
         :class="[
             `editorial-motif--${variant}`,
+            variant === 'systems'
+                ? 'aspect-[17/11] w-full grid-cols-[repeat(17,minmax(0,1fr))] grid-rows-[repeat(11,minmax(0,1fr))] place-items-center justify-self-start'
+                : 'w-fit grid-cols-7 grid-rows-5 gap-[clamp(9px,1vw,14px)]',
             { 'is-running': visible && !paused },
         ]"
     >
         <span
             v-for="cell in cells"
             :key="cell.index"
-            class="motif-cell"
-            :class="{ 'is-path': cell.phase !== undefined }"
+            class="motif-cell block aspect-square bg-[#47572b] opacity-[0.28]"
+            :class="[
+                variant === 'systems' ? 'w-1' : 'w-[clamp(17px,1.65vw,24px)]',
+                { 'is-path': cell.phase !== undefined },
+            ]"
             :style="
                 cell.phase !== undefined
                     ? { '--phase': `${cell.phase}s` }

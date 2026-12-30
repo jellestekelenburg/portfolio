@@ -177,7 +177,10 @@ onBeforeUnmount(() => {
 <template>
     <canvas
         ref="canvas"
-        :class="['systems-field', `systems-field--${variant}`]"
+        :class="[
+            'systems-field block h-full w-full',
+            `systems-field--${variant}`,
+        ]"
         aria-hidden="true"
     />
 </template>

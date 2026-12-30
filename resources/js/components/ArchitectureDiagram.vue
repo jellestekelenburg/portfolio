@@ -227,16 +227,26 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
 </script>
 
 <template>
-    <figure ref="figure" class="architecture-visual" :data-state="active">
-        <figcaption class="architecture-legend">
-            <span class="architecture-overline"
-                ><span class="architecture-square" /> Illustrative service</span
+    <figure
+        ref="figure"
+        class="architecture-visual relative m-0 grid min-h-[550px] auto-rows-auto content-center justify-items-stretch gap-[18px] self-stretch overflow-hidden px-[clamp(22px,3.8vw,64px)] py-8"
+        :data-state="active"
+    >
+        <figcaption
+            class="architecture-legend flex flex-wrap items-center justify-between gap-2 font-grotesk text-[10px] tracking-[0.045em] text-portfolio-muted uppercase nav:text-xs"
+        >
+            <span
+                class="architecture-overline flex items-center gap-2 text-portfolio-accent"
+                ><span
+                    class="architecture-square inline-block size-[9px] shrink-0 bg-portfolio-accent"
+                />
+                Illustrative service</span
             >
             <span>{{ scene.name }}</span>
         </figcaption>
         <svg
             :key="active"
-            class="architecture-svg"
+            class="architecture-svg block max-h-[480px] w-full"
             viewBox="0 0 400 305"
             fill="none"
             aria-hidden="true"
@@ -392,12 +402,18 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                 />
             </g>
         </svg>
-        <div class="architecture-detail">
-            <p class="architecture-description">{{ scene.caption }}</p>
+        <div
+            class="architecture-detail flex flex-wrap items-start gap-x-5 gap-y-3"
+        >
+            <p
+                class="architecture-description max-w-[50ch] text-[clamp(14px,1.15vw,17px)] leading-[1.55] text-[#b3b9b3]"
+            >
+                {{ scene.caption }}
+            </p>
             <button
                 v-if="!reducedMotion"
                 type="button"
-                class="diagram-flow-control"
+                class="diagram-flow-control min-h-11 cursor-pointer border border-portfolio-line bg-transparent px-2.5 py-[7px] font-grotesk text-[11px] whitespace-nowrap text-portfolio-muted hover:border-portfolio-accent hover:text-portfolio-accent aria-pressed:border-portfolio-accent aria-pressed:text-portfolio-accent nav:min-h-9"
                 :aria-pressed="paused"
                 @click="emit('update:paused', !paused)"
             >
