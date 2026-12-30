@@ -426,6 +426,30 @@
     line-height: 1.55;
     max-width: 50ch;
 }
+.architecture-detail {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+.diagram-flow-control {
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    background: transparent;
+    font: 11px var(--mono);
+    min-height: 36px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.diagram-flow-control:hover,
+.diagram-flow-control[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.diagram-packet--primary {
+    filter: drop-shadow(0 0 3px #c6ff33);
+}
 .diagram-node-surface {
     fill: #101210;
     stroke: #545d4b;

@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
+import { useReducedMotion } from 'motion-v';
+import { computed, ref, useId } from 'vue';
 
 type Node = {
     x: number;
@@ -22,14 +24,32 @@ type Scene = {
     caption: string;
     nodes: Node[];
     paths: Path[];
+    flow: string;
+    alternative?: string;
 };
 
-const props = defineProps<{ active: number }>();
+const props = defineProps<{ active: number; paused: boolean }>();
+const emit = defineEmits<{ 'update:paused': [value: boolean] }>();
 const marker = useId();
+const figure = ref<HTMLElement | null>(null);
+const inView = ref(false);
+const reducedMotion = useReducedMotion();
+useIntersectionObserver(
+    figure,
+    ([entry]) => {
+        inView.value = entry?.isIntersecting ?? false;
+    },
+    { threshold: 0.1 },
+);
+const flowing = computed(
+    () => inView.value && !props.paused && !reducedMotion.value,
+);
 
 const scenes: Scene[] = [
     {
         name: '01 / Access control',
+        flow: 'M 162 65 H 310 V 212',
+        alternative: 'M 238 82 H 199 V 242 H 162',
         caption:
             'An explicit policy decides whether each request may reach the protected operation. Denied requests stop at the boundary.',
         nodes: [
@@ -70,6 +90,8 @@ const scenes: Scene[] = [
     },
     {
         name: '02 / Failure & recovery',
+        flow: 'M 162 65 H 310 V 242 H 162',
+        alternative: 'M 238 216 H 199 V 82 H 238',
         caption:
             'A durable queue accepts work. Retries reuse the same operation key; the worker checks whether the effect has already been applied.',
         nodes: [
@@ -111,6 +133,8 @@ const scenes: Scene[] = [
     },
     {
         name: '03 / Change delivery',
+        flow: 'M 162 65 H 310 V 242 H 162',
+        alternative: 'M 238 82 H 199 V 145 H 90 V 95',
         caption:
             'An AI-assisted proposal passes automated checks and human review before release. A failed check sends the change back for revision.',
         nodes: [
@@ -152,6 +176,7 @@ const scenes: Scene[] = [
     },
     {
         name: '04 / Stable boundaries',
+        flow: 'M 162 65 H 310 V 212',
         caption:
             'The consumer keeps using the same contract while the implementation changes behind it. The dashed path represents a previous version.',
         nodes: [
@@ -202,7 +227,7 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
 </script>
 
 <template>
-    <figure class="architecture-visual" :data-state="active">
+    <figure ref="figure" class="architecture-visual" :data-state="active">
         <figcaption class="architecture-legend">
             <span class="architecture-overline"
                 ><span class="architecture-square" /> Illustrative service</span
@@ -280,6 +305,59 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                     {{ path.text }}
                 </text>
             </g>
+            <g v-if="flowing" :key="scene.name" class="diagram-flow">
+                <rect
+                    class="diagram-packet diagram-packet--primary"
+                    x="-3"
+                    y="-3"
+                    width="6"
+                    height="6"
+                    fill="#c6ff33"
+                    opacity="0"
+                >
+                    <animateMotion
+                        :path="scene.flow"
+                        dur="6s"
+                        repeatCount="indefinite"
+                        calcMode="linear"
+                        keyPoints="0;0;1;1"
+                        keyTimes="0;0.05;0.57;1"
+                    />
+                    <animate
+                        attributeName="opacity"
+                        values="0;1;1;0;0"
+                        keyTimes="0;0.05;0.54;0.57;1"
+                        dur="6s"
+                        repeatCount="indefinite"
+                    />
+                </rect>
+                <rect
+                    v-if="scene.alternative"
+                    class="diagram-packet diagram-packet--secondary"
+                    x="-2.5"
+                    y="-2.5"
+                    width="5"
+                    height="5"
+                    fill="#a5ae98"
+                    opacity="0"
+                >
+                    <animateMotion
+                        :path="scene.alternative"
+                        dur="6s"
+                        repeatCount="indefinite"
+                        calcMode="linear"
+                        keyPoints="0;0;1;1"
+                        keyTimes="0;0.64;0.94;1"
+                    />
+                    <animate
+                        attributeName="opacity"
+                        values="0;0;1;1;0;0"
+                        keyTimes="0;0.64;0.67;0.91;0.94;1"
+                        dur="6s"
+                        repeatCount="indefinite"
+                    />
+                </rect>
+            </g>
             <g
                 v-for="node in scene.nodes"
                 :key="node.name"
@@ -314,6 +392,17 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                 />
             </g>
         </svg>
-        <p class="architecture-description">{{ scene.caption }}</p>
+        <div class="architecture-detail">
+            <p class="architecture-description">{{ scene.caption }}</p>
+            <button
+                v-if="!reducedMotion"
+                type="button"
+                class="diagram-flow-control"
+                :aria-pressed="paused"
+                @click="emit('update:paused', !paused)"
+            >
+                {{ paused ? 'Resume flow' : 'Pause flow' }}
+            </button>
+        </div>
     </figure>
 </template>

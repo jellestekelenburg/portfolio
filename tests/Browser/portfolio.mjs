@@ -60,6 +60,7 @@ try {
             await figure.waitFor({ state: 'visible' });
             assert.ok(await figure.locator('.architecture-description').isVisible());
             assert.equal(await figure.locator('.diagram-node').count(), 4);
+            assert.equal(await figure.locator('.diagram-packet').count(), 0, 'Reduced motion must not render moving packets');
         }
         await page.getByRole('button', { name: 'Make reliability deliberate.' }).click();
         await page.getByText('Design for things going wrong:', { exact: false }).waitFor();
@@ -94,12 +95,12 @@ try {
     await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; return data.some((value, i) => i % 4 === 3 && value > 0); });
     const before = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForFunction((previous) => document.querySelector('.systems-field--hero').toDataURL() !== previous, before);
-    await motionPage.getByRole('button', { name: 'Pause background motion' }).click();
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume background motion' }).getAttribute('aria-pressed'), 'true');
+    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
+    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
     const frozen = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForTimeout(180);
     assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
-    await motionPage.getByRole('button', { name: 'Resume background motion' }).click();
+    await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
     const primaryButton = motionPage.getByRole('link', { name: 'Explore my approach' });
@@ -142,6 +143,15 @@ try {
         window.scrollTo({ top: top + (stage.offsetHeight - window.innerHeight) * 0.7, behavior: 'instant' });
     });
     await motionPage.waitForFunction(() => { const panel = document.querySelector('#principle-panel-2'); return document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('.principle-panel').length === 1 && panel && getComputedStyle(panel).opacity === '1'; });
+    await motionPage.locator('.diagram-packet--primary').waitFor({ state: 'attached' });
+    const packetPosition = await motionPage.locator('.diagram-packet--primary').evaluate((packet) => { const matrix = packet.getCTM(); return [matrix.e, matrix.f]; });
+    await motionPage.waitForFunction(([x, y]) => { const packet = document.querySelector('.diagram-packet--primary'); const next = packet?.getCTM(); return next && (Math.abs(next.e - x) > 2 || Math.abs(next.f - y) > 2); }, packetPosition);
+    await motionPage.getByRole('button', { name: 'Pause flow' }).click();
+    assert.equal(await motionPage.locator('.diagram-packet').count(), 0);
+    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
+    await motionPage.getByRole('button', { name: 'Resume flow' }).click();
+    await motionPage.locator('.diagram-packet--primary').waitFor({ state: 'attached' });
+    await motionPage.waitForFunction(() => Number(getComputedStyle(document.querySelector('.diagram-packet--primary')).opacity) > 0.8);
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
     for (const [index, title] of ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'].entries()) {
         await motionPage.getByRole('button', { name: title }).click();
@@ -230,6 +240,8 @@ try {
     await reliability.tap();
     await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });
     await phone.locator('#principle-panel-1 .architecture-svg').scrollIntoViewIfNeeded();
+    await phone.locator('#principle-panel-1 .diagram-packet--primary').waitFor({ state: 'attached' });
+    await phone.waitForFunction(() => Number(getComputedStyle(document.querySelector('#principle-panel-1 .diagram-packet--primary')).opacity) > 0.8);
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
     assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');

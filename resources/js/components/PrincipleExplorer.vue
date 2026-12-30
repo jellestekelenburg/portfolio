@@ -16,7 +16,8 @@ type Principle = {
     keywords: string;
     label: string;
 };
-const props = defineProps<{ principles: Principle[] }>();
+const props = defineProps<{ principles: Principle[]; paused: boolean }>();
+const emit = defineEmits<{ 'update:paused': [value: boolean] }>();
 const stage = ref<HTMLElement | null>(null);
 const active = ref(0);
 const wide = ref(false);
@@ -68,7 +69,12 @@ onBeforeUnmount(() => {
         aria-label="Engineering principles"
     >
         <div class="principle-sticky">
-            <ArchitectureDiagram v-if="!stacked" :active="active" />
+            <ArchitectureDiagram
+                v-if="!stacked"
+                :active="active"
+                :paused="paused"
+                @update:paused="emit('update:paused', $event)"
+            />
             <div class="principle-list">
                 <div
                     v-for="(principle, index) in principles"
@@ -119,6 +125,8 @@ onBeforeUnmount(() => {
                             <ArchitectureDiagram
                                 v-if="stacked"
                                 :active="index"
+                                :paused="paused"
+                                @update:paused="emit('update:paused', $event)"
                             />
                             <div class="principle-keywords">
                                 <span class="architecture-square" />

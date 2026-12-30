@@ -268,8 +268,8 @@ const links = [
                     :aria-pressed="motionPaused"
                     :aria-label="
                         motionPaused
-                            ? 'Resume background motion'
-                            : 'Pause background motion'
+                            ? 'Resume ambient motion'
+                            : 'Pause ambient motion'
                     "
                     @click="motionPaused = !motionPaused"
                 >
@@ -277,8 +277,7 @@ const links = [
                         v-else
                         :size="13"
                     /><span
-                        >Background motion
-                        {{ motionPaused ? 'off' : 'on' }}</span
+                        >Ambient motion {{ motionPaused ? 'off' : 'on' }}</span
                     >
                 </button>
             </section>
@@ -312,7 +311,10 @@ const links = [
                         >My engineering<br /><em>principles<PixelPeriod /></em
                     ></motion.h2>
                 </div>
-                <PrincipleExplorer :principles="principles" />
+                <PrincipleExplorer
+                    :principles="principles"
+                    v-model:paused="motionPaused"
+                />
             </section>
             <section id="work" tabindex="-1" class="work-section">
                 <div class="split-intro shell">
