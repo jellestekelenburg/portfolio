@@ -66,6 +66,9 @@ try {
         await page.waitForFunction(() => { const image = document.querySelector('.work-image img'); return image?.complete && image.naturalWidth > 0; });
         assert.ok(await page.getByText('Uploads are planned up front:', { exact: false }).isVisible());
         assert.equal(await page.getByRole('link', { name: 'Source code' }).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio');
+        assert.equal(await page.getByRole('link', { name: 'Live demo' }).getAttribute('href'), 'https://nuvio-production-4iz7fa.laravel.cloud/');
+        assert.equal(await page.getByRole('link', { name: 'Live demo' }).getAttribute('target'), '_blank');
+
         await page.locator('.work-feature').screenshot({ path: `${screenshotDir}/portfolio-work-${viewport.width}.png` });
         const uploadRequests = [];
         const captureUploadRequests = (request) => {
@@ -402,6 +405,10 @@ try {
     await phone.locator('#principle-panel-1 .diagram-packet--primary').waitFor({ state: 'attached' });
     await phone.waitForFunction(() => Number(getComputedStyle(document.querySelector('#principle-panel-1 .diagram-packet--primary')).opacity) > 0.8);
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
+    const demoLink = phone.getByRole('link', { name: 'Live demo' });
+    assert.equal(await demoLink.getAttribute('href'), 'https://nuvio-production-4iz7fa.laravel.cloud/');
+    const demoBounds = await demoLink.boundingBox();
+    assert.ok(demoBounds.x >= 0 && demoBounds.x + demoBounds.width <= 320);
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
     await phone.waitForFunction(() => document.querySelectorAll('.diagram-packet').length === 0);
     await phone.waitForFunction(() => getComputedStyle(document.querySelector('.contact-layout h2')).opacity === '1');

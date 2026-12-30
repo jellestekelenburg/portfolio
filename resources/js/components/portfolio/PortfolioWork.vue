@@ -82,13 +82,23 @@ const tools = [
                     requests. Structural changes to each user's folder tree are
                     serialized in a database transaction.
                 </p>
-                <a
-                    class="text-link mt-7 inline-flex w-fit items-center gap-2.5 text-base text-portfolio-accent hover:underline"
-                    href="https://github.com/jellestekelenburg/Nuvio"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Source code <ArrowUpRight :size="19" aria-hidden="true"
-                /></a>
+                <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                    <a
+                        class="text-link inline-flex w-fit items-center gap-2.5 text-base text-portfolio-accent hover:underline"
+                        href="https://nuvio-production-4iz7fa.laravel.cloud/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Live demo <ArrowUpRight :size="19" aria-hidden="true"
+                    /></a>
+                    <a
+                        class="text-link inline-flex w-fit items-center gap-2.5 text-base text-portfolio-secondary hover:text-portfolio-accent hover:underline"
+                        href="https://github.com/jellestekelenburg/Nuvio"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Source code
+                        <ArrowUpRight :size="19" aria-hidden="true"
+                    /></a>
+                </div>
             </div>
             <NuvioUploadExplorer :paused="paused" />
         </article>
