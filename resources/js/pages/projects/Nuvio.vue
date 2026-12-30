@@ -1,40 +1,11 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core';
-import { ArrowLeft, ArrowUpRight, Pause, Play } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ArrowLeft, ArrowUpRight } from 'lucide-vue-next';
 import AppHead from '@/components/AppHead.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
-import NuvioScene from '@/components/portfolio/NuvioScene.vue';
+import NuvioFlow from '@/components/portfolio/NuvioFlow.vue';
 import PortfolioCursor from '@/components/portfolio/PortfolioCursor.vue';
 import PortfolioFooter from '@/components/portfolio/PortfolioFooter.vue';
 import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
-
-const paused = ref(false);
-const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-
-const chapters = [
-    {
-        number: '01',
-        stage: 'batch',
-        title: 'Many files, fewer trips.',
-        text: 'Choosing a whole folder should feel as easy as choosing a single file. Nuvio looks at the selection first and groups small files into manageable batches, so the browser does not have to start a separate request for every file.',
-        caption: 'An example selection of twelve files becomes two groups.',
-    },
-    {
-        number: '02',
-        stage: 'multipart',
-        title: 'Give larger files room to breathe.',
-        text: 'A large file follows a different path. Nuvio divides it into smaller parts and lets the browser send those parts directly to storage. The application coordinates the transfer rather than carrying all the data itself.',
-        caption: 'One large file travels as a series of smaller parts.',
-    },
-    {
-        number: '03',
-        stage: 'complete',
-        title: 'Make the result feel simple.',
-        text: 'The application checks the completed object before recording a large file in the folder tree. Folder changes are coordinated so concurrent operations do not casually overwrite each other. What the user sees is just a file, in the place they expected it to be.',
-        caption: 'The finished files appear in their destination folder.',
-    },
-] as const;
 </script>
 
 <template>
@@ -42,7 +13,7 @@ const chapters = [
         class="engineering-site min-h-screen overflow-clip bg-portfolio-ink font-sans text-[17px] leading-[1.65] text-portfolio-paper"
     >
         <AppHead />
-        <PortfolioCursor :paused="paused" />
+        <PortfolioCursor :paused="false" />
         <a
             class="skip-link fixed -top-[100px] left-5 z-[100] bg-portfolio-accent px-5 py-2.5 text-portfolio-ink focus:top-3"
             href="#main"
@@ -50,160 +21,171 @@ const chapters = [
         >
         <PortfolioHeader project />
         <main id="main" tabindex="-1" class="pt-(--header-height)">
-            <article
-                class="mx-auto max-w-[1140px] px-(--gutter) pt-12 pb-24 nav:pt-20 nav:pb-36"
-            >
-                <header class="mx-auto max-w-[850px]">
+            <article>
+                <header class="shell pt-12 nav:pt-20">
                     <a
                         href="/#work"
                         class="inline-flex items-center gap-2 text-sm text-portfolio-muted hover:text-portfolio-accent"
                     >
                         <ArrowLeft :size="16" aria-hidden="true" /> Back to work
                     </a>
-                    <p
-                        class="mt-12 flex items-center gap-2 eyebrow text-portfolio-accent"
-                    >
-                        <span
-                            class="size-[7px] shrink-0 bg-portfolio-accent"
-                            aria-hidden="true"
-                        />
-                        Personal project / File management
-                    </p>
-                    <h1
-                        class="mt-4 text-[clamp(72px,11vw,148px)] leading-[0.98]"
-                    >
-                        Nuvio<PixelPeriod />
-                    </h1>
-                    <p
-                        class="mt-6 max-w-[30ch] text-[clamp(25px,3vw,39px)] leading-tight tracking-[-0.035em]"
-                    >
-                        Simple on the surface. Interesting underneath.
-                    </p>
-                    <p class="mt-5 max-w-[62ch] text-portfolio-muted">
-                        Nuvio is a personal cloud file manager built with
-                        Laravel, Vue, Inertia and S3. I built it to explore the
-                        decisions behind an everyday action: putting a file in a
-                        folder.
-                    </p>
                     <div
-                        class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3"
+                        class="mt-12 grid gap-6 split:mt-16 split:grid-cols-[1fr_0.85fr] split:items-end"
                     >
-                        <a
-                            href="https://nuvio-production-4iz7fa.laravel.cloud/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 text-portfolio-accent hover:underline"
-                            >Live demo
-                            <ArrowUpRight :size="18" aria-hidden="true"
-                        /></a>
-                        <a
-                            href="https://github.com/jellestekelenburg/Nuvio"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 text-portfolio-secondary hover:text-portfolio-accent hover:underline"
-                            >Source code
-                            <ArrowUpRight :size="18" aria-hidden="true"
-                        /></a>
+                        <div>
+                            <p class="eyebrow text-portfolio-accent">
+                                Personal project / File management
+                            </p>
+                            <h1
+                                class="mt-4 text-[clamp(88px,13vw,180px)] leading-none"
+                            >
+                                Nuvio<PixelPeriod />
+                            </h1>
+                        </div>
+                        <div class="max-w-[510px] split:pb-3">
+                            <p
+                                class="text-[clamp(26px,3vw,42px)] leading-[1.12] tracking-[-0.045em]"
+                            >
+                                Your files, in their place.
+                            </p>
+                            <p class="mt-4 text-portfolio-muted">
+                                A personal cloud file manager built with
+                                Laravel, Vue, Inertia and S3. An exploration of
+                                the complexity behind a familiar, everyday
+                                action.
+                            </p>
+                            <div
+                                class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-base"
+                            >
+                                <a
+                                    href="https://nuvio-production-4iz7fa.laravel.cloud/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-2 text-portfolio-accent hover:underline"
+                                    >Live demo
+                                    <ArrowUpRight :size="17" aria-hidden="true"
+                                /></a>
+                                <a
+                                    href="https://github.com/jellestekelenburg/Nuvio"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-2 text-portfolio-secondary hover:text-portfolio-accent hover:underline"
+                                    >Source code
+                                    <ArrowUpRight :size="17" aria-hidden="true"
+                                /></a>
+                            </div>
+                        </div>
                     </div>
                 </header>
 
                 <figure
-                    class="mt-10 border border-portfolio-line bg-[#0b0d07] p-5 nav:mt-16 nav:p-12"
+                    class="mt-10 overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#293145_0%,#10141e_45%,#030303_80%)] px-(--gutter) pt-8 nav:mt-16 nav:pt-16"
                 >
                     <img
                         src="/img/file-manager.webp"
                         alt="Nuvio file management application interface"
-                        class="mx-auto h-auto max-h-[520px] w-full max-w-[850px] object-contain"
+                        class="mx-auto h-auto w-full max-w-[1050px] drop-shadow-[0_32px_60px_#0009]"
+                        width="2054"
+                        height="1316"
+                        fetchpriority="high"
                     />
-                    <figcaption class="mt-5 text-center eyebrow">
-                        The file manager / An existing application screenshot
-                    </figcaption>
                 </figure>
 
-                <div class="mx-auto mt-16 max-w-[850px] nav:mt-24">
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-4 border-b border-portfolio-line pb-5"
-                    >
-                        <p class="eyebrow">
-                            A closer look / The upload journey
-                        </p>
-                        <button
-                            v-if="!reduced"
-                            type="button"
-                            class="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-portfolio-line px-3 text-xs text-portfolio-muted hover:border-portfolio-accent hover:text-portfolio-accent"
-                            :aria-pressed="paused"
-                            @click="paused = !paused"
-                        >
-                            <Play
-                                v-if="paused"
-                                :size="13"
-                                aria-hidden="true"
-                            /><Pause v-else :size="13" aria-hidden="true" />
-                            {{
-                                paused
-                                    ? 'Resume illustrations'
-                                    : 'Pause illustrations'
-                            }}
-                        </button>
-                    </div>
-                    <section
-                        v-for="chapter in chapters"
-                        :key="chapter.number"
-                        class="mt-14 nav:mt-20"
-                    >
-                        <p class="eyebrow text-portfolio-accent">
-                            {{ chapter.number }} / The journey
-                        </p>
+                <section
+                    class="shell grid gap-6 py-24 nav:py-32 split:grid-cols-[1fr_1.1fr] split:gap-20"
+                >
+                    <p class="mt-2 eyebrow">01 / The idea</p>
+                    <div class="max-w-[730px]">
                         <h2
-                            class="mt-3 text-[clamp(29px,4.2vw,52px)] leading-[1.08]"
+                            class="text-[clamp(32px,4.6vw,68px)] leading-[1.06]"
                         >
-                            {{ chapter.title }}
-                        </h2>
-                        <p class="mt-4 max-w-[66ch] text-portfolio-muted">
-                            {{ chapter.text }}
-                        </p>
-                        <figure
-                            class="mt-6 overflow-hidden border border-portfolio-line bg-[#080a06] nav:mt-9"
-                        >
-                            <NuvioScene
-                                :stage="chapter.stage"
-                                :paused="paused"
-                            />
-                            <figcaption
-                                class="border-t border-portfolio-line px-4 py-3 font-grotesk text-xs leading-relaxed text-portfolio-muted nav:px-6"
+                            One simple action.<br /><span
+                                class="text-portfolio-muted"
+                                >Different kinds of work.</span
                             >
-                                {{ chapter.caption }}
-                            </figcaption>
-                        </figure>
-                    </section>
-                    <p
-                        class="mt-12 max-w-[64ch] border-t border-portfolio-line pt-6 text-sm leading-relaxed text-portfolio-muted"
+                        </h2>
+                        <p class="mt-7 max-w-[58ch] text-portfolio-muted">
+                            A file manager is something people already
+                            understand. They want to choose a file, move it to
+                            the cloud and find it again later. They shouldn't
+                            have to care whether their selection contains a
+                            dozen little documents or one enormous video.
+                        </p>
+                        <p class="mt-4 max-w-[58ch] text-portfolio-muted">
+                            I wanted to keep that familiar interface while
+                            making the system underneath respond appropriately
+                            to each situation. The interesting decision was not
+                            how to add more controls, but how to keep those
+                            decisions out of the user's way.
+                        </p>
+                    </div>
+                </section>
+
+                <section class="shell pb-24 nav:pb-36">
+                    <p class="eyebrow">02 / Behind the interface</p>
+                    <h2
+                        class="mt-4 max-w-[17ch] text-[clamp(35px,5.2vw,76px)] leading-[1.02]"
                     >
-                        The illustrations are simplified examples, not live
-                        uploads. For the actual implementation, see the
-                        <a
-                            href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadPlanService.php"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
-                            >upload planner</a
-                        >
-                        and
-                        <a
-                            href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadMultipartService.php"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
-                            >multipart service</a
-                        >.
+                        The same upload.<br />A different journey<PixelPeriod />
+                    </h2>
+                    <p class="mt-5 max-w-[54ch] text-portfolio-muted">
+                        Explore three choices I made to keep the experience
+                        predictable. Select a situation, then try the
+                        transformation yourself.
                     </p>
-                    <a
-                        href="/#work"
-                        class="mt-10 inline-flex items-center gap-2 text-portfolio-accent hover:underline"
-                        ><ArrowLeft :size="18" aria-hidden="true" /> Back to
-                        work</a
-                    >
-                </div>
+                    <div class="mt-12 nav:mt-16">
+                        <NuvioFlow />
+                    </div>
+                    <p class="mt-7 text-xs text-portfolio-muted">
+                        Illustrative examples, not live uploads.
+                    </p>
+                </section>
+
+                <section
+                    class="shell grid gap-8 border-t border-portfolio-line py-24 nav:py-32 split:grid-cols-[1fr_1.1fr] split:gap-20"
+                >
+                    <p class="mt-2 eyebrow">03 / The takeaway</p>
+                    <div class="max-w-[730px]">
+                        <h2
+                            class="text-[clamp(32px,4.6vw,68px)] leading-[1.06]"
+                        >
+                            Hide the complexity.<br />Not the
+                            responsibility<PixelPeriod />
+                        </h2>
+                        <p class="mt-7 max-w-[58ch] text-portfolio-muted">
+                            Nuvio is a personal project, not a claim of
+                            production scale. It is an opportunity to think
+                            carefully about the connection between a calm
+                            interface and decisions about transfer, verification
+                            and consistent data.
+                        </p>
+                        <p class="mt-4 max-w-[58ch] text-portfolio-muted">
+                            If you are interested in the implementation, the
+                            <a
+                                href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadPlanService.php"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
+                                >upload planner</a
+                            >
+                            and
+                            <a
+                                href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadMultipartService.php"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
+                                >multipart service</a
+                            >
+                            show how the two transfer paths are coordinated.
+                        </p>
+                        <a
+                            href="/#work"
+                            class="mt-9 inline-flex items-center gap-2 text-portfolio-accent hover:underline"
+                            ><ArrowLeft :size="18" aria-hidden="true" /> Back to
+                            work</a
+                        >
+                    </div>
+                </section>
             </article>
         </main>
         <PortfolioFooter />

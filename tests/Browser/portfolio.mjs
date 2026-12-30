@@ -62,13 +62,11 @@ try {
 
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
-        const preview = page.locator('.nuvio-preview');
+        const preview = page.locator('.work-image img');
         await preview.scrollIntoViewIfNeeded();
-        await page.waitForFunction(() => document.querySelector('.nuvio-preview')?.dataset.stage === 'batch');
-        assert.equal(await preview.locator('.nuvio-file').count(), 12);
-        assert.equal(await preview.locator('.nuvio-tray').count(), 2);
-        assert.equal(await preview.getAttribute('data-playing'), 'false', 'Reduced motion shows a static grouping');
-        assert.equal(await page.locator('.nuvio-explorer').count(), 0, 'No technical dashboard on the homepage');
+        await preview.evaluate((img) => img.decode());
+        assert.equal(await preview.getAttribute('src'), '/img/file-manager.webp');
+        assert.equal(await page.locator('.work-image .nuvio-scene, .work-image button, .nuvio-preview, .nuvio-explorer').count(), 0, 'Homepage has only a still product image');
         assert.equal(await page.getByRole('link', { name: 'Explore project' }).getAttribute('href'), '/projects/nuvio');
         assert.equal(await page.getByRole('link', { name: 'Source code' }).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio');
         assert.equal(await page.getByRole('link', { name: 'Live demo' }).getAttribute('href'), 'https://nuvio-production-4iz7fa.laravel.cloud/');
@@ -188,23 +186,12 @@ try {
     assert.equal(await motionPage.locator('.portfolio-cursor').count(), 0, 'Global pause disables the animated cursor');
     await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
     assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
-    const preview = motionPage.locator('.nuvio-preview');
+    const preview = motionPage.locator('.work-image img');
     await preview.scrollIntoViewIfNeeded();
-    assert.equal(await preview.getAttribute('data-playing'), 'false');
-    assert.equal(await preview.getByRole('button', {name:'Resume upload preview'}).getAttribute('aria-pressed'), 'true');
-    await preview.getByRole('button', {name:'Resume upload preview'}).click();
-    await motionPage.waitForFunction(() => document.querySelector('.nuvio-preview').dataset.playing === 'true');
-    const startStage = await preview.getAttribute('data-stage');
-    await motionPage.waitForFunction((previous) => document.querySelector('.nuvio-preview').dataset.stage !== previous, startStage);
-    await motionPage.waitForFunction(() => document.querySelectorAll('.nuvio-preview [data-scene]').length === 1);
-    await motionPage.screenshot({path: `${screenshotDir}/portfolio-nuvio-preview-motion.png`});
-    await preview.getByRole('button', {name:'Pause upload preview'}).click();
-    assert.equal(await preview.getAttribute('data-playing'), 'false');
-    assert.equal(await motionPage.getByRole('button', {name:'Resume ambient motion'}).getAttribute('aria-pressed'), 'true');
-    await preview.getByRole('button', {name:'Resume upload preview'}).click();
-    await motionPage.getByRole('link', {name:'Approach', exact:true}).click();
-    await motionPage.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#approach');
-    await motionPage.waitForFunction(() => document.querySelector('.nuvio-preview').dataset.playing === 'false');
+    await preview.evaluate((img) => img.decode());
+    assert.equal(await motionPage.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
+    await motionPage.locator('.work-feature').screenshot({path: `${screenshotDir}/portfolio-nuvio-cover.png`});
+    await motionPage.getByRole('button', {name:'Resume ambient motion'}).click();
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     await contactButton.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -301,26 +288,45 @@ try {
             const img = document.querySelector('img[alt="Nuvio file management application interface"]');
             return img?.complete && img.naturalWidth > 0;
         });
-        if (reducedMotion === 'reduce') {
-            assert.equal(await detail.getByRole('button',{name:'Pause illustrations'}).count(),0);
-            assert.ok(await detail.locator('.nuvio-file, .nuvio-part').evaluateAll((tiles) => tiles.every((tile) => getComputedStyle(tile).animationName === 'none')));
-        } else {
+        if (reducedMotion === 'no-preference') {
             await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-hero.png`});
-            for (const stage of ['batch','multipart','complete']) {
-                const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
+        }
+        const scenarios = [
+            ['batch', 'Many small files', 'Group the files', '2 batches, same 12 files'],
+            ['multipart', 'One large file', 'Separate the parts', '5 illustrative parts'],
+            ['complete', 'A consistent folder', 'Place the files', 'Files in their destination folder'],
+        ];
+        for (const [stage, name, action, result] of scenarios) {
+            const choice = detail.getByRole('button', {name: new RegExp(name)});
+            await choice.click();
+            assert.equal(await choice.getAttribute('aria-pressed'), 'true');
+            assert.equal(await detail.locator('.nuvio-scene').count(), 1);
+            const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
+            assert.equal(await scene.getAttribute('data-transformed'), 'false');
+            const tile = scene.locator('.nuvio-file, .nuvio-part').first();
+            const before = await tile.evaluate((element) => getComputedStyle(element).transform);
+            assert.ok(await scene.locator('.nuvio-scene__world').evaluate((element) => getComputedStyle(element).transform.startsWith('matrix3d')));
+            if (reducedMotion === 'reduce') {
+                assert.equal(await tile.evaluate((element) => getComputedStyle(element).transitionDuration), '0s');
+            }
+            const control = detail.getByRole('button', {name:action});
+            await control.focus();
+            await control.press('Enter');
+            assert.equal(await scene.getAttribute('data-transformed'), 'true');
+            assert.equal(await detail.getByText(result, {exact:true}).isVisible(), true);
+            await detail.waitForFunction(({stage,before}) => {
+                const tile = document.querySelector(`.nuvio-scene[data-scene="${stage}"] .nuvio-file, .nuvio-scene[data-scene="${stage}"] .nuvio-part`);
+                return tile && getComputedStyle(tile).transform !== before;
+            },{stage,before});
+            if (reducedMotion === 'no-preference') {
+                await scene.evaluate(async (element) => {
+                    await Promise.all(element.getAnimations({subtree:true}).map((animation) => animation.finished));
+                });
                 await scene.evaluate((element) => element.scrollIntoView({block:'center',behavior:'instant'}));
-                await detail.waitForFunction((stage) => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).classList.contains('is-moving'),stage);
-                assert.ok(await scene.locator('.nuvio-scene__world').evaluate((element) => getComputedStyle(element).transform.startsWith('matrix3d')));
-                const tile = scene.locator('.nuvio-file, .nuvio-part').first();
-                const before = await tile.evaluate((element) => getComputedStyle(element).transform);
-                await detail.waitForFunction(({stage,before}) => {
-                    const tile = document.querySelector(`.nuvio-scene[data-scene="${stage}"] .nuvio-file, .nuvio-scene[data-scene="${stage}"] .nuvio-part`);
-                    return tile && getComputedStyle(tile).transform !== before;
-                },{stage,before});
                 await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-${stage}.png`});
             }
-            await detail.getByRole('button',{name:'Pause illustrations'}).click();
-            assert.ok(await detail.locator('.nuvio-file, .nuvio-part').evaluateAll((tiles) => tiles.every((tile) => getComputedStyle(tile).animationPlayState === 'paused')));
+            await detail.getByRole('button',{name:'Reset example'}).click();
+            assert.equal(await scene.getAttribute('data-transformed'), 'false');
         }
         assert.deepEqual(uploadRequests,[]);
         assert.deepEqual(errors,[]);
@@ -404,14 +410,11 @@ try {
         assert.ok(await phone.locator('.skip-link').evaluate((element) => element.getBoundingClientRect().bottom < 0));
         await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-books-${title}-320.png` });
     }
-    const phonePreview = phone.locator('.nuvio-preview');
+    const phonePreview = phone.locator('.work-image img');
     await phonePreview.scrollIntoViewIfNeeded();
-    await phone.waitForFunction(() => document.querySelector('.nuvio-preview').dataset.playing === 'true');
-    await phonePreview.getByRole('button', {name:'Pause upload preview'}).tap();
-    assert.equal(await phonePreview.getAttribute('data-playing'), 'false');
-    await phonePreview.getByRole('button', {name:'Resume upload preview'}).tap();
-    await phonePreview.scrollIntoViewIfNeeded();
-    await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-preview-320.png`});
+    await phonePreview.evaluate((img) => img.decode());
+    assert.equal(await phone.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
+    await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-cover-320.png`});
     const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
     await reliability.tap();
     await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });
@@ -453,14 +456,25 @@ try {
     assert.equal(await phone.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
     assert.equal(await phone.locator('meta[property="og:type"]').getAttribute('content'), 'article');
     assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
-    assert.deepEqual(await phone.locator('.nuvio-scene').evaluateAll((scenes) => scenes.map((scene) => scene.dataset.scene)), ['batch','multipart','complete']);
+    assert.equal(await phone.locator('.nuvio-scene').count(), 1);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    for (const stage of ['batch','multipart','complete']) {
+    for (const [stage,name,action] of [
+        ['batch','Many small files','Group the files'],
+        ['multipart','One large file','Separate the parts'],
+        ['complete','A consistent folder','Place the files'],
+    ]) {
+        await phone.getByRole('button',{name:new RegExp(name)}).tap();
         const scene = phone.locator(`.nuvio-scene[data-scene="${stage}"]`);
+        await phone.getByRole('button',{name:action}).tap();
+        assert.equal(await scene.getAttribute('data-transformed'), 'true');
+        await scene.evaluate(async (element) => {
+            await Promise.all(element.getAnimations({subtree:true}).map((animation) => animation.finished));
+        });
         await scene.evaluate((element) => element.scrollIntoView({block:'center',behavior:'instant'}));
-        await phone.waitForFunction((stage) => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).classList.contains('is-moving'), stage);
         assert.equal(await scene.evaluate((element) => getComputedStyle(element).perspective), '900px');
         await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-${stage}-320.png`});
+        await phone.getByRole('button',{name:'Reset example'}).tap();
+        assert.equal(await scene.getAttribute('data-transformed'), 'false');
     }
     await phone.getByRole('link', {name:'Back to work', exact:true}).last().tap();
     await phone.waitForURL('**/#work');

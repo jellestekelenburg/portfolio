@@ -212,7 +212,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                     v-model:paused="motionPaused"
                 />
             </section>
-            <PortfolioWork v-model:paused="motionPaused" />
+            <PortfolioWork :paused="motionPaused" />
             <PortfolioReading :paused="motionPaused" />
             <section
                 id="contact"

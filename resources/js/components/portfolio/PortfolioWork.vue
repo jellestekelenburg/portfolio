@@ -4,10 +4,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-vue-next';
 import { motion, useReducedMotion } from 'motion-v';
 import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
-import NuvioPreview from '@/components/portfolio/NuvioPreview.vue';
 
 const props = defineProps<{ paused: boolean }>();
-const emit = defineEmits<{ 'update:paused': [value: boolean] }>();
 const reduce = useReducedMotion();
 
 const tools = [
@@ -53,11 +51,15 @@ const tools = [
             class="work-feature grid items-stretch border-y border-portfolio-line split:grid-cols-2"
         >
             <div
-                class="work-image grid place-items-center overflow-hidden bg-[#0b0d07] p-5 nav:p-[clamp(24px,4vw,70px)] split:min-h-[350px]"
+                class="work-image grid place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_55%_30%,#272b3a_0%,#111217_62%,#090a0d_100%)] p-6 nav:p-[clamp(32px,5vw,86px)] split:min-h-[350px]"
             >
-                <NuvioPreview
-                    :paused="props.paused"
-                    @update:paused="emit('update:paused', $event)"
+                <img
+                    src="/img/file-manager.webp"
+                    alt="Nuvio file management application interface"
+                    class="h-auto w-full max-w-[740px] drop-shadow-[0_24px_36px_#0008]"
+                    width="2054"
+                    height="1316"
+                    loading="lazy"
                 />
             </div>
             <div
