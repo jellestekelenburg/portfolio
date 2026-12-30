@@ -96,9 +96,27 @@ try {
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-content .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 1);
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
-    await contactButton.scrollIntoViewIfNeeded();
+    // Load the preceding lazy image and finish the contact entrance before
+    // hovering; otherwise its heading or the image can move the target.
+    await motionPage.locator('.work-image img').scrollIntoViewIfNeeded();
+    await motionPage.waitForFunction(() => {
+        const image = document.querySelector('.work-image img');
+        return image?.complete && image.naturalWidth > 0;
+    });
+    await contactButton.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await motionPage.waitForFunction(() => {
+        const heading = document.querySelector('.contact-layout h2');
+        return heading && getComputedStyle(heading).opacity === '1';
+    });
+    await contactButton.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await contactButton.hover();
-    await motionPage.waitForFunction(() => [...document.querySelectorAll('.contact-layout .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 14);
+    try {
+        await motionPage.waitForFunction(() => [...document.querySelectorAll('.contact-layout .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 14, undefined, { timeout: 5000 });
+    } catch (error) {
+        console.log('Contact CTA diagnostic', await contactButton.evaluate((element) => ({ hovered: element.matches(':hover'), bounds: element.getBoundingClientRect().toJSON(), offPixels: [...element.querySelectorAll('.button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length, scrollY: window.scrollY, viewport: window.innerHeight })));
+        await motionPage.screenshot({ path: `${screenshotDir}/portfolio-contact-button-failure.png` });
+        throw error;
+    }
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-contact-button-hover.png` });
 
     await motionPage.locator('.principle-stage').evaluate((stage) => {
