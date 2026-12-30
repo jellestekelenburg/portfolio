@@ -213,6 +213,17 @@ try {
     const layout = await phone.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth, cta: document.querySelector('.hero-content .source-primary').getBoundingClientRect().toJSON() }));
     assert.ok(layout.width <= layout.viewport, '320px touch viewport must not overflow');
     assert.ok(layout.cta.left >= 0 && layout.cta.right <= layout.viewport && layout.cta.height >= 44, 'The square CTA must fit and be a comfortable touch target');
+    const headlineLines = await phone.locator('.hero-line > span').evaluateAll((lines) => lines.map((line) => {
+        const text = [...line.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return [...range.getClientRects()].map((rect) => rect.toJSON());
+    }));
+    assert.equal(headlineLines.length, 3);
+    for (const rects of headlineLines) {
+        assert.equal(rects.length, 1, 'The deliberate hero line should not leave an orphan at 320px');
+        assert.ok(rects[0].left >= 0 && rects[0].right <= layout.viewport, 'Hero text must stay inside the viewport');
+    }
     assert.equal(await cta.locator('.button-pixel-bolt__pixel').count(), 25);
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-touch-320.png` });
     await cta.tap();

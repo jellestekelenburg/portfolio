@@ -1071,6 +1071,11 @@
         gap: 17px;
     }
 }
+@media (max-width: 360px) {
+    .hero-heading {
+        font-size: clamp(39px, 12.6vw, 47px);
+    }
+}
 @media (prefers-reduced-motion: reduce) {
     .engineering-site *,
     .engineering-site *::before,
