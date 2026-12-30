@@ -17,10 +17,10 @@ useMotionValueEvent(scrollYProgress, 'change', (value) => {
 
 function opacity(index: number) {
     if (reducedMotion.value) return 1;
-    const threshold = index / Math.max(1, words.value.length);
+    const threshold = (index / Math.max(1, words.value.length - 1)) * 0.88;
     return (
-        0.32 +
-        0.68 * Math.max(0, Math.min(1, (progress.value - threshold) * 8 + 0.12))
+        0.52 +
+        0.48 * Math.max(0, Math.min(1, (progress.value - threshold) * 8 + 0.12))
     );
 }
 </script>

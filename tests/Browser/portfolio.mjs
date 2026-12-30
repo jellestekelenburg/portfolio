@@ -23,6 +23,7 @@ try {
         assert.equal(response.status(), 200);
         await page.getByRole('heading', { name: 'Build for the moments that matter.' }).waitFor();
         await page.evaluate(() => document.fonts.ready);
+        assert.ok(await page.locator('.scroll-words span[aria-hidden]').evaluateAll((words) => words.every((word) => getComputedStyle(word).opacity === '1')), 'Reduced motion must show the entire approach text');
         for (const heading of await page.locator('.hero-heading, .display-title').all()) {
             assert.equal(await heading.locator('.pixel-sign').count(), 1, 'Each display heading has one pixel period');
             const visibleText = await heading.evaluate((element) => {
@@ -113,6 +114,21 @@ try {
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-pixel-button-hover.png` });
     await motionPage.mouse.move(2, 2);
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-content .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 1);
+
+    await motionPage.locator('.scroll-words').evaluate((element) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top - window.innerHeight * 0.9, behavior: 'instant' });
+    });
+    await motionPage.waitForFunction(() => {
+        const opacity = [...document.querySelectorAll('.scroll-words span[aria-hidden]')].map((word) => Number(getComputedStyle(word).opacity));
+        return opacity.length > 10 && Math.min(...opacity) >= 0.52 - 0.001 && Math.min(...opacity) < 0.85;
+    });
+    await motionPage.locator('.scroll-words').evaluate((element) => {
+        const bottom = element.getBoundingClientRect().bottom + window.scrollY;
+        window.scrollTo({ top: bottom - window.innerHeight * 0.3, behavior: 'instant' });
+    });
+    await motionPage.waitForFunction(() => [...document.querySelectorAll('.scroll-words span[aria-hidden]')].every((word) => Number(getComputedStyle(word).opacity) >= 0.999));
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-approach-readable.png` });
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     // Load the preceding lazy image and finish the contact entrance before
