@@ -129,9 +129,8 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                         The same upload.<br />A different journey<PixelPeriod />
                     </h2>
                     <p class="mt-5 max-w-[54ch] text-portfolio-muted">
-                        Explore three choices I made to keep the experience
-                        predictable. Select a situation, then try the
-                        transformation yourself.
+                        Three choices that keep the experience predictable.
+                        Follow the files as you scroll.
                     </p>
                     <div class="mt-12 nav:mt-16">
                         <NuvioFlow />

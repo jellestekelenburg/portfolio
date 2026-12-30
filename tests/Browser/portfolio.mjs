@@ -51,6 +51,11 @@ try {
         assert.equal(await page.getByRole('link', { name: 'Back to top', exact: false }).count(), 0);
         assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#learning', '#contact']);
         assert.equal(await page.locator('#main-navigation [aria-current="location"]').count(), 0, 'No false current chapter on the hero');
+        assert.ok(await page.evaluate(() => {
+            const work = document.querySelector('#work');
+            const principles = document.querySelector('.principles-section');
+            return Boolean(work.compareDocumentPosition(principles) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }), 'Show work before principles');
         assert.equal(await page.getByRole('link', {name: 'View source', exact: true}).getAttribute('href'), 'https://github.com/jellestekelenburg/portfolio');
 
         assert.ok(await page.locator('.editorial-motif .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationName === 'none')), 'Reduced motion must stop editorial animation');
@@ -291,42 +296,54 @@ try {
         if (reducedMotion === 'no-preference') {
             await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-hero.png`});
         }
-        const scenarios = [
-            ['batch', 'Many small files', 'Group the files', '2 batches, same 12 files'],
-            ['multipart', 'One large file', 'Separate the parts', '5 illustrative parts'],
-            ['complete', 'A consistent folder', 'Place the files', 'Files in their destination folder'],
-        ];
-        for (const [stage, name, action, result] of scenarios) {
-            const choice = detail.getByRole('button', {name: new RegExp(name)});
-            await choice.click();
-            assert.equal(await choice.getAttribute('aria-pressed'), 'true');
-            assert.equal(await detail.locator('.nuvio-scene').count(), 1);
-            const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
-            assert.equal(await scene.getAttribute('data-transformed'), 'false');
-            const tile = scene.locator('.nuvio-file, .nuvio-part').first();
-            const before = await tile.evaluate((element) => getComputedStyle(element).transform);
-            assert.ok(await scene.locator('.nuvio-scene__world').evaluate((element) => getComputedStyle(element).transform.startsWith('matrix3d')));
-            if (reducedMotion === 'reduce') {
-                assert.equal(await tile.evaluate((element) => getComputedStyle(element).transitionDuration), '0s');
-            }
-            const control = detail.getByRole('button', {name:action});
-            await control.focus();
-            await control.press('Enter');
-            assert.equal(await scene.getAttribute('data-transformed'), 'true');
-            assert.equal(await detail.getByText(result, {exact:true}).isVisible(), true);
-            await detail.waitForFunction(({stage,before}) => {
-                const tile = document.querySelector(`.nuvio-scene[data-scene="${stage}"] .nuvio-file, .nuvio-scene[data-scene="${stage}"] .nuvio-part`);
-                return tile && getComputedStyle(tile).transform !== before;
-            },{stage,before});
-            if (reducedMotion === 'no-preference') {
-                await scene.evaluate(async (element) => {
-                    await Promise.all(element.getAnimations({subtree:true}).map((animation) => animation.finished));
-                });
-                await scene.evaluate((element) => element.scrollIntoView({block:'center',behavior:'instant'}));
+        const stages = ['batch','multipart','complete'];
+        assert.deepEqual(await detail.locator('[data-nuvio-step]').evaluateAll((steps) => steps.map((step) => step.dataset.nuvioStep)), stages);
+        assert.equal(await detail.locator('[data-pinned] button').count(), 0, 'No interaction controls in the scroll story');
+        if (reducedMotion === 'reduce') {
+            assert.equal(await detail.locator('[data-pinned]').getAttribute('data-pinned'),'false');
+            assert.equal(await detail.locator('.nuvio-scene').count(),3);
+            assert.deepEqual(await detail.locator('.nuvio-scene').evaluateAll(scenes => scenes.map(scene => scene.dataset.progress)), ['1.000','1.000','1.000']);
+            await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-reduced.png`,fullPage:true});
+        } else {
+            await detail.waitForFunction(() => document.querySelector('[data-pinned]')?.dataset.pinned === 'true');
+            assert.equal(await detail.locator('.nuvio-scene').count(),1);
+            // Real keyboard scrolling remains available. No wheel/touch interception.
+            await detail.keyboard.press('PageDown');
+            await detail.waitForFunction(() => window.scrollY > 0);
+            for (const stage of stages) {
+                const step = detail.locator(`[data-nuvio-step="${stage}"]`);
+                const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
+                const scrollToFraction = async fraction => step.evaluate((element,fraction) => {
+                    const rect=element.getBoundingClientRect();
+                    const header=document.querySelector('.site-header').getBoundingClientRect().bottom;
+                    const line=header+(innerHeight-header)*0.5;
+                    window.scrollTo({top:window.scrollY+rect.top+rect.height*fraction-line,behavior:'instant'});
+                },fraction);
+                await scrollToFraction(0.03);
+                await detail.waitForFunction(stage => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress === '0.000',stage);
+                const tile=scene.locator('.nuvio-file, .nuvio-part').first();
+                const before=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
+                assert.ok(await scene.locator('.nuvio-scene__world').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
+                await scrollToFraction(0.27);
+                await detail.waitForFunction(stage => {
+                    const value=Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress);
+                    return value>0.3 && value<0.7;
+                },stage);
+                const midway=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
+                assert.notDeepEqual(midway,before,'Actual object moves with scroll progress');
+                await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-${stage}-mid.png`});
+                await scrollToFraction(0.49);
+                await detail.waitForFunction(stage => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress === '1.000',stage);
+                const after=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
+                assert.notDeepEqual(after,midway);
                 await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-${stage}.png`});
+                // Scrolling back reverses the transformation naturally.
+                await scrollToFraction(0.03);
+                await detail.waitForFunction(stage => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress === '0.000',stage);
+                assert.deepEqual(await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top})),before);
             }
-            await detail.getByRole('button',{name:'Reset example'}).click();
-            assert.equal(await scene.getAttribute('data-transformed'), 'false');
+            await detail.getByRole('heading',{name:/Hide the complexity/}).scrollIntoViewIfNeeded();
+            assert.ok(await detail.getByRole('heading',{name:/Hide the complexity/}).isVisible());
         }
         assert.deepEqual(uploadRequests,[]);
         assert.deepEqual(errors,[]);
@@ -456,25 +473,29 @@ try {
     assert.equal(await phone.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
     assert.equal(await phone.locator('meta[property="og:type"]').getAttribute('content'), 'article');
     assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
-    assert.equal(await phone.locator('.nuvio-scene').count(), 1);
+    await phone.waitForFunction(() => document.querySelector('[data-pinned]')?.dataset.pinned === 'false');
+    assert.equal(await phone.locator('.nuvio-scene').count(), 3);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    for (const [stage,name,action] of [
-        ['batch','Many small files','Group the files'],
-        ['multipart','One large file','Separate the parts'],
-        ['complete','A consistent folder','Place the files'],
-    ]) {
-        await phone.getByRole('button',{name:new RegExp(name)}).tap();
+    assert.equal(await phone.locator('[data-pinned] button').count(),0);
+    for (const stage of ['batch','multipart','complete']) {
         const scene = phone.locator(`.nuvio-scene[data-scene="${stage}"]`);
-        await phone.getByRole('button',{name:action}).tap();
-        assert.equal(await scene.getAttribute('data-transformed'), 'true');
-        await scene.evaluate(async (element) => {
-            await Promise.all(element.getAnimations({subtree:true}).map((animation) => animation.finished));
-        });
-        await scene.evaluate((element) => element.scrollIntoView({block:'center',behavior:'instant'}));
+        const scrollToFraction=async fraction=>scene.evaluate((element,fraction)=>{
+            const rect=element.getBoundingClientRect();
+            window.scrollTo({top:window.scrollY+rect.top-innerHeight*0.82+rect.height*0.8*fraction,behavior:'instant'});
+        },fraction);
+        await scrollToFraction(0);
+        await phone.waitForFunction(stage=>Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).dataset.progress)<0.02,stage);
+        await scrollToFraction(0.5);
+        await phone.waitForFunction(stage=>{
+            const value=Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).dataset.progress);
+            return value>0.3 && value<0.7;
+        },stage);
+        await scrollToFraction(1.05);
+        await phone.waitForFunction(stage=>document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).dataset.progress==='1.000',stage);
         assert.equal(await scene.evaluate((element) => getComputedStyle(element).perspective), '900px');
         await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-${stage}-320.png`});
-        await phone.getByRole('button',{name:'Reset example'}).tap();
-        assert.equal(await scene.getAttribute('data-transformed'), 'false');
+        await scrollToFraction(0);
+        await phone.waitForFunction(stage=>Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`).dataset.progress)<0.02,stage);
     }
     await phone.getByRole('link', {name:'Back to work', exact:true}).last().tap();
     await phone.waitForURL('**/#work');

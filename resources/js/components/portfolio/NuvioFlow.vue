@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { ArrowRight, RotateCcw } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import {
+    useEventListener,
+    useMediaQuery,
+    useResizeObserver,
+} from '@vueuse/core';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import NuvioScene from '@/components/portfolio/NuvioScene.vue';
 
 const decisions = [
@@ -8,7 +12,6 @@ const decisions = [
         stage: 'batch',
         title: 'Many small files',
         text: 'Sending every file separately means repeating the same work. I chose to send small files together, in bounded groups, keeping the upload manageable without making the user think about limits.',
-        action: 'Group the files',
         before: '12 separate files',
         after: '2 batches, same 12 files',
     },
@@ -16,7 +19,6 @@ const decisions = [
         stage: 'multipart',
         title: 'One large file',
         text: 'Large files need a different approach. I let the browser transfer smaller parts directly to storage. Laravel coordinates the operation rather than carrying the entire file through the application.',
-        action: 'Separate the parts',
         before: '1 large file',
         after: '5 illustrative parts',
     },
@@ -24,100 +26,190 @@ const decisions = [
         stage: 'complete',
         title: 'A consistent folder',
         text: 'An upload is only useful if the result is in the right place. I verify completed large objects and coordinate changes to the folder tree so simultaneous operations do not casually overwrite each other.',
-        action: 'Place the files',
         before: 'Files awaiting registration',
         after: 'Files in their destination folder',
     },
 ] as const;
 
+const flow = ref<HTMLElement | null>(null);
+const wide = useMediaQuery('(min-width: 900px) and (min-height: 730px)');
+const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+const pinned = computed(() => wide.value && !reduced.value);
 const selected = ref(0);
-const transformed = ref(false);
+const progress = ref([0, 0, 0]);
 const decision = computed(() => decisions[selected.value]!);
+let frame = 0;
 
-function choose(index: number) {
-    if (selected.value !== index) {
-        transformed.value = false;
-        selected.value = index;
+function ease(value: number) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
+}
+
+function setProgress(next: number[]) {
+    if (next.some((value, index) => value !== progress.value[index])) {
+        progress.value = next;
     }
 }
+
+function updateProgress() {
+    frame = 0;
+    if (!flow.value || reduced.value) return;
+
+    const viewport = window.innerHeight;
+    const steps = Array.from(
+        flow.value.querySelectorAll<HTMLElement>('[data-nuvio-step]'),
+    );
+
+    if (pinned.value) {
+        const header =
+            document.querySelector('.site-header')?.getBoundingClientRect()
+                .bottom ?? 0;
+        const readingLine = header + (viewport - header) * 0.5;
+        let active = 0;
+
+        setProgress(
+            steps.map((step, index) => {
+                const rect = step.getBoundingClientRect();
+                const position = (readingLine - rect.top) / rect.height;
+
+                if (position >= 0) active = index;
+
+                // Reserve the start and end of each chapter for reading the states.
+                // Finish before the final sticky stage reaches the end of its track.
+                return ease((position - 0.08) / 0.38);
+            }),
+        );
+
+        selected.value = active;
+        return;
+    }
+
+    setProgress(
+        steps.map((step) => {
+            const scene = step.querySelector<HTMLElement>('.nuvio-scene');
+            if (!scene) return 0;
+
+            const rect = scene.getBoundingClientRect();
+
+            return ease(
+                (viewport * 0.82 - rect.top) / Math.max(1, rect.height * 0.8),
+            );
+        }),
+    );
+}
+
+function scheduleUpdate() {
+    if (typeof window !== 'undefined' && !frame) {
+        frame = requestAnimationFrame(updateProgress);
+    }
+}
+
+useEventListener('scroll', scheduleUpdate, { passive: true });
+useEventListener('resize', scheduleUpdate, { passive: true });
+useResizeObserver(flow, scheduleUpdate);
+watch([pinned, reduced], scheduleUpdate, { flush: 'post' });
+onMounted(scheduleUpdate);
+onBeforeUnmount(() => {
+    if (frame) cancelAnimationFrame(frame);
+});
 </script>
 
 <template>
     <div
-        class="grid items-center gap-8 split:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] split:gap-[clamp(40px,7vw,100px)]"
+        ref="flow"
+        class="relative grid items-start"
+        :class="
+            pinned
+                ? 'grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-[clamp(40px,7vw,100px)]'
+                : 'gap-16'
+        "
+        :data-pinned="pinned"
     >
-        <div>
-            <div role="group" aria-label="Explore the upload decisions">
-                <div
-                    v-for="(item, index) in decisions"
-                    :key="item.stage"
-                    class="border-t border-portfolio-line last:border-b"
-                >
-                    <button
-                        type="button"
-                        :aria-pressed="selected === index"
-                        :aria-controls="'decision-' + item.stage"
-                        class="flex min-h-[64px] w-full items-center gap-4 py-4 text-left text-[clamp(18px,2vw,24px)] leading-tight tracking-[-0.025em] hover:text-portfolio-paper"
-                        :class="
-                            selected === index
-                                ? 'text-portfolio-paper'
-                                : 'text-portfolio-muted'
-                        "
-                        @click="choose(index)"
-                    >
-                        <span
-                            class="font-grotesk text-xs"
-                            :class="
-                                selected === index
-                                    ? 'text-portfolio-accent'
-                                    : 'text-portfolio-muted'
-                            "
-                            >0{{ index + 1 }}</span
-                        >
-                        <span class="flex-1">{{ item.title }}</span>
-                        <ArrowRight
-                            :size="17"
-                            aria-hidden="true"
-                            :class="
-                                selected === index
-                                    ? 'text-portfolio-accent'
-                                    : 'opacity-35'
-                            "
-                        />
-                    </button>
+        <div class="min-w-0">
+            <section
+                v-for="(item, index) in decisions"
+                :key="item.stage"
+                :data-nuvio-step="item.stage"
+                class="flex flex-col justify-center border-t border-portfolio-line py-9 last:border-b"
+                :class="
+                    pinned
+                        ? 'min-h-[calc(100svh-var(--header-height))]'
+                        : 'gap-4 split:grid split:grid-cols-2 split:items-center split:gap-10'
+                "
+            >
+                <div class="max-w-[510px]">
+                    <p class="eyebrow text-portfolio-accent">
+                        0{{ index + 1 }} / The journey
+                    </p>
+                    <h3 class="mt-4 text-[clamp(28px,4vw,54px)] leading-[1.1]">
+                        {{ item.title }}
+                    </h3>
                     <p
-                        :id="'decision-' + item.stage"
-                        v-show="selected === index"
-                        class="pb-6 pl-8 text-base leading-relaxed text-portfolio-muted"
+                        class="mt-5 max-w-[50ch] leading-relaxed text-portfolio-muted"
                     >
                         {{ item.text }}
                     </p>
                 </div>
-            </div>
-        </div>
-        <div id="nuvio-interaction" class="min-w-0">
-            <NuvioScene :stage="decision.stage" :transformed="transformed" />
-            <div class="flex flex-col items-center gap-3 pb-3 text-center">
-                <p
-                    aria-live="polite"
-                    class="font-grotesk text-xs text-portfolio-muted"
+                <figure
+                    v-if="!pinned"
+                    class="mx-auto w-full max-w-[650px] min-w-0"
                 >
-                    {{ transformed ? decision.after : decision.before }}
-                </p>
-                <button
-                    type="button"
-                    class="inline-flex min-h-11 items-center gap-2 text-sm text-portfolio-accent hover:underline"
-                    @click="transformed = !transformed"
-                >
-                    <RotateCcw
-                        v-if="transformed"
-                        :size="15"
-                        aria-hidden="true"
+                    <NuvioScene
+                        :stage="item.stage"
+                        :progress="reduced ? 1 : (progress[index] ?? 0)"
                     />
-                    <ArrowRight v-else :size="15" aria-hidden="true" />
-                    {{ transformed ? 'Reset example' : decision.action }}
-                </button>
-            </div>
+                    <figcaption
+                        class="text-center font-grotesk text-xs text-portfolio-muted"
+                    >
+                        {{ item.before }} <span aria-hidden="true">→</span>
+                        <span class="sr-only">becomes</span> {{ item.after }}
+                    </figcaption>
+                </figure>
+            </section>
         </div>
+        <figure
+            v-if="pinned"
+            class="sticky top-(--header-height) flex h-[calc(100svh-var(--header-height))] min-w-0 flex-col items-center justify-center"
+            aria-label="Illustration of the current upload stage"
+        >
+            <NuvioScene
+                :stage="decision.stage"
+                :progress="progress[selected] ?? 0"
+                class="max-w-[min(100%,calc((100svh-var(--header-height)-8rem)*1.25))]"
+            />
+            <figcaption
+                class="flex items-center gap-3 text-center font-grotesk text-xs text-portfolio-muted"
+            >
+                <span class="text-portfolio-accent"
+                    >0{{ selected + 1 }} / 03</span
+                >
+                <span
+                    >{{ decision.before }} <span aria-hidden="true">→</span
+                    ><span class="sr-only"> becomes </span>
+                    {{ decision.after }}</span
+                >
+            </figcaption>
+            <div class="mt-5 flex gap-1.5" aria-hidden="true">
+                <span
+                    v-for="(item, index) in decisions"
+                    :key="item.stage"
+                    class="h-px w-8 bg-portfolio-line"
+                >
+                    <span
+                        class="block h-full origin-left bg-portfolio-accent"
+                        :style="{
+                            transform:
+                                'scaleX(' +
+                                (index < selected
+                                    ? 1
+                                    : index === selected
+                                      ? progress[index]
+                                      : 0) +
+                                ')',
+                        }"
+                    />
+                </span>
+            </div>
+        </figure>
     </div>
 </template>

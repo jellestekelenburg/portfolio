@@ -196,6 +196,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                     />
                 </div>
             </section>
+            <PortfolioWork :paused="motionPaused" />
             <section class="principles-section">
                 <div class="shell chapter-heading">
                     <motion.h2
@@ -212,7 +213,6 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                     v-model:paused="motionPaused"
                 />
             </section>
-            <PortfolioWork :paused="motionPaused" />
             <PortfolioReading :paused="motionPaused" />
             <section
                 id="contact"

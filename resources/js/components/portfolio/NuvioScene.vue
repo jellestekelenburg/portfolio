@@ -3,41 +3,30 @@ import { computed } from 'vue';
 
 type Decision = 'batch' | 'multipart' | 'complete';
 
-const props = defineProps<{ stage: Decision; transformed: boolean }>();
+const props = defineProps<{ stage: Decision; progress: number }>();
 
 const descriptions = {
-    batch: [
-        'Twelve individual files.',
-        'The same twelve files, grouped into two batches of ten and two.',
-    ],
-    multipart: [
-        'One large file.',
-        'The large file separated into five illustrative parts.',
-    ],
-    complete: [
-        'Three files waiting to be registered.',
-        'The three files inside their destination folder.',
-    ],
+    batch: 'Twelve individual files come together in two batches of ten and two.',
+    multipart: 'One large file separates into five illustrative parts.',
+    complete: 'Three files move into their destination folder.',
 };
 
-const description = computed(
-    () => descriptions[props.stage][props.transformed ? 1 : 0],
-);
+const description = computed(() => descriptions[props.stage]);
+const progress = computed(() => Math.max(0, Math.min(1, props.progress)));
+
+function interpolate(from: number, to: number) {
+    return from + (to - from) * progress.value;
+}
 
 function paperPosition(index: number) {
-    const grouped = props.transformed;
     const secondBatch = index >= 10;
     const stackIndex = secondBatch ? index - 10 : index;
 
     return {
-        '--x': grouped
-            ? secondBatch
-                ? '73%'
-                : '34%'
-            : `${18 + (index % 4) * 21}%`,
-        '--y': grouped ? '50%' : `${18 + Math.floor(index / 4) * 32}%`,
-        '--z': grouped ? `${stackIndex * 5 + 2}px` : '4px',
-        '--tilt': grouped ? `${((stackIndex % 3) - 1) * 2}deg` : '0deg',
+        '--x': `${interpolate(18 + (index % 4) * 21, secondBatch ? 73 : 34)}%`,
+        '--y': `${interpolate(18 + Math.floor(index / 4) * 32, 50)}%`,
+        '--z': `${interpolate(4, stackIndex * 5 + 2)}px`,
+        '--tilt': `${interpolate(0, ((stackIndex % 3) - 1) * 2)}deg`,
     };
 }
 </script>
@@ -48,7 +37,7 @@ function paperPosition(index: number) {
         :aria-label="description"
         class="nuvio-scene relative isolate aspect-[4/3] w-full overflow-hidden nav:aspect-[5/4]"
         :data-scene="stage"
-        :data-transformed="transformed"
+        :data-progress="progress.toFixed(3)"
     >
         <div :key="stage" class="nuvio-scene__world" aria-hidden="true">
             <template v-if="stage === 'batch'">
@@ -67,11 +56,8 @@ function paperPosition(index: number) {
                     :key="index"
                     class="nuvio-part"
                     :style="{
-                        '--x': transformed
-                            ? `${12 + (index - 1) * 19}%`
-                            : `${30 + (index - 1) * 10}%`,
-                        '--z': transformed ? `${12 + index * 6}px` : '4px',
-                        '--part': index,
+                        '--x': `${interpolate(30 + (index - 1) * 10, 12 + (index - 1) * 19)}%`,
+                        '--z': `${interpolate(4, 12 + index * 6)}px`,
                     }"
                 />
             </template>
@@ -87,8 +73,8 @@ function paperPosition(index: number) {
                     class="nuvio-file nuvio-file--folder"
                     :style="{
                         '--x': `${26 + (index - 1) * 24}%`,
-                        '--y': transformed ? '49%' : '8%',
-                        '--z': transformed ? '16px' : '48px',
+                        '--y': `${interpolate(8, 49)}%`,
+                        '--z': `${interpolate(48, 16)}px`,
                         '--tilt': '0deg',
                     }"
                 />
