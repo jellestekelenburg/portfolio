@@ -76,29 +76,49 @@ This short passage bridges the personal introduction and engineering principles.
 **My engineering**  
 **principles.**
 
-Four sequential entries, each with a category, short point of view, and concrete practices:
+Five sequential entries, grounded in Jelle's own engineering philosophy rather than a framework-specific checklist:
 
-**01 — Security**  
-Security is a starting point.  
-Think in trust boundaries, least privilege and explicit authorization. A secure system should not depend on everybody remembering every rule.  
-Authorization / data protection / threat modelling
+**01 — Secure**
 
-**02 — Reliability**  
-Make reliability deliberate.  
-Design for things going wrong: concurrent requests, partial failure, retries and sudden load. Correctness is more important than a clever shortcut.  
-Transactions / idempotency / load balancing
+Secure by design.
 
-**03 — Judgment**  
-Use intelligence with judgment.  
-AI is an integral part of how I work. I use it to explore, implement and challenge solutions while keeping responsibility for the architecture and the outcome.  
-Agentic development / verification / code review
+Security goes far beyond a login form. I build it into every layer that handles data: identity, authorization, explicit policies, safe data handling and password hashing.
 
-**04 — Longevity**  
-Build for the next person.  
-Prefer explicit interfaces, clear boundaries and ordinary solutions that remain understandable as a codebase grows. Software should outlive the tools that built it.  
-Maintainability / typed interfaces / observability
+Identity / permissions / data protection
 
-The accompanying abstract visual should mean something. Instead of four arbitrary shapes, study a single illustrative, explicitly hypothetical service architecture with consistent nodes, links and boundaries. Security: a request meets an authorization boundary; an unauthorized path stops. Reliability: work is safely queued/retried, or redirected to a healthy node; avoid implying exactly-once delivery. Judgment: a proposed change is verified before it passes a release gate. Longevity: a module changes behind a stable interface while adjacent modules remain intact. Each selected principle highlights its corresponding path/state. This is explanatory, not an actual employer diagram; the individual research issue should develop a text-first storyboard and decide whether one shared architecture or simpler states communicates this best. Remove the unrelated blast-radius demo entirely.
+**02 — Scalable**
+
+Scale without tangling.
+
+Writing software is easier than ever. Designing architecture that can grow with it is the real challenge. I keep dependencies explicit and components loosely coupled, so capacity and capabilities can evolve independently.
+
+Loose coupling / load distribution / clear boundaries
+
+**03 — Timeless**
+
+Built to outlast change.
+
+Good software solves today's problem without trapping tomorrow's developer. I think ahead about likely changes, keep contracts stable and leave room to evolve without overengineering the present.
+
+Stable interfaces / adaptability / restraint
+
+**04 — Functionality**
+
+Function over cleverness.
+
+I use AI to write tests around the intended behavior before implementing it. Correctness comes first, performance second. Clever solutions and shortcuts only earn their place when they serve either.
+
+Tests first / correctness / performance
+
+**05 — Readable**
+
+Readable by humans and AI.
+
+Clear names, structure and consistent conventions should make code understandable without a running commentary. They give teammates and AI agents the same useful context, making changes easier to trust.
+
+Naming / conventions / shared context
+
+Each illustration is a distinct, original axonometric model with dimensional surfaces, layered geometry, restrained lime accents and deliberate motion rather than a technical flowchart. Secure: a luminous protected core framed by separated perimeter layers. Scalable: independently replaceable units with a new unit floating into an empty slot. Timeless: an unchanged structural foundation and interface beneath replaceable layers. Functionality: test foundation, implementation layer, verification and the finished result. Readable: overlapping sheets with consistent indentation for shared human/AI context. Crossfade between studies while preserving native scroll and pause/reduced-motion fallback. The models are conceptual illustrations, not claims about employer systems or achieved performance.
 
 ### 05 / Selected work
 

@@ -192,7 +192,7 @@
     transition: opacity 0.12s linear;
 }
 .principle-stage--scroll {
-    min-height: calc(280svh - var(--header-height));
+    min-height: calc(325svh - var(--header-height));
 }
 .principle-stage--scroll .principle-sticky {
     height: calc(100svh - var(--header-height));
@@ -213,83 +213,108 @@
 }
 .principle-stage--scroll .principle-toggle {
     min-height: 48px;
-    padding-block: clamp(10px, 1.8vh, 18px);
+    padding-block: clamp(9px, 1.6vh, 16px);
 }
 .principle-stage--scroll .principle-panel > p {
     padding-block: clamp(10px, 2vh, 25px);
 }
-.architecture-svg {
-    animation: diagram-enter 0.26s ease-out both;
+/* Each study is a projected, layered model. Animate only the floating
+   layer, and crossfade the complete model at chapter boundaries. */
+.principle-model {
+    transform: translateY(0);
 }
-@keyframes diagram-enter {
-    from {
-        opacity: 0.35;
-        transform: translateY(3px);
-    }
-    to {
-        opacity: 1;
+.model-scene-enter-active,
+.model-scene-leave-active {
+    transition:
+        opacity 0.42s ease,
+        transform 0.42s ease;
+}
+.model-scene-enter-from {
+    opacity: 0;
+    transform: translateY(9px);
+}
+.model-scene-leave-to {
+    opacity: 0;
+    transform: translateY(-9px);
+}
+.principle-model.is-flowing .model-motion {
+    animation: layer-float 4s ease-in-out infinite;
+    animation-delay: var(--layer-delay);
+}
+@keyframes layer-float {
+    0%,
+    100% {
         transform: translateY(0);
     }
+    50% {
+        transform: translateY(-11px);
+    }
 }
-.diagram-packet--primary {
-    filter: drop-shadow(0 0 3px #c6ff33);
+/* Motions describe different engineering actions, not an identical hover. */
+.principle-model.is-flowing [data-layer='new-capacity'] {
+    animation-name: capacity-fit;
+    animation-duration: 5.2s;
 }
-.diagram-node-surface {
-    fill: #101210;
-    stroke: #545d4b;
-    stroke-width: 0.9;
+@keyframes capacity-fit {
+    0%,
+    100% {
+        transform: translateY(-8px);
+    }
+    45%,
+    66% {
+        transform: translateY(28px);
+    }
 }
-.diagram-node.is-active .diagram-node-surface {
-    fill: #151d0b;
-    stroke: var(--accent);
+.principle-model.is-flowing [data-layer='future-module'] {
+    animation-name: module-lift;
+    animation-duration: 5s;
 }
-.diagram-node.is-stopped .diagram-node-surface,
-.diagram-node.is-previous .diagram-node-surface {
-    stroke-dasharray: 4 3;
+@keyframes module-lift {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(12px, -19px);
+    }
 }
-.diagram-corners {
-    stroke: #889374;
-    stroke-width: 1.5;
+.principle-model.is-flowing [data-layer='test-foundation'] {
+    animation-name: test-signal;
 }
-.diagram-node.is-active .diagram-corners {
-    stroke: var(--accent);
+@keyframes test-signal {
+    0%,
+    100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.3);
+    }
 }
-.diagram-node-pixel {
-    fill: #929b80;
+.principle-model.is-flowing [data-layer='verification'] {
+    animation-name: verified-layer;
 }
-.diagram-node.is-active .diagram-node-pixel {
-    fill: var(--accent);
+@keyframes verified-layer {
+    0%,
+    100% {
+        transform: translateY(0);
+        filter: brightness(0.9);
+    }
+    50% {
+        transform: translateY(-7px);
+        filter: brightness(1.3);
+    }
 }
-.diagram-node-name {
-    font: 600 14px var(--serif);
-    fill: var(--paper);
+.principle-model.is-flowing [data-layer='front-sheet'] {
+    animation-name: sheet-separate;
 }
-.diagram-node-detail {
-    font: 12px var(--serif);
-    fill: #b3b9b3;
-}
-.diagram-path path {
-    stroke: var(--accent);
-    stroke-width: 1.2;
-}
-.diagram-path text {
-    font: 10px var(--mono);
-    fill: var(--accent);
-    paint-order: stroke;
-    stroke: var(--ink);
-    stroke-width: 3px;
-    stroke-linejoin: round;
-}
-.diagram-path.is-secondary path {
-    stroke: #929b80;
-    stroke-dasharray: 3 3;
-}
-.diagram-path.is-secondary text {
-    fill: #b3b9b3;
-}
-.diagram-stop {
-    stroke: #d3ddc2;
-    stroke-width: 1.4;
+@keyframes sheet-separate {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(9px, -8px);
+    }
 }
 .editorial-motif--systems {
     mask-image: linear-gradient(
