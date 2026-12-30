@@ -649,6 +649,10 @@
 .work-copy h3 span {
     color: var(--accent);
 }
+.work-copy .work-detail {
+    margin-top: 16px;
+    max-width: 62ch;
+}
 .text-link {
     display: inline-flex;
     align-items: center;

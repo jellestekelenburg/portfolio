@@ -355,10 +355,17 @@ const links = [
                         </p>
                         <h3>Nuvio<span>.</span></h3>
                         <p>
-                            A file management application built around Laravel,
-                            Vue, Inertia and S3. An exploration of the
-                            connection between cloud storage, application
-                            architecture and a considered user experience.
+                            A personal cloud file manager built with Laravel,
+                            Vue, Inertia and S3. I wanted to explore the
+                            architecture behind something as familiar as
+                            uploading a file.
+                        </p>
+                        <p class="work-detail">
+                            Uploads are planned up front: smaller files are
+                            grouped into bounded batches, while larger ones use
+                            signed S3 multipart requests. Structural changes to
+                            each user's folder tree are serialized in a database
+                            transaction.
                         </p>
                         <a
                             class="text-link"

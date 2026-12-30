@@ -51,6 +51,9 @@ try {
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
         await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();
         await page.waitForFunction(() => { const image = document.querySelector('.work-image img'); return image?.complete && image.naturalWidth > 0; });
+        assert.ok(await page.getByText('Uploads are planned up front:', { exact: false }).isVisible());
+        assert.equal(await page.getByRole('link', { name: 'Source code' }).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio');
+        await page.locator('.work-feature').screenshot({ path: `${screenshotDir}/portfolio-work-${viewport.width}.png` });
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
         assert.equal(await page.getByText('How far can a change reach?', { exact: true }).count(), 0, 'Unrelated blast-radius widget must not be present');
