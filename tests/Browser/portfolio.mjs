@@ -122,12 +122,14 @@ try {
     assert.equal(await motionPage.locator('.hero-lede').evaluate((element) => getComputedStyle(element).cursor), 'text');
     assert.ok((await motionPage.locator('.site-nav a').first().evaluate((element) => getComputedStyle(element).cursor)).includes('cursor-link.svg'), 'Links retain distinct pointer affordance');
     await motionPage.locator('.site-nav a').first().hover();
-    await motionPage.locator('.portfolio-cursor.is-visible.is-interactive').waitFor();
+    await motionPage.locator('.portfolio-cursor.is-visible.is-interactive .portfolio-cursor__corners').waitFor();
+    await motionPage.waitForFunction(() => Number(getComputedStyle(document.querySelector('.portfolio-cursor')).opacity) > 0.9);
     assert.equal(await motionPage.locator('.portfolio-cursor').evaluate((element) => getComputedStyle(element).pointerEvents), 'none');
     await motionPage.locator('.hero-lede').hover();
     await motionPage.waitForFunction(() => !document.querySelector('.portfolio-cursor').classList.contains('is-visible'));
     await motionPage.mouse.move(900, 200);
-    await motionPage.locator('.portfolio-cursor.is-visible').waitFor();
+    await motionPage.locator('.portfolio-cursor.is-visible .portfolio-cursor__corners').waitFor();
+    await motionPage.waitForFunction(() => Number(getComputedStyle(document.querySelector('.portfolio-cursor')).opacity) > 0.9);
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-cursor.png` });
 
 
