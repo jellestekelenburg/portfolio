@@ -103,8 +103,9 @@ try {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
         assert.equal(await page.getByText('How far can a change reach?', { exact: true }).count(), 0, 'Unrelated blast-radius widget must not be present');
-        const principleNames = ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'];
-        assert.equal(await page.locator('.principle-fallback [data-principle-step]').count(), 4, 'Reduced motion exposes all four principles without clicks');
+        const principleNames = ['Secure by design.', 'Scale without tangling.', 'Built to outlast change.', 'Function over cleverness.', 'Readable by humans and AI.'];
+        const visualLabels = ['01 / Trust boundary', '02 / Independent capacity', '03 / Stable contract', '04 / Behavior first', '05 / Shared context'];
+        assert.equal(await page.locator('.principle-fallback [data-principle-step]').count(), 5, 'Reduced motion exposes all five principles without clicks');
         for (const [index, title] of principleNames.entries()) {
             const step = page.locator(`[data-principle-step="${index}"]`);
             assert.equal(await step.getByRole('heading', {name:title}).count(),1);
@@ -112,6 +113,7 @@ try {
             await figure.scrollIntoViewIfNeeded();
             assert.ok(await figure.locator('.architecture-description').isVisible());
             assert.equal(await figure.locator('.diagram-node').count(), 4);
+            assert.ok((await figure.locator('.architecture-legend').textContent()).includes(visualLabels[index]), 'Every principle has a distinct explanatory scene');
             assert.equal(await figure.locator('.diagram-packet').count(), 0, 'Reduced motion must not render moving packets');
         }
         if (viewport.width < 621) {
@@ -259,7 +261,7 @@ try {
             const rect=stage.getBoundingClientRect();
             const header=document.querySelector('.site-header').getBoundingClientRect().bottom;
             const sticky=stage.querySelector('.principle-sticky').getBoundingClientRect();
-            window.scrollTo({top:window.scrollY+rect.top-header+(rect.height-sticky.height)*((index+0.5)/4),behavior:'instant'});
+            window.scrollTo({top:window.scrollY+rect.top-header+(rect.height-sticky.height)*((index+0.5)/5),behavior:'instant'});
         },index);
         await target.waitForFunction(index=>{
             const panel=document.querySelector(`#principle-panel-${index}`);
@@ -293,7 +295,7 @@ try {
     }
     await verifyWorkFromFooter(motionPage);
     await motionPage.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
-    for (const index of [0,1,2,3,2,1,0]) {
+    for (const index of [0,1,2,3,4,3,2,1,0]) {
         await scrollPrinciple(motionPage,index);
         assert.equal(await motionPage.locator(`#principle-button-${index}`).getAttribute('aria-expanded'),'true');
         assert.equal(await motionPage.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#principles');
@@ -311,7 +313,7 @@ try {
     await motionPage.locator('.diagram-packet--primary').waitFor({ state: 'attached' });
     await motionPage.waitForFunction(() => Number(getComputedStyle(document.querySelector('.diagram-packet--primary')).opacity) > 0.8);
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
-    for (const [index, title] of ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'].entries()) {
+    for (const [index, title] of ['Secure by design.', 'Scale without tangling.', 'Built to outlast change.', 'Function over cleverness.', 'Readable by humans and AI.'].entries()) {
         await motionPage.getByRole('button', { name: title }).click();
         try {
             await motionPage.locator(`.architecture-visual[data-state="${index}"]`).waitFor({timeout:5000});
@@ -337,7 +339,7 @@ try {
     await laptop.goto(baseUrl);
     await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
     await verifyWorkFromFooter(laptop);
-    for (const index of [0,1,2,3,2,1,0]) {
+    for (const index of [0,1,2,3,4,3,2,1,0]) {
         await scrollPrinciple(laptop,index);
         assert.ok(await laptop.locator('.principle-list').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2 && !['auto','scroll'].includes(getComputedStyle(el).overflowY)));
         assert.ok(await laptop.locator(`#principle-panel-${index}`).evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2));
@@ -355,8 +357,8 @@ try {
     await short.goto(baseUrl);
     await short.locator('.principle-fallback').waitFor();
     assert.equal(await short.locator('.principle-stage--scroll').count(), 0);
-    assert.equal(await short.locator('[data-principle-step]').count(),4,'Short viewport must reveal all principles');
-    for (const index of [0,1,2,3]) {
+    assert.equal(await short.locator('[data-principle-step]').count(),5,'Short viewport must reveal all principles');
+    for (const index of [0,1,2,3,4]) {
         const step=short.locator(`[data-principle-step="${index}"]`);
         await step.scrollIntoViewIfNeeded();
         assert.ok(await step.locator('h3').isVisible());
@@ -601,8 +603,8 @@ try {
     await phonePreview.evaluate((img) => img.decode());
     assert.equal(await phone.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
     await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-cover-320.png`});
-    assert.equal(await phone.locator('[data-principle-step]').count(),4,'Touch readers see all four principles without selecting them');
-    for (const index of [0,1,2,3]) {
+    assert.equal(await phone.locator('[data-principle-step]').count(),5,'Touch readers see all five principles without selecting them');
+    for (const index of [0,1,2,3,4]) {
         const step=phone.locator(`[data-principle-step="${index}"]`);
         const figure=step.locator('.architecture-visual');
         await figure.scrollIntoViewIfNeeded();

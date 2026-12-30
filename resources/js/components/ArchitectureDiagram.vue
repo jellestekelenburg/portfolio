@@ -47,37 +47,37 @@ const flowing = computed(
 
 const scenes: Scene[] = [
     {
-        name: '01 / Access control',
+        name: '01 / Trust boundary',
         flow: 'M 162 65 H 310 V 212',
         alternative: 'M 238 82 H 199 V 242 H 162',
         caption:
-            'An explicit policy decides whether each request may reach the protected operation. Denied requests stop at the boundary.',
+            'Identity is established before a policy decides access. Only permitted requests reach protected data; denied requests stop. Sensitive credentials are handled separately.',
         nodes: [
-            { x: 18, y: 35, name: 'Request', detail: 'Identity + action' },
+            { x: 18, y: 35, name: 'Identity', detail: 'Who is asking?' },
             {
                 x: 238,
                 y: 35,
-                name: 'Policy check',
-                detail: 'Deny by default',
+                name: 'Policy',
+                detail: 'May they do this?',
                 emphasis: 'active',
             },
             {
                 x: 238,
                 y: 212,
-                name: 'Operation',
-                detail: 'Authorized only',
+                name: 'Protected data',
+                detail: 'Permitted access',
                 emphasis: 'active',
             },
             {
                 x: 18,
                 y: 212,
                 name: 'Denied',
-                detail: 'Operation blocked',
+                detail: 'No data exposed',
                 emphasis: 'stopped',
             },
         ],
         paths: [
-            { d: 'M 162 65 H 238', text: 'validate', x: 200, y: 55 },
+            { d: 'M 162 65 H 238', text: 'identify', x: 200, y: 55 },
             { d: 'M 310 95 V 212', text: 'allow', x: 333, y: 157 },
             {
                 d: 'M 238 82 H 199 V 242 H 162',
@@ -89,96 +89,53 @@ const scenes: Scene[] = [
         ],
     },
     {
-        name: '02 / Failure & recovery',
-        flow: 'M 162 65 H 310 V 242 H 162',
-        alternative: 'M 238 216 H 199 V 82 H 238',
+        name: '02 / Independent capacity',
+        flow: 'M 162 152 H 200 V 42 H 238',
+        alternative: 'M 162 152 H 200 V 262 H 238',
         caption:
-            'A durable queue accepts work. Retries reuse the same operation key; the worker checks whether the effect has already been applied.',
+            'A stable entry point distributes work across independent service instances. Capacity can grow without rewriting the caller or tying every component together.',
         nodes: [
-            { x: 18, y: 35, name: 'Accepted job', detail: 'Operation key' },
-            {
-                x: 238,
-                y: 35,
-                name: 'Queue',
-                detail: 'Durable delivery',
-                emphasis: 'active',
-            },
-            {
-                x: 238,
-                y: 212,
-                name: 'Worker',
-                detail: 'Check same key',
-                emphasis: 'active',
-            },
             {
                 x: 18,
-                y: 212,
-                name: 'Outcome',
-                detail: 'Persisted result',
+                y: 122,
+                name: 'Entry point',
+                detail: 'Stable interface',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 12,
+                name: 'Instance A',
+                detail: 'Independent',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 122,
+                name: 'Instance B',
+                detail: 'Independent',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 232,
+                name: 'Instance C',
+                detail: 'Added capacity',
                 emphasis: 'active',
             },
         ],
         paths: [
-            { d: 'M 162 65 H 238', text: 'enqueue', x: 200, y: 55 },
-            { d: 'M 310 95 V 212', text: 'deliver', x: 337, y: 154 },
-            { d: 'M 238 242 H 162', text: 'commit', x: 200, y: 231 },
-            {
-                d: 'M 238 216 H 199 V 82 H 238',
-                text: 'retry / same key',
-                x: 117,
-                y: 160,
-                secondary: true,
-            },
+            { d: 'M 162 152 H 200 V 42 H 238', text: 'route', x: 200, y: 32 },
+            { d: 'M 162 152 H 238', text: 'route', x: 200, y: 142 },
+            { d: 'M 162 152 H 200 V 262 H 238', text: 'scale', x: 200, y: 252 },
         ],
     },
     {
-        name: '03 / Change delivery',
-        flow: 'M 162 65 H 310 V 242 H 162',
-        alternative: 'M 238 82 H 199 V 145 H 90 V 95',
-        caption:
-            'An AI-assisted proposal passes automated checks and human review before release. A failed check sends the change back for revision.',
-        nodes: [
-            { x: 18, y: 35, name: 'Proposal', detail: 'AI-assisted change' },
-            {
-                x: 238,
-                y: 35,
-                name: 'Verification',
-                detail: 'Automated checks',
-                emphasis: 'active',
-            },
-            {
-                x: 238,
-                y: 212,
-                name: 'Review',
-                detail: 'Human judgment',
-                emphasis: 'active',
-            },
-            {
-                x: 18,
-                y: 212,
-                name: 'Release',
-                detail: 'Verified change',
-                emphasis: 'active',
-            },
-        ],
-        paths: [
-            { d: 'M 162 65 H 238', text: 'test', x: 200, y: 55 },
-            { d: 'M 310 95 V 212', text: 'pass', x: 332, y: 154 },
-            { d: 'M 238 242 H 162', text: 'approve', x: 200, y: 231 },
-            {
-                d: 'M 238 82 H 199 V 145 H 90 V 95',
-                text: 'revise',
-                x: 144,
-                y: 135,
-                secondary: true,
-            },
-        ],
-    },
-    {
-        name: '04 / Stable boundaries',
+        name: '03 / Stable contract',
         flow: 'M 162 65 H 310 V 212',
+        alternative: 'M 238 82 H 199 V 242 H 162',
         caption:
-            'The consumer keeps using the same contract while the implementation changes behind it. The dashed path represents a previous version.',
+            'The consumer keeps the same contract as the implementation evolves. Version one is replaced by version two, without forcing a rewrite of the caller.',
         nodes: [
             {
                 x: 18,
@@ -198,14 +155,14 @@ const scenes: Scene[] = [
                 x: 238,
                 y: 212,
                 name: 'Version 2',
-                detail: 'New internal logic',
+                detail: 'New internals',
                 emphasis: 'active',
             },
             {
                 x: 18,
                 y: 212,
                 name: 'Version 1',
-                detail: 'Previous logic',
+                detail: 'Previous internals',
                 emphasis: 'previous',
             },
         ],
@@ -219,6 +176,90 @@ const scenes: Scene[] = [
                 y: 160,
                 secondary: true,
             },
+        ],
+    },
+    {
+        name: '04 / Behavior first',
+        flow: 'M 162 65 H 310 V 242 H 162',
+        alternative: 'M 238 216 H 199 V 82 H 238',
+        caption:
+            'Define the expected behavior in a test, implement with AI, then verify. Failed tests return the change for revision; optimize only once the behavior works.',
+        nodes: [
+            {
+                x: 18,
+                y: 35,
+                name: 'Write the test',
+                detail: 'Expected behavior',
+            },
+            {
+                x: 238,
+                y: 35,
+                name: 'Implement',
+                detail: 'AI-assisted change',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 212,
+                name: 'Verify',
+                detail: 'Behavior passes',
+                emphasis: 'active',
+            },
+            {
+                x: 18,
+                y: 212,
+                name: 'Measure',
+                detail: 'Profile & improve',
+                emphasis: 'active',
+            },
+        ],
+        paths: [
+            { d: 'M 162 65 H 238', text: 'red', x: 200, y: 55 },
+            { d: 'M 310 95 V 212', text: 'test', x: 333, y: 157 },
+            { d: 'M 238 242 H 162', text: 'green', x: 200, y: 231 },
+            {
+                d: 'M 238 216 H 199 V 82 H 238',
+                text: 'revise',
+                x: 171,
+                y: 160,
+                secondary: true,
+            },
+        ],
+    },
+    {
+        name: '05 / Shared context',
+        flow: 'M 90 95 V 242 H 200 V 65 H 238',
+        alternative: 'M 162 242 H 238',
+        caption:
+            'Shared conventions make the code itself a source of context. Both a human teammate and an AI agent can understand the same structures and intent.',
+        nodes: [
+            { x: 18, y: 35, name: 'Conventions', detail: 'Naming & structure' },
+            {
+                x: 18,
+                y: 212,
+                name: 'Readable code',
+                detail: 'Shared context',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 35,
+                name: 'Teammate',
+                detail: 'Understand change',
+                emphasis: 'active',
+            },
+            {
+                x: 238,
+                y: 212,
+                name: 'AI agent',
+                detail: 'Grounded proposal',
+                emphasis: 'active',
+            },
+        ],
+        paths: [
+            { d: 'M 90 95 V 212', text: 'shape', x: 112, y: 154 },
+            { d: 'M 162 242 H 200 V 65 H 238', text: 'read', x: 218, y: 151 },
+            { d: 'M 162 242 H 238', text: 'read', x: 200, y: 231 },
         ],
     },
 ];
@@ -240,7 +281,7 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                 ><span
                     class="architecture-square inline-block size-[9px] shrink-0 bg-portfolio-accent"
                 />
-                Illustrative service</span
+                Illustrative concept</span
             >
             <span>{{ scene.name }}</span>
         </figcaption>
@@ -348,7 +389,7 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                     y="-2.5"
                     width="5"
                     height="5"
-                    fill="#a5ae98"
+                    :fill="active === 1 || active === 4 ? '#c6ff33' : '#a5ae98'"
                     opacity="0"
                 >
                     <animateMotion

@@ -192,7 +192,7 @@
     transition: opacity 0.12s linear;
 }
 .principle-stage--scroll {
-    min-height: calc(280svh - var(--header-height));
+    min-height: calc(325svh - var(--header-height));
 }
 .principle-stage--scroll .principle-sticky {
     height: calc(100svh - var(--header-height));
@@ -213,7 +213,7 @@
 }
 .principle-stage--scroll .principle-toggle {
     min-height: 48px;
-    padding-block: clamp(10px, 1.8vh, 18px);
+    padding-block: clamp(9px, 1.6vh, 16px);
 }
 .principle-stage--scroll .principle-panel > p {
     padding-block: clamp(10px, 2vh, 25px);
