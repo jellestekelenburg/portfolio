@@ -3,23 +3,28 @@ name: tests
 on:
   push:
     branches:
+      - development
       - develop
       - main
       - master
       - workos
   pull_request:
     branches:
+      - development
       - develop
       - main
       - master
       - workos
+
+permissions:
+  contents: read
 
 jobs:
   ci:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        php-version: ['8.4', '8.5']
+        php-version: ['8.3', '8.4', '8.5']
 
     steps:
       - name: Checkout code
@@ -38,7 +43,7 @@ jobs:
           node-version: '22'
 
       - name: Install Node Dependencies
-        run: npm i
+        run: npm ci
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
@@ -54,3 +59,42 @@ jobs:
 
       - name: Tests
         run: ./vendor/bin/pest
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --no-interaction --prefer-dist --optimize-autoloader
+      - run: npm ci
+      - run: cp .env.example .env && php artisan key:generate --no-interaction
+      - run: npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --package-lock=false playwright@1.62.1
+          "$RUNNER_TEMP/portfolio-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Test real portfolio on desktop and mobile
+        env:
+          SESSION_DRIVER: cookie
+          CACHE_STORE: array
+          PORTFOLIO_URL: http://127.0.0.1:8000
+        run: |
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl --fail --silent "$PORTFOLIO_URL" > /dev/null; then break; fi
+            sleep 1
+          done
+          PORTFOLIO_BROWSER_PACKAGE="$RUNNER_TEMP/portfolio-browser/package.json" node tests/Browser/portfolio.mjs
+      - name: Upload desktop and mobile previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-preview
+          path: artifacts/
+          if-no-files-found: ignore

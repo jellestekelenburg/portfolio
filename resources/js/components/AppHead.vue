@@ -5,6 +5,8 @@ import { computed } from 'vue';
 type SharedSeo = {
     siteName?: string;
     description?: string;
+    title?: string;
+    type?: string;
     url?: string;
     image?: string;
     imageType?: string;
@@ -26,7 +28,6 @@ const props = withDefaults(
         noindex?: boolean;
     }>(),
     {
-        type: 'website',
         noindex: false,
     },
 );
@@ -37,9 +38,10 @@ const seo = computed(() => page.props.seo as SharedSeo | undefined);
 const siteName = computed(
     () => seo.value?.siteName ?? import.meta.env.VITE_APP_NAME,
 );
-const headTitle = computed(() => props.title || undefined);
+const headTitle = computed(() => props.title ?? seo.value?.title);
+const pageType = computed(() => props.type ?? seo.value?.type ?? 'website');
 const fullTitle = computed(() =>
-    props.title ? `${props.title} - ${siteName.value}` : siteName.value,
+    headTitle.value ? `${headTitle.value} - ${siteName.value}` : siteName.value,
 );
 const description = computed(
     () => props.description ?? seo.value?.description ?? '',
@@ -87,7 +89,7 @@ const twitterCard = computed(() => seo.value?.twitterCard ?? 'summary');
         />
         <link head-key="canonical" rel="canonical" :href="url" />
 
-        <meta head-key="og:type" property="og:type" :content="type" />
+        <meta head-key="og:type" property="og:type" :content="pageType" />
         <meta head-key="og:title" property="og:title" :content="fullTitle" />
         <meta
             head-key="og:description"

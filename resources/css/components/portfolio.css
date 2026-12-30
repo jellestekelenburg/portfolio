@@ -1,0 +1,439 @@
+/* Shared editorial tokens and repeated type/layout primitives. */
+@theme {
+    --breakpoint-compact: 22.5625rem;
+    --breakpoint-nav: 38.8125rem;
+    --breakpoint-split: 56.25rem;
+    --color-portfolio-ink: #030303;
+    --color-portfolio-paper: #f3f5f3;
+    --color-portfolio-muted: #9a9e9a;
+    --color-portfolio-line: #282b29;
+    --color-portfolio-accent: #c6ff33;
+    --color-portfolio-secondary: #b7bbb7;
+}
+@utility shell {
+    @apply mx-auto max-w-[1680px] px-(--gutter);
+}
+@utility eyebrow {
+    @apply font-grotesk text-xs leading-normal tracking-[0.035em] text-portfolio-muted;
+}
+@utility display-title {
+    @apply text-[clamp(45px,9.8vw,62px)] leading-[1.03] font-normal nav:text-[clamp(55px,5.45vw,95px)];
+}
+@utility chapter-heading {
+    @apply pt-[82px] pb-[46px] text-center nav:pt-[95px] nav:pb-[55px] split:pt-[clamp(100px,13vw,185px)] split:pb-[90px];
+}
+@utility section-lede {
+    @apply mt-[30px] max-w-[620px] text-[clamp(17px,1.6vw,22px)] leading-[1.55] text-[#9ca29e];
+}
+/* One continuous, edge-to-edge composition with an original square field. */
+.engineering-site {
+    --paper: var(--color-portfolio-paper);
+    --muted: var(--color-portfolio-muted);
+    --ink: var(--color-portfolio-ink);
+    --line: var(--color-portfolio-line);
+    --accent: var(--color-portfolio-accent);
+    --accent-bright: var(--color-portfolio-accent);
+    --mono: 'Space Grotesk', ui-monospace, monospace;
+    --serif: 'DM Sans', system-ui, sans-serif;
+    --gutter: clamp(24px, 2.85vw, 56px);
+    --header-height: 88px;
+    color-scheme: dark;
+}
+@layer components {
+    .engineering-site :is(h1, h2, h3) {
+        @apply font-sans leading-[1.02] font-normal tracking-[-0.052em];
+    }
+    .engineering-site em {
+        @apply text-portfolio-accent not-italic;
+    }
+    .engineering-site a {
+        @apply no-underline;
+    }
+}
+.engineering-site :is(a, button):focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 5px;
+}
+.engineering-site :is(main, section)[tabindex='-1']:focus {
+    outline: none;
+}
+.engineering-site main[tabindex='-1']:focus-visible .hero-heading,
+.engineering-site section[tabindex='-1']:focus-visible h2 {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 4px;
+}
+.engineering-site section[id] {
+    scroll-margin-top: var(--header-height);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .site-header:not(.menu-is-open) {
+        background: #030303d9;
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+    }
+    /* Narrow screens place more text directly behind the identity. A denser
+       scrim preserves the glass effect without readable ghost text in WebKit. */
+    @media (max-width: 620px) {
+        .site-header:not(.menu-is-open) {
+            background: #030303f5;
+        }
+    }
+}
+/* Native pointer assets preserve the click hotspot and text selection. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .engineering-site {
+        cursor:
+            url('/img/branding/cursor.svg') 2 2,
+            auto;
+    }
+    .engineering-site :is(h1, h2, h3, p, .book-theme) {
+        cursor: text;
+    }
+    .engineering-site :is(a, button:not(:disabled)) {
+        cursor:
+            url('/img/branding/cursor-link.svg') 7 3,
+            pointer;
+    }
+}
+/* A tiny focus reticle follows the native pointer. Only transform/opacity
+   animate; the native cursor and click target are never replaced. */
+.portfolio-cursor {
+    opacity: 0;
+    transition: opacity 140ms ease;
+}
+.portfolio-cursor.is-visible {
+    opacity: 1;
+    transition:
+        transform 110ms ease-out,
+        opacity 140ms ease;
+}
+.portfolio-cursor__corners {
+    background:
+        linear-gradient(var(--accent), var(--accent)) left top / 6px 1px,
+        linear-gradient(var(--accent), var(--accent)) left top / 1px 6px,
+        linear-gradient(var(--accent), var(--accent)) right top / 6px 1px,
+        linear-gradient(var(--accent), var(--accent)) right top / 1px 6px,
+        linear-gradient(var(--accent), var(--accent)) left bottom / 6px 1px,
+        linear-gradient(var(--accent), var(--accent)) left bottom / 1px 6px,
+        linear-gradient(var(--accent), var(--accent)) right bottom / 6px 1px,
+        linear-gradient(var(--accent), var(--accent)) right bottom / 1px 6px;
+    background-repeat: no-repeat;
+    opacity: 0.48;
+    transition:
+        scale 180ms ease,
+        opacity 180ms ease,
+        filter 180ms ease;
+}
+.portfolio-cursor.is-interactive .portfolio-cursor__corners {
+    scale: 1.28;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 4px var(--accent));
+}
+.pixel-sign {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 0.11em);
+    grid-template-rows: repeat(3, 0.11em);
+    gap: 0.024em;
+    vertical-align: 0.06em;
+    margin-left: 0.08em;
+    font-size: 0.73em;
+    color: var(--accent);
+    transform: translateY(-0.04em);
+}
+.pixel-sign i {
+    background: currentColor;
+    width: 100%;
+    height: 100%;
+}
+.pixel-sign i:nth-child(1) {
+    grid-column: 2;
+    grid-row: 1;
+}
+.pixel-sign i:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+}
+.pixel-sign i:nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+    opacity: 0.65;
+}
+.pixel-sign i:nth-child(4) {
+    grid-column: 3;
+    grid-row: 2;
+}
+.pixel-sign i:nth-child(5) {
+    grid-column: 2;
+    grid-row: 3;
+}
+.display-title em {
+    white-space: nowrap;
+}
+.manifesto-surface {
+    clip-path: polygon(
+        0 0,
+        84% 0,
+        84% 11%,
+        93% 11%,
+        93% 24%,
+        98% 24%,
+        98% 6%,
+        100% 6%,
+        100% 100%,
+        16% 100%,
+        16% 90%,
+        7% 90%,
+        7% 96%,
+        0 96%
+    );
+    z-index: -1;
+}
+.scroll-words span[aria-hidden] {
+    transition: opacity 0.12s linear;
+}
+.principle-stage--scroll {
+    min-height: calc(280svh - var(--header-height));
+}
+.principle-stage--scroll .principle-sticky {
+    height: calc(100svh - var(--header-height));
+    min-height: 0;
+    position: sticky;
+    top: var(--header-height);
+}
+.principle-stage--scroll .architecture-visual {
+    min-height: 0;
+    max-height: calc(100svh - var(--header-height));
+}
+.principle-stage--scroll .architecture-svg {
+    max-height: min(480px, calc(100svh - var(--header-height) - 190px));
+}
+.principle-stage--scroll .principle-list {
+    min-height: 0;
+    padding-block: clamp(8px, 2vh, 30px);
+}
+.principle-stage--scroll .principle-toggle {
+    min-height: 48px;
+    padding-block: clamp(10px, 1.8vh, 18px);
+}
+.principle-stage--scroll .principle-panel > p {
+    padding-block: clamp(10px, 2vh, 25px);
+}
+.architecture-svg {
+    animation: diagram-enter 0.26s ease-out both;
+}
+@keyframes diagram-enter {
+    from {
+        opacity: 0.35;
+        transform: translateY(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.diagram-packet--primary {
+    filter: drop-shadow(0 0 3px #c6ff33);
+}
+.diagram-node-surface {
+    fill: #101210;
+    stroke: #545d4b;
+    stroke-width: 0.9;
+}
+.diagram-node.is-active .diagram-node-surface {
+    fill: #151d0b;
+    stroke: var(--accent);
+}
+.diagram-node.is-stopped .diagram-node-surface,
+.diagram-node.is-previous .diagram-node-surface {
+    stroke-dasharray: 4 3;
+}
+.diagram-corners {
+    stroke: #889374;
+    stroke-width: 1.5;
+}
+.diagram-node.is-active .diagram-corners {
+    stroke: var(--accent);
+}
+.diagram-node-pixel {
+    fill: #929b80;
+}
+.diagram-node.is-active .diagram-node-pixel {
+    fill: var(--accent);
+}
+.diagram-node-name {
+    font: 600 14px var(--serif);
+    fill: var(--paper);
+}
+.diagram-node-detail {
+    font: 12px var(--serif);
+    fill: #b3b9b3;
+}
+.diagram-path path {
+    stroke: var(--accent);
+    stroke-width: 1.2;
+}
+.diagram-path text {
+    font: 10px var(--mono);
+    fill: var(--accent);
+    paint-order: stroke;
+    stroke: var(--ink);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+.diagram-path.is-secondary path {
+    stroke: #929b80;
+    stroke-dasharray: 3 3;
+}
+.diagram-path.is-secondary text {
+    fill: #b3b9b3;
+}
+.diagram-stop {
+    stroke: #d3ddc2;
+    stroke-width: 1.4;
+}
+.editorial-motif--systems {
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 7%,
+        #000 96%,
+        transparent
+    );
+}
+.motif-cell.is-path {
+    background: var(--accent);
+    opacity: 0.42;
+    animation: editorial-pulse 4.8s linear infinite both;
+    animation-delay: var(--phase);
+    animation-play-state: paused;
+}
+.editorial-motif.is-running .is-path {
+    animation-play-state: running;
+}
+@keyframes editorial-pulse {
+    0%,
+    28%,
+    100% {
+        opacity: 0.42;
+    }
+    6% {
+        opacity: 1;
+    }
+    16% {
+        opacity: 0.65;
+    }
+}
+.editorial-motif--reading .motif-cell:not(.is-path, .is-outline) {
+    opacity: 0.075;
+}
+.editorial-motif--reading .motif-cell.is-outline {
+    background: #718645;
+    opacity: 0.65;
+}
+.editorial-motif--reading .motif-cell.is-path {
+    animation-duration: 6.4s;
+}
+.contact-art {
+    mask-image: linear-gradient(to bottom, transparent, #000 35%, #000);
+}
+/* The error pages retain the same type and button styling, without motion. */
+.engineering-site > main > h1:only-of-type {
+    letter-spacing: -0.04em;
+}
+@media (max-width: 899px) {
+    .engineering-site {
+        --header-height: 72px;
+    }
+    .architecture-svg {
+        max-height: 380px;
+    }
+}
+@media (max-width: 620px) {
+    .engineering-site {
+        --header-height: 70px;
+        --gutter: 22px;
+    }
+    .manifesto-surface {
+        clip-path: polygon(
+            0 0,
+            86% 0,
+            86% 7%,
+            100% 7%,
+            100% 100%,
+            16% 100%,
+            16% 94%,
+            0 94%
+        );
+    }
+    .architecture-svg {
+        max-height: 330px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .engineering-site *,
+    .engineering-site *::before,
+    .engineering-site *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+    .principle-stage--scroll {
+        min-height: 0;
+    }
+    .principle-stage--scroll .principle-sticky {
+        position: relative;
+        top: auto;
+    }
+    .scroll-words span[aria-hidden],
+    .display-title,
+    .hero-line > span {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/* Keep the original 25-pixel bolt and stepped text reveal. Only its new
+   portfolio dimensions, typography and surface are overridden here. */
+.engineering-site .button-pixel-bolt.source-primary {
+    --pixel-bolt-size: 4rem;
+    display: inline-grid;
+    width: max-content;
+    max-width: 100%;
+    height: var(--pixel-bolt-size);
+    min-height: var(--pixel-bolt-size);
+    margin-top: 32px;
+    padding: 0;
+    border-radius: 0;
+    color: #111507;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: none;
+    line-height: 1.15;
+}
+.engineering-site .source-primary .button-pixel-bolt__bg-mid,
+.engineering-site .source-primary .button-pixel-bolt__pixel {
+    background: var(--accent-bright);
+}
+.engineering-site .source-primary .button-pixel-bolt__bg-mid {
+    border-radius: 0;
+}
+.engineering-site .source-primary .button-pixel-bolt__inner {
+    padding: 0 calc(var(--pixel-bolt-size) + 10px) 0 23px;
+    min-height: var(--pixel-bolt-size);
+}
+.engineering-site .source-primary .button-pixel-bolt__text,
+.engineering-site .source-primary .button-pixel-bolt__inner::after {
+    color: #111507;
+    text-transform: none;
+}
+@media (max-width: 620px) {
+    .engineering-site .button-pixel-bolt.source-primary {
+        --pixel-bolt-size: 3.25rem;
+        margin-top: 26px;
+        font-size: 15px;
+    }
+    .engineering-site .source-primary .button-pixel-bolt__inner {
+        padding-inline: 18px calc(var(--pixel-bolt-size) + 8px);
+    }
+}

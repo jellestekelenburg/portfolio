@@ -1,5 +1,50 @@
 @import 'tailwindcss';
 @import './components/hero.css';
+@import './components/portfolio.css';
+@import './components/nuvio-visual.css';
+
+@font-face {
+    font-family: 'DM Sans';
+    src: url('/fonts/dm-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'DM Sans';
+    src: url('/fonts/dm-bold.woff') format('woff');
+    font-weight: 600 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Playfair Display';
+    src: url('/fonts/playfair-italic.woff') format('woff');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('/fonts/space-regular.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Space Grotesk';
+    src: url('/fonts/space-bold.woff') format('woff');
+    font-weight: 600 800;
+    font-style: normal;
+    font-display: swap;
+}
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @theme {
@@ -40,118 +85,31 @@
     @apply mx-auto max-w-6xl px-6 lg:px-8;
 }
 
-body,
-html {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-}
-
 html {
     scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
 .grain-overlay {
-    background-image: url('/img/grain.gif');
-    background-size: 500px;
-    background-position: center;
-    width: 100vw;
-    height: 100vh;
     position: fixed;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     pointer-events: none;
-    opacity: 0.03;
     z-index: 999999;
+    opacity: 0.03;
+    background: url('/img/grain-still.gif') center / 500px repeat;
+}
+
+@media (forced-colors: active) {
+    .grain-overlay {
+        display: none;
+    }
 }
 
 .border-standard {
     @apply border-black/5 dark:border-white/5;
-}
-
-html.has-custom-cursor,
-html.has-custom-cursor * {
-    cursor: none !important;
-}
-
-.custom-cursor {
-    --cursor-logo-color: var(--color-dark-primary);
-    --cursor-ring-color: color-mix(
-        in oklab,
-        var(--color-dark-primary) 0%,
-        transparent
-    );
-    --cursor-ring-glow: color-mix(
-        in oklab,
-        var(--color-dark-primary) 20%,
-        transparent
-    );
-
-    pointer-events: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000000;
-    opacity: 0;
-    transition: opacity 160ms ease;
-}
-
-[data-theme='dark'] .custom-cursor {
-    --cursor-logo-color: color-mix(in oklab, var(--color-primary) 82%, white);
-    --cursor-ring-color: color-mix(
-        in oklab,
-        var(--color-primary) 0%,
-        transparent
-    );
-    --cursor-ring-glow: color-mix(
-        in oklab,
-        var(--color-primary) 20%,
-        transparent
-    );
-}
-
-.custom-cursor--visible {
-    opacity: 1;
-}
-
-.custom-cursor__logo,
-.custom-cursor__follower {
-    position: fixed;
-    top: 0;
-    left: 0;
-    will-change: transform;
-}
-
-.custom-cursor__logo {
-    width: 1.75rem;
-    height: 1.275rem;
-    background: var(--cursor-logo-color);
-    -webkit-mask: url('/img/branding/logo-inverse.svg') center / contain
-        no-repeat;
-    mask: url('/img/branding/logo-inverse.svg') center / contain no-repeat;
-    transition: background-color 180ms ease;
-}
-
-.custom-cursor__follower {
-    width: 2.875rem;
-    height: 2.875rem;
-    border: 1px solid var(--cursor-ring-color);
-    border-radius: 999px;
-    background: var(--cursor-ring-glow);
-    box-shadow: 0 0 1.75rem var(--cursor-ring-glow);
-    transition:
-        width 180ms ease,
-        height 180ms ease,
-        border-color 180ms ease,
-        background-color 180ms ease,
-        box-shadow 180ms ease;
-}
-
-.custom-cursor--interactive .custom-cursor__follower {
-    width: 4rem;
-    height: 2.5rem;
-}
-
-.custom-cursor--primary {
-    opacity: 0;
 }
