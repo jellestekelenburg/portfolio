@@ -207,3 +207,24 @@ Vue components must have a single root element.
 - IMPORTANT: Activate `inertia-vue-development` when working with Inertia Vue client-side patterns.
 
 </laravel-boost-guidelines>
+
+# Portfolio-specific engineering and design rules
+
+These project rules preserve the maintainer's approved direction. They apply in addition to the Laravel Boost guidelines above and should survive Boost updates.
+
+## Design and content
+
+- Keep the established Source/Ponder-inspired editorial language: calm black surfaces, purposeful square motifs, original reverse mark and lime accent, original 25-pixel CTA reveal with square edges, and consistent typography. One terminal pixel period; never double punctuation. All public copy is English. Decorative visuals must express the adjacent story; the reading motif is an open book with sequential lines, not arbitrary pulsing squares.
+- KISS. Tailwind is the primary styling method; use CSS only for intentional visual nuances, custom geometry, masks and motion that utilities cannot express cleanly. Avoid new dependencies, unnecessary abstractions, generic dashboards/cards, repetitive decorative blocks and invented metrics or claims. The source code itself represents this portfolio.
+- Home tells a story in order: Hero, Approach, Work, Principles, Learning, Contact. Navigation matches the actual sections, including the active chapter after scrolling, deep linking and returning from a project. A direct chapter link must reach its destination with one click even when crossing sticky sections or when its hash is already selected. Do not silently reorder or redesign approved sections.
+- Project covers show a single still image of the actual product. Each detail page has its own restrained visual identity and editorial story, explains why decisions were made, and distinguishes personal learning from verified production behavior. Do not expose private employer work or fabricate evidence.
+- Nuvio's upload journey runs through native scrolling, all three stages in order, reversible, with continuous transitions between them. No required clicks, autoplay, hard scroll locks, generic framed technical panels or live upload requests.
+- Principles must expose all four principles without needing clicks. A roomy desktop uses scroll-linked sticky illustration and controls that move to the actual scroll position. Mobile, short and reduced-motion layouts show all four in natural document order. Never use an independent scrolling container that captures the visitor's page scroll.
+- All optional ambient motion respects pause, reduced-motion and offscreen behavior. Preserve native keyboard, touch and text selection. Short or reduced-motion viewports must never lose meaningful content.
+
+## Regression gate
+
+- Work in a scoped issue and existing feature branch/PR. Identify adjacent behaviors that might regress before changing code; do not make unrelated visual edits. Do not delete/relax existing tests merely to make CI pass; update an expectation only when the maintainer explicitly changed that behavior.
+- Run formatting, TypeScript, lint, PHP tests and the browser suite. Check the exact PR head, not an older green run. Browser tests in `tests/Browser/portfolio.mjs` exercise real routes; preserve the complete journey including navigation/current chapter, all four principles in both directions, Nuvio intermediate/end/reverse states and crossfades, original logo/CTA, mobile menu, reading, contact and error routes.
+- Verify representative desktop, laptop-height (including 1280×720), 320px WebKit touch and reduced-motion layouts. Inspect actual screenshots, not only exit codes. Verify native scrolling without trapping, no horizontal overflow, no obscured text and keyboard focus. Test footer-to-Work navigation with one click twice (including an already-selected hash). A test failure is a regression until understood.
+- Report what was tested and any genuine limitations. Do not mark an issue completed or ask for release until quality and full exact-head CI pass. Do not merge or deploy this portfolio without the maintainer's approval.

@@ -1,0 +1,120 @@
+/* A project-specific optical stage: paper, subtle blue ink and real CSS depth. */
+.nuvio-scene {
+    perspective: 900px;
+    background: radial-gradient(
+        ellipse at 50% 50%,
+        #8ba9dc16 0%,
+        #68789b0b 33%,
+        transparent 68%
+    );
+}
+.nuvio-scene__world {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 76%;
+    aspect-ratio: 4 / 3;
+    transform: translate(-50%, -50%) rotateX(47deg) rotateZ(-27deg);
+    transform-style: preserve-3d;
+}
+.nuvio-file,
+.nuvio-part {
+    position: absolute;
+    display: block;
+    left: var(--x);
+    top: var(--y, 50%);
+    width: 16%;
+    aspect-ratio: 4 / 5;
+    border-radius: 6%;
+    background: linear-gradient(145deg, #fff, #bfcbdc);
+    box-shadow:
+        1px 3px 0 #8291a7,
+        3px 6px 0 #52627a,
+        8px 14px 16px #0008;
+    transform: translate3d(-50%, -50%, var(--z)) rotateZ(var(--tilt, 0deg));
+}
+.nuvio-file::before,
+.nuvio-file::after {
+    position: absolute;
+    content: '';
+    left: 17%;
+    height: 6%;
+    border-radius: 1px;
+    background: #64748b;
+}
+.nuvio-file::before {
+    top: 25%;
+    width: 42%;
+    height: 12%;
+    background: #657fca;
+}
+.nuvio-file::after {
+    top: 50%;
+    width: 63%;
+    box-shadow: 0 0.6em 0 #9baac0;
+}
+.nuvio-file--blue {
+    background: linear-gradient(145deg, #a4c7ff, #638acb);
+    box-shadow:
+        1px 3px 0 #577ec3,
+        3px 6px 0 #34578e,
+        8px 14px 16px #0008;
+}
+.nuvio-file--blue::before {
+    background: #234b8a;
+}
+.nuvio-part {
+    width: 10%;
+    aspect-ratio: 1 / 4.8;
+    border-radius: 3px;
+    background: linear-gradient(150deg, #f8fbff, #91afd9);
+    box-shadow:
+        1px 3px 0 #7598c8,
+        3px 6px 0 #3f5b87,
+        8px 14px 16px #0008;
+}
+.nuvio-part::after {
+    content: '';
+    position: absolute;
+    inset: 20% 20% auto;
+    height: 5%;
+    border-radius: 2px;
+    background: #496aa0;
+}
+.nuvio-folder {
+    position: absolute;
+    inset: 29% 14% 12%;
+    transform-style: preserve-3d;
+}
+.nuvio-folder__back,
+.nuvio-folder__front {
+    position: absolute;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #7a9ada, #426397);
+    box-shadow:
+        3px 6px 0 #314a73,
+        8px 11px 22px #0009;
+}
+.nuvio-folder__back {
+    inset: 0;
+    transform: translateZ(0);
+}
+.nuvio-folder__back::before {
+    content: '';
+    position: absolute;
+    top: -12%;
+    left: 0;
+    width: 43%;
+    height: 18%;
+    border-radius: 6px 9px 0 0;
+    background: #7a9ada;
+}
+.nuvio-folder__front {
+    inset: 38% 0 0;
+    transform: translateZ(32px);
+    background: linear-gradient(145deg, #a4c3f1, #6e91ca);
+    box-shadow: 3px 6px 0 #446ba7;
+}
+.nuvio-file--folder {
+    width: 20%;
+}
