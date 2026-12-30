@@ -18,6 +18,20 @@ import { ArrowUpRight } from 'lucide-vue-next';
             />
             <span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
         </div>
+        <p
+            class="footer-colophon flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-relaxed text-portfolio-muted"
+        >
+            <span>Built with Laravel, Vue &amp; Inertia</span>
+            <span aria-hidden="true" class="text-portfolio-accent">·</span>
+            <a
+                href="https://github.com/jellestekelenburg/portfolio"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 text-portfolio-secondary transition-colors hover:text-portfolio-accent"
+            >
+                View source <ArrowUpRight :size="12" aria-hidden="true" />
+            </a>
+        </p>
         <nav
             aria-label="Social links"
             class="flex flex-wrap items-center gap-[17px] nav:gap-[22px]"

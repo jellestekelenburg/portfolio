@@ -316,6 +316,27 @@
         opacity: 0.65;
     }
 }
+/* Example transfer units light in sequence, without simulating live uploads. */
+.nuvio-flow__unit {
+    animation: nuvio-unit-flow 4.8s ease-in-out infinite both;
+    animation-delay: var(--phase);
+    animation-play-state: paused;
+}
+.nuvio-explorer.is-running .nuvio-flow__unit {
+    animation-play-state: running;
+}
+@keyframes nuvio-unit-flow {
+    0%,
+    28%,
+    100% {
+        border-color: #42551c;
+        background-color: #171e0b;
+    }
+    9% {
+        border-color: var(--accent);
+        background-color: #34420f;
+    }
+}
 .editorial-motif--reading .motif-cell.is-path {
     animation-duration: 5.4s;
 }

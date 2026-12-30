@@ -50,6 +50,9 @@ try {
         assert.equal(await page.locator('header .site-identity').innerText(), 'Jelle Stekelenburg');
         assert.equal(await page.getByRole('link', { name: 'Back to top', exact: false }).count(), 0);
         assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#learning', '#contact']);
+        assert.equal(await page.locator('#main-navigation [aria-current="location"]').count(), 0, 'No false current chapter on the hero');
+        assert.equal(await page.getByRole('link', {name: 'View source', exact: true}).getAttribute('href'), 'https://github.com/jellestekelenburg/portfolio');
+
         assert.ok(await page.locator('.editorial-motif .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationName === 'none')), 'Reduced motion must stop editorial animation');
         assert.ok(!(await page.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Reduced motion retains native cursor');
         assert.equal(await page.locator('.portfolio-cursor').count(), 0, 'Reduced motion must not mount an animated reticle');
@@ -64,6 +67,32 @@ try {
         assert.ok(await page.getByText('Uploads are planned up front:', { exact: false }).isVisible());
         assert.equal(await page.getByRole('link', { name: 'Source code' }).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio');
         await page.locator('.work-feature').screenshot({ path: `${screenshotDir}/portfolio-work-${viewport.width}.png` });
+        const uploadRequests = [];
+        const captureUploadRequests = (request) => {
+            if (request.url().includes('/api/uploads/') || /nuvio|file-manager-main|amazonaws\.com/.test(new URL(request.url()).hostname)) uploadRequests.push(request.url());
+        };
+        page.on('request', captureUploadRequests);
+        const explorer = page.locator('.nuvio-explorer');
+        const small = explorer.getByRole('button', {name: /Small files/});
+        const large = explorer.getByRole('button', {name: /Large file/});
+        assert.equal(await small.getAttribute('aria-pressed'), 'true');
+        assert.equal(await explorer.locator('.nuvio-flow__unit').count(), 2);
+        assert.ok(await explorer.getByText('Browser → Laravel → S3', {exact:true}).isVisible());
+        await large.focus();
+        await page.keyboard.press('Space');
+        assert.equal(await large.getAttribute('aria-pressed'), 'true');
+        assert.equal(await explorer.locator('.nuvio-flow__unit').count(), 5);
+        assert.ok(await explorer.getByText('Browser → S3', {exact:true}).isVisible());
+        assert.equal(await explorer.getByRole('link', {name: 'View implementation', exact:false}).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadMultipartService.php');
+        assert.ok(await explorer.locator('.nuvio-flow__unit').evaluateAll((cells) => cells.every((cell) => getComputedStyle(cell).animationName === 'none')));
+        await explorer.screenshot({path: `${screenshotDir}/portfolio-nuvio-multipart-${viewport.width}.png`});
+        await small.click();
+        assert.equal(await explorer.locator('.nuvio-flow__unit').count(), 2);
+        assert.equal(await explorer.getByRole('link', {name: 'View implementation', exact:false}).getAttribute('href'), 'https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadBatchService.php');
+        await explorer.screenshot({path: `${screenshotDir}/portfolio-nuvio-batch-${viewport.width}.png`});
+        assert.deepEqual(uploadRequests, [], 'The explanation must never send actual files or contact a live demo');
+        page.off('request', captureUploadRequests);
+
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
         assert.equal(await page.getByText('How far can a change reach?', { exact: true }).count(), 0, 'Unrelated blast-radius widget must not be present');
@@ -96,6 +125,12 @@ try {
             const heading = document.querySelector('#learning h2').getBoundingClientRect();
             return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight;
         });
+        await page.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#learning');
+        assert.equal(await page.locator('#main-navigation [aria-current="location"]').count(), 1);
+        await page.evaluate(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior:'instant'}));
+        await page.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#contact');
+        await page.evaluate(() => window.scrollTo({top: 0, behavior:'instant'}));
+        await page.waitForFunction(() => !document.querySelector('#main-navigation [aria-current="location"]'));
         assert.deepEqual(errors, []);
         await page.close();
         console.log(`Portfolio ${viewport.width}px: passed`);
@@ -172,8 +207,23 @@ try {
     assert.equal(await motionPage.locator('.portfolio-cursor').count(), 0, 'Global pause disables the animated cursor');
     await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
     assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
+    await motionPage.locator('.nuvio-explorer').scrollIntoViewIfNeeded();
+    assert.ok(await motionPage.locator('.nuvio-flow__unit').evaluateAll((cells) => cells.every((cell) => getComputedStyle(cell).animationPlayState === 'paused')), 'Global pause stops the illustrated transfer');
+
     await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
     await motionPage.waitForFunction(() => !document.querySelector('.editorial-motif--reading').classList.contains('is-running'), undefined, {timeout: 5000});
+
+    const motionExplorer = motionPage.locator('.nuvio-explorer');
+    await motionExplorer.getByRole('button', {name: /Large file/}).click();
+    await motionExplorer.evaluate((element) => element.scrollIntoView({block:'center', behavior:'instant'}));
+    await motionPage.waitForFunction(() => document.querySelector('.nuvio-explorer').classList.contains('is-running'));
+    const unitColor = await motionExplorer.locator('.nuvio-flow__unit').first().evaluate((element) => getComputedStyle(element).backgroundColor);
+    await motionPage.waitForFunction((previous) => getComputedStyle(document.querySelector('.nuvio-flow__unit')).backgroundColor !== previous, unitColor);
+    await motionPage.screenshot({path: `${screenshotDir}/portfolio-nuvio-motion.png`});
+    await motionPage.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#work');
+    await motionPage.getByRole('link', {name: 'Approach', exact: true}).click();
+    await motionPage.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#approach');
+    await motionPage.waitForFunction(() => !document.querySelector('.nuvio-explorer').classList.contains('is-running'));
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     // Load the preceding lazy image and finish the contact entrance before
@@ -332,6 +382,19 @@ try {
         assert.ok(await phone.locator('.skip-link').evaluate((element) => element.getBoundingClientRect().bottom < 0));
         await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-books-${title}-320.png` });
     }
+    const phoneExplorer = phone.locator('.nuvio-explorer');
+    await phoneExplorer.getByRole('button', {name: /Large file/}).tap();
+    assert.equal(await phoneExplorer.locator('.nuvio-flow__unit').count(), 5);
+    assert.ok(await phoneExplorer.getByText('Browser → S3', {exact:true}).isVisible());
+    await phone.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#work');
+    assert.ok(await phoneExplorer.locator('.nuvio-flow__unit').evaluateAll((cells) => cells.every((cell) => {
+        const bounds = cell.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= innerWidth && cell.scrollWidth <= cell.clientWidth;
+    })));
+    await phone.locator('.nuvio-flow__unit').first().scrollIntoViewIfNeeded();
+    await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-320.png`});
+    await phoneExplorer.getByRole('button', {name: /Small files/}).tap();
+    assert.equal(await phoneExplorer.locator('.nuvio-flow__unit').count(), 2);
     const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
     await reliability.tap();
     await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });

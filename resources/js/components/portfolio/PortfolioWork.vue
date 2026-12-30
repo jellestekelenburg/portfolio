@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-vue-next';
 import { motion, useReducedMotion } from 'motion-v';
 import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
+import NuvioUploadExplorer from '@/components/portfolio/NuvioUploadExplorer.vue';
 
 const { paused } = defineProps<{ paused: boolean }>();
 const reduce = useReducedMotion();
@@ -89,6 +90,7 @@ const tools = [
                     >Source code <ArrowUpRight :size="19" aria-hidden="true"
                 /></a>
             </div>
+            <NuvioUploadExplorer :paused="paused" />
         </article>
         <div
             class="tool-line shell border-b border-portfolio-line py-[30px] nav:flex nav:items-center nav:gap-[35px]"
