@@ -118,7 +118,7 @@ Clear names, structure and consistent conventions should make code understandabl
 
 Naming / conventions / shared context
 
-Each illustration uses the established restrained square-grid language. Secure: identify the caller and decide permission before data access; rejected requests stop. Scalable: one entry point distributes work to independent instances. Timeless: the caller keeps the same contract as implementations change. Functionality: write an expected-behavior test, implement, verify and measure; failed tests return for revision. Readable: consistent conventions produce shared context for both a teammate and an AI agent. These are illustrative concepts, not claims about employer systems or achieved performance. Preserve native scroll and the pause/reduced-motion fallback.
+Each illustration is a distinct, original axonometric model with dimensional surfaces, layered geometry, restrained lime accents and deliberate motion rather than a technical flowchart. Secure: a luminous protected core framed by separated perimeter layers. Scalable: independently replaceable units with a new unit floating into an empty slot. Timeless: an unchanged structural foundation and interface beneath replaceable layers. Functionality: test foundation, implementation layer, verification and the finished result. Readable: overlapping sheets with consistent indentation for shared human/AI context. Crossfade between studies while preserving native scroll and pause/reduced-motion fallback. The models are conceptual illustrations, not claims about employer systems or achieved performance.
 
 ### 05 / Selected work
 
