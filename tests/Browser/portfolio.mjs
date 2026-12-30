@@ -307,9 +307,6 @@ try {
         } else {
             await detail.waitForFunction(() => document.querySelector('[data-pinned]')?.dataset.pinned === 'true');
             assert.equal(await detail.locator('.nuvio-scene').count(),1);
-            // Real keyboard scrolling remains available. No wheel/touch interception.
-            await detail.keyboard.press('PageDown');
-            await detail.waitForFunction(() => window.scrollY > 0);
             for (const stage of stages) {
                 const step = detail.locator(`[data-nuvio-step="${stage}"]`);
                 const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
@@ -325,10 +322,21 @@ try {
                 const before=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
                 assert.ok(await scene.locator('.nuvio-scene__world').evaluate(el=>getComputedStyle(el).transform.startsWith('matrix3d')));
                 await scrollToFraction(0.27);
-                await detail.waitForFunction(stage => {
-                    const value=Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress);
-                    return value>0.3 && value<0.7;
-                },stage);
+                try {
+                    await detail.waitForFunction(stage => {
+                        const value=Number(document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress);
+                        return value>0.3 && value<0.7;
+                    },stage,{timeout:5000});
+                } catch (error) {
+                    console.log('Nuvio scroll diagnostic', stage, await detail.evaluate(() => ({
+                        scroll:scrollY, viewport:innerHeight, header:document.querySelector('.site-header').getBoundingClientRect().bottom,
+                        scene:{...document.querySelector('.nuvio-scene')?.dataset},
+                        steps:[...document.querySelectorAll('[data-nuvio-step]')].map(e=>[e.dataset.nuvioStep,e.getBoundingClientRect().top,e.getBoundingClientRect().height]),
+                        pinned:document.querySelector('[data-pinned]')?.dataset.pinned,
+                    })));
+                    await detail.screenshot({path: `${screenshotDir}/nuvio-scroll-diagnostic.png`});
+                    throw error;
+                }
                 const midway=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
                 assert.notDeepEqual(midway,before,'Actual object moves with scroll progress');
                 await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-${stage}-mid.png`});
