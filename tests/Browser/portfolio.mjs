@@ -38,6 +38,24 @@ try {
             assert.equal(await button.locator('.button-pixel-bolt__bg-mid').evaluate((element) => getComputedStyle(element).borderRadius), '0px');
             assert.equal(await button.evaluate((element) => getComputedStyle(element).borderRadius), '0px');
         }
+        const grain = page.locator('.grain-overlay');
+        assert.equal(await grain.count(), 1);
+        assert.equal(await grain.getAttribute('aria-hidden'), 'true');
+        const texture = await grain.evaluate(async (element) => {
+            const style = getComputedStyle(element);
+            const image = new Image();
+            image.src = '/img/grain-still.gif';
+            await image.decode();
+            const rect = element.getBoundingClientRect();
+            return {
+                fixed: style.position === 'fixed',
+                transparent: style.pointerEvents === 'none',
+                opacity: style.opacity,
+                loaded: style.backgroundImage.includes('grain-still.gif') && image.naturalWidth > 0,
+                fits: rect.width === window.innerWidth && rect.height === window.innerHeight,
+            };
+        });
+        assert.deepEqual(texture, { fixed: true, transparent: true, opacity: '0.03', loaded: true, fits: true });
         const layout = await page.evaluate(() => ({
             width: document.documentElement.scrollWidth,
             viewport: window.innerWidth,
