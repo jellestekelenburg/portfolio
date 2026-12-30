@@ -246,6 +246,7 @@ try {
         await target.waitForFunction(index=>{
             const panel=document.querySelector(`#principle-panel-${index}`);
             return document.querySelector('.principle-stage')?.dataset.active===String(index) &&
+                document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')==='#principles' &&
                 document.querySelectorAll('.principle-panel').length===1 && panel && getComputedStyle(panel).opacity==='1';
         },index);
     };
