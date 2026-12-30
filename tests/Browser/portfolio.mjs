@@ -23,6 +23,20 @@ try {
         assert.equal(response.status(), 200);
         await page.getByRole('heading', { name: 'Build for the moments that matter.' }).waitFor();
         await page.evaluate(() => document.fonts.ready);
+        for (const heading of await page.locator('.hero-heading, .display-title').all()) {
+            assert.equal(await heading.locator('.pixel-sign').count(), 1, 'Each display heading has one pixel period');
+            const visibleText = await heading.evaluate((element) => {
+                const copy = element.cloneNode(true);
+                copy.querySelectorAll('.sr-only, .pixel-sign').forEach((node) => node.remove());
+                return copy.textContent.trim();
+            });
+            assert.ok(!visibleText.endsWith('.'), 'Do not render a normal and a pixel period');
+        }
+        for (const button of await page.locator('.source-primary').all()) {
+            assert.equal(await button.locator('.button-pixel-bolt__pixel').count(), 25);
+            assert.equal(await button.locator('.button-pixel-bolt__bg-mid').evaluate((element) => getComputedStyle(element).borderRadius), '0px');
+            assert.equal(await button.evaluate((element) => getComputedStyle(element).borderRadius), '0px');
+        }
         const layout = await page.evaluate(() => ({
             width: document.documentElement.scrollWidth,
             viewport: window.innerWidth,
@@ -62,12 +76,12 @@ try {
     await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; return data.some((value, i) => i % 4 === 3 && value > 0); });
     const before = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForFunction((previous) => document.querySelector('.systems-field--hero').toDataURL() !== previous, before);
-    await motionPage.getByRole('button', { name: 'Pause decorative motion' }).click();
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume decorative motion' }).getAttribute('aria-pressed'), 'true');
+    await motionPage.getByRole('button', { name: 'Pause background motion' }).click();
+    assert.equal(await motionPage.getByRole('button', { name: 'Resume background motion' }).getAttribute('aria-pressed'), 'true');
     const frozen = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForTimeout(180);
     assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
-    await motionPage.getByRole('button', { name: 'Resume decorative motion' }).click();
+    await motionPage.getByRole('button', { name: 'Resume background motion' }).click();
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
     const primaryButton = motionPage.getByRole('link', { name: 'Explore my approach' });
@@ -80,6 +94,12 @@ try {
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-pixel-button-hover.png` });
     await motionPage.mouse.move(2, 2);
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-content .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 1);
+
+    const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
+    await contactButton.scrollIntoViewIfNeeded();
+    await contactButton.hover();
+    await motionPage.waitForFunction(() => [...document.querySelectorAll('.contact-layout .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 14);
+    await motionPage.screenshot({ path: `${screenshotDir}/portfolio-contact-button-hover.png` });
 
     await motionPage.locator('.principle-stage').evaluate((stage) => {
         const top = stage.getBoundingClientRect().top + window.scrollY;

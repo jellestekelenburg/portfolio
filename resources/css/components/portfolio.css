@@ -186,7 +186,8 @@
     grid-template-rows: repeat(3, 0.11em);
     gap: 0.024em;
     vertical-align: 0.06em;
-    margin-left: 0.14em;
+    margin-left: 0.08em;
+    font-size: 0.73em;
     color: var(--accent);
     transform: translateY(-0.04em);
 }
@@ -216,8 +217,8 @@
     grid-column: 2;
     grid-row: 3;
 }
-.pixel-sign--small {
-    font-size: 0.73em;
+.display-title em {
+    white-space: nowrap;
 }
 .hero-lede {
     color: #929792;
@@ -1227,6 +1228,7 @@
     min-height: var(--pixel-bolt-size);
     margin-top: 32px;
     padding: 0;
+    border-radius: 0;
     color: #111507;
     background: transparent;
     font-size: 18px;
@@ -1239,7 +1241,7 @@
     background: var(--accent-bright);
 }
 .engineering-site .source-primary .button-pixel-bolt__bg-mid {
-    border-radius: 7px 0 0 7px;
+    border-radius: 0;
 }
 .engineering-site .source-primary .button-pixel-bolt__inner {
     padding: 0 calc(var(--pixel-bolt-size) + 10px) 0 23px;

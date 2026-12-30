@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
 import ChangeRisk from '@/components/ChangeRisk.vue';
+import PixelPeriod from '@/components/PixelPeriod.vue';
 import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
 import ScrollWords from '@/components/ScrollWords.vue';
 import SystemsGrid from '@/components/SystemsGrid.vue';
@@ -106,7 +107,7 @@ const { scrollYProgress } = useScroll({
 });
 const visualY = useTransform(scrollYProgress, [0, 1], [0, 110]);
 const visualOpacity = useTransform(scrollYProgress, [0, 0.8, 1], [1, 0.72, 0]);
-const titleLines = ['Build for the', 'moments that', 'matter.'];
+const titleLines = ['Build for the', 'moments that', 'matter'];
 const links = [
     { label: 'Approach', href: '#approach' },
     { label: 'Work', href: '#work' },
@@ -201,12 +202,9 @@ const links = [
                                     ease: [0.2, 0.8, 0.2, 1],
                                 }"
                                 :class="{ 'accent-line': index === 2 }"
-                                >{{ line }}
-                                <span
-                                    v-if="index === 2"
-                                    class="pixel-sign"
-                                    aria-hidden="true"
-                                    ><i /><i /><i /><i /><i /></span></motion.span
+                                >{{ line
+                                }}<PixelPeriod
+                                    v-if="index === 2" /></motion.span
                         ></span>
                     </h1>
                     <motion.p
@@ -243,15 +241,18 @@ const links = [
                     :aria-pressed="motionPaused"
                     :aria-label="
                         motionPaused
-                            ? 'Resume decorative motion'
-                            : 'Pause decorative motion'
+                            ? 'Resume background motion'
+                            : 'Pause background motion'
                     "
                     @click="motionPaused = !motionPaused"
                 >
                     <Play v-if="motionPaused" :size="13" /><Pause
                         v-else
                         :size="13"
-                    /><span>Motion {{ motionPaused ? 'off' : 'on' }}</span>
+                    /><span
+                        >Background motion
+                        {{ motionPaused ? 'off' : 'on' }}</span
+                    >
                 </button>
             </section>
             <section id="approach" class="manifesto">
@@ -266,9 +267,7 @@ const links = [
                             duration: reduce ? 0 : 0.85,
                             ease: [0.22, 1, 0.36, 1],
                         }"
-                        >Good software<br />is <em>quiet.</em>
-                        <span class="pixel-sign" aria-hidden="true"
-                            ><i /><i /><i /><i /><i /></span
+                        >Good software<br />is <em>quiet<PixelPeriod /></em
                     ></motion.h2>
                     <ScrollWords
                         text="The best systems are often the ones nobody has to think about. I care about what happens beneath the interface: how data moves, how systems fail, and what it takes to keep them dependable."
@@ -283,11 +282,7 @@ const links = [
                         :while-in-view="{ opacity: 1, y: 0 }"
                         :viewport="{ once: true, amount: 0.35 }"
                         :transition="{ duration: reduce ? 0 : 0.7 }"
-                        >My engineering<br /><em>principles.</em>
-                        <span
-                            class="pixel-sign pixel-sign--small"
-                            aria-hidden="true"
-                            ><i /><i /><i /><i /><i /></span
+                        >My engineering<br /><em>principles<PixelPeriod /></em
                     ></motion.h2>
                 </div>
                 <PrincipleExplorer :principles="principles" />
@@ -303,8 +298,8 @@ const links = [
                             :while-in-view="{ opacity: 1, y: 0 }"
                             :viewport="{ once: true, amount: 0.4 }"
                             :transition="{ duration: reduce ? 0 : 0.75 }"
-                            >Ideas into<br /><em>systems.</em></motion.h2
-                        >
+                            >Ideas into<br /><em>systems<PixelPeriod /></em
+                        ></motion.h2>
                         <p class="section-lede">
                             Much of engineering happens outside a public
                             portfolio. Personal projects give me a place to
@@ -362,11 +357,7 @@ const links = [
                         :while-in-view="{ opacity: 1, y: 0 }"
                         :viewport="{ once: true, amount: 0.35 }"
                         :transition="{ duration: reduce ? 0 : 0.7 }"
-                        >Stay <em>curious.</em>
-                        <span
-                            class="pixel-sign pixel-sign--small"
-                            aria-hidden="true"
-                            ><i /><i /><i /><i /><i /></span
+                        >Stay <em>curious<PixelPeriod /></em
                     ></motion.h2>
                     <p class="section-lede">
                         I enjoy learning beyond my own field. Books on business,
@@ -435,8 +426,8 @@ const links = [
                         :while-in-view="{ opacity: 1, y: 0 }"
                         :viewport="{ once: true, amount: 0.4 }"
                         :transition="{ duration: reduce ? 0 : 0.75 }"
-                        >Let's think<br /><em>together.</em></motion.h2
-                    >
+                        >Let's think<br /><em>together<PixelPeriod /></em
+                    ></motion.h2>
                     <p>
                         Interested in building reliable software, thoughtful AI
                         workflows or simply exchanging ideas? I'd love to hear
