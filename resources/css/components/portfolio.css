@@ -39,6 +39,13 @@
     outline: 2px solid var(--accent-bright);
     outline-offset: 5px;
 }
+.engineering-site :is(main, section)[tabindex='-1']:focus {
+    outline: none;
+}
+.engineering-site :is(main, section)[tabindex='-1']:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: -2px;
+}
 .engineering-site .shell {
     max-width: 1680px;
     padding-inline: var(--gutter);
