@@ -39,3 +39,15 @@ it('does not expose authentication or private storage endpoints', function () {
         ->and(app('router')->getRoutes()->hasNamedRoute('login'))->toBeFalse()
         ->and(app('router')->getRoutes()->hasNamedRoute('storage.local.upload'))->toBeFalse();
 });
+
+it('advertises exactly the indexable portfolio pages in the canonical sitemap', function () {
+    $sitemap = simplexml_load_file(public_path('sitemap.xml'));
+    expect($sitemap)->not->toBeFalse();
+
+    $urls = array_map(fn ($url): string => (string) $url->loc, iterator_to_array($sitemap->url, false));
+    $base = 'https://jellestek.com';
+    $expectedUrls = array_map(fn (string $name): string => $base.route($name, absolute: false), array_keys(config('portfolio.pages')));
+
+    expect($urls)->toEqualCanonicalizing($expectedUrls)
+        ->and(file_get_contents(public_path('robots.txt')))->toContain('Sitemap: '.$base.'/sitemap.xml');
+});
