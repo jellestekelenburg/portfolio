@@ -642,6 +642,9 @@ try {
     await phone.getByRole('link', {name:'Explore project'}).tap();
     await phone.waitForURL('**/projects/nuvio');
     await phone.getByRole('heading', {level:1, name:/Nuvio/}).waitFor();
+    // Inertia updates the head separately from the visible page.
+    await phone.waitForFunction(url => document.querySelector('link[rel="canonical"]')?.getAttribute('href') === url && document.querySelector('meta[property="og:type"]')?.getAttribute('content') === 'article', `${baseUrl}/projects/nuvio`);
+    assert.equal(await phone.locator('link[rel="canonical"]').count(), 1);
     assert.equal(await phone.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
     assert.equal(await phone.locator('meta[property="og:type"]').getAttribute('content'), 'article');
     assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
@@ -672,6 +675,8 @@ try {
     await phone.getByRole('link', {name:'Back to work', exact:true}).last().tap();
     await phone.waitForURL('**/#work');
     await phone.getByRole('link', {name:'Explore project'}).waitFor();
+    await phone.waitForFunction(url => document.querySelector('link[rel="canonical"]')?.getAttribute('href') === url && document.querySelector('meta[property="og:type"]')?.getAttribute('content') === 'website', baseUrl.replace(/\/$/, ''));
+    assert.equal(await phone.locator('link[rel="canonical"]').count(), 1);
     await phone.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#work');
     assert.deepEqual(touchErrors, []);
     await phone.close();
