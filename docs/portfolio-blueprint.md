@@ -1,0 +1,163 @@
+# Portfolio — editorial blueprint
+
+30 December 2026 · Working content and information architecture (not a visual redesign)
+
+## Purpose
+
+This is a personal engineering website, not a job-search résumé, an agency landing page or a catalogue of every technology ever used. The visitor should understand three things: Jelle builds software with an emphasis on dependable systems; he thinks carefully about how it is built; his curiosity extends beyond software.
+
+The audience is other engineers, technical peers, future collaborators and anyone interested in the person behind the work. The site should be memorable without demanding that a visitor learn a new way to navigate.
+
+## Research and judgment
+
+There is no objective worldwide ranking of software-engineer portfolios. The following is a deliberately selected set of jury-awarded creative developer portfolios (verified award scores, ranked within this sample), supplemented by relevant engineering portfolios whose strength is content rather than animation. Awwwards weighs design 40%, usability 30%, creativity 20%, content 10%; award scores are not evidence of accessibility, conversion or engineering expertise.
+
+| Awarded reference | Verified recognition | What is strong / what to take | What not to copy |
+| --- | --- | --- | --- |
+| [Bruno Simon](https://www.awwwards.com/sites/brunos-portfolio) | Awwwards SOTD 8.11, 21 Jan 2026; [CSSDA WOTM](https://www.cssdesignawards.com/wotm/brunos-portfolio/48599/) 8.77, Dec 2025 | The experience is the demonstration of his actual craft. A single coherent concept ties the interactions together; his [own site](https://www.bruno-simon.com/) explains the build and offers the underlying engineering context. | A heavy 3D game is appropriate to a creative WebGL developer, not to this site's audience. The technique must serve the story. |
+| [Antoine Wodniack](https://www.awwwards.com/sites/aw-portfolio) | Awwwards SOTD 7.56, 12 Dec 2024 | Restrained two-colour identity; award highlights include hero, about scroll, contact hover and gallery. Interaction is one visual language, not a sequence of unrelated widgets. | No imitation of red palette, images, distinctive graphics or elaborate gallery. |
+| [Guillaume Colombel](https://www.awwwards.com/sites/g-colombel-portfolio-2026) | Awwwards SOTD 7.50, 28 Oct 2026 | Project pages, a focused about section and transitions form a coherent journey; the award highlights fluid motion rather than decorative feature cards. | No mandatory preloader, cursor gimmick or carousel blocking access to text. |
+| [Artem Shcherban](https://www.awwwards.com/sites/artem-shcherban-portfolio) | Awwwards SOTD 7.35, 5 Apr 2026 | A consistent monochrome identity extends through menu, contact and even 404; selected work and articles have their own hierarchy. | No extra portfolio filters or invented articles for a small collection. |
+| [Dennis Snellenberg](https://www.awwwards.com/sites/dennis-snellenberg) | Awwwards SOTD 7.35, 4 Apr 2022 | Distinctive but disciplined navigation, transitions, contact and attention to microinteractions. | No scroll hijacking, oversized menu or freelance sales language. |
+| [Federico Pian](https://www.awwwards.com/sites/federico-pian-portfolio-2024) | Awwwards SOTD 7.31, 28 Sep 2024 | A consistent gallery/scroll/transition model carries through even the error page. | No unrelated theme switch or excessive project transitions. |
+
+Content-first comparison:
+
+- [Brittany Chiang](https://brittanychiang.com/): identity and field of expertise are immediately clear; concise experience and project evidence follows. Borrow the clarity and direct links, not a résumé-based layout.
+- [Paco Coursey](https://paco.me/): a short identity statement, real project links, a small writing archive and a personal 'now' section. Shows that restraint and genuine interests can communicate more than many skill badges.
+- [Josh Comeau](https://www.joshwcomeau.com/about-josh/): unmistakably human language and small playful interactions that demonstrate the actual craft. The [portfolio guide](https://storage.googleapis.com/joshwcomeau/building-an-effective-dev-portfolio.pdf) emphasizes showing enthusiasm through concrete work rather than self-praise.
+- [Julia Evans](https://jvns.ca/): organizes genuine learning and explanations by topic. The content is the proof; do not fabricate a writing archive, but give reading and curiosity a meaningful place.
+
+**Visual anchor:** [Source](https://source.network/) remains the approved direction: black canvas, substantial typography, sparse accent, calm transitions, an explanation of principles with intentional illustrations. This is a corporate site, not a personal portfolio; the language and conceptual visuals here must be original. [Laravel Rust](https://laravel.com/rust) is a supporting reference for technical storytelling and restraint. Keep the existing wordmark, lime #c6ff33, square-grid identity and handmade pixel-bolt button. No new visual vocabulary just because a reference won an award.
+
+## Content map
+
+A single page, with existing direct navigation. Every section earns its place by answering a distinct question.
+
+1. Header — identify the owner, navigate directly.
+2. Hero — what does this person do?
+3. Approach — why does it matter to him?
+4. Principles — how does he think through engineering decisions?
+5. Selected work — what can a visitor actually examine?
+6. Learning — what informs the way he thinks?
+7. Contact and footer — how can a visitor continue the conversation?
+
+No separate skills wall, generic service offers, invented customer logos, metrics, seniority claims, client work or standalone blast-radius widget. Small real public projects are enough. Keep public portfolio copy in English; do not disclose private repositories, employer systems, credentials or private details. Nothing should suggest that a security, scale or availability target has been achieved unless there is public evidence.
+
+## Text-only layout and proposed copy
+
+Existing approved copy is the baseline. This is a proposed editorial hierarchy for the section issues, not a request to replace all the copy mechanically.
+
+### 01 / Header
+
+Left: original Jelle Stekelenburg wordmark (home). Right: Approach · Work · Learning · GitHub · Contact. Mobile: same links, simple accessible disclosure. No extra menus or secondary CTAs.
+
+### 02 / Hero
+
+**Build for the**  
+**moments that**  
+**matter.**
+
+I'm Jelle, an AI-native software engineer focused on mission-critical software, secure architecture and systems designed to last.
+
+Primary action: **Explore my approach** → Approach. The site needs no "hire me" banner. Use the existing square-particle motif only as a quiet supporting element. Keep handmade primary animation intact; button silhouette should be square on both ends.
+
+### 03 / Approach
+
+**Good software**  
+**is quiet.**
+
+The best systems are often the ones nobody has to think about. I care about what happens beneath the interface: how data moves, how systems fail, and what it takes to keep them dependable.
+
+This short passage bridges the personal introduction and engineering principles. Keep it as a moment of calm; do not repeat the technical list or use another CTA. Let the whole thought be readable without motion.
+
+### 04 / Principles
+
+**My engineering**  
+**principles.**
+
+Four sequential entries, each with a category, short point of view, and concrete practices:
+
+**01 — Security**  
+Security is a starting point.  
+Think in trust boundaries, least privilege and explicit authorization. A secure system should not depend on everybody remembering every rule.  
+Authorization / data protection / threat modelling
+
+**02 — Reliability**  
+Make reliability deliberate.  
+Design for things going wrong: concurrent requests, partial failure, retries and sudden load. Correctness is more important than a clever shortcut.  
+Transactions / idempotency / load balancing
+
+**03 — Judgment**  
+Use intelligence with judgment.  
+AI is an integral part of how I work. I use it to explore, implement and challenge solutions while keeping responsibility for the architecture and the outcome.  
+Agentic development / verification / code review
+
+**04 — Longevity**  
+Build for the next person.  
+Prefer explicit interfaces, clear boundaries and ordinary solutions that remain understandable as a codebase grows. Software should outlive the tools that built it.  
+Maintainability / typed interfaces / observability
+
+The accompanying abstract visual should mean something. Instead of four arbitrary shapes, study a single illustrative, explicitly hypothetical service architecture with consistent nodes, links and boundaries. Security: a request meets an authorization boundary; an unauthorized path stops. Reliability: work is safely queued/retried, or redirected to a healthy node; avoid implying exactly-once delivery. Judgment: a proposed change is verified before it passes a release gate. Longevity: a module changes behind a stable interface while adjacent modules remain intact. Each selected principle highlights its corresponding path/state. This is explanatory, not an actual employer diagram; the individual research issue should develop a text-first storyboard and decide whether one shared architecture or simpler states communicates this best. Remove the unrelated blast-radius demo entirely.
+
+### 05 / Selected work
+
+**Ideas into**  
+**systems.**
+
+Much of engineering happens outside a public portfolio. Personal projects give me a place to explore how systems work at a deeper level, from architecture to the details that make a product useful.
+
+**Nuvio**  
+Personal project / File management
+
+A file management application built around Laravel, Vue, Inertia and S3. An exploration of the connection between cloud storage, application architecture and a considered user experience.
+
+Action: **Source code** → [public repository](https://github.com/jellestekelenburg/Nuvio).
+
+Use one real public screenshot with clear alt text. The work issue should inspect the public repository and substantiate a small problem/decision/proof narrative only from actual code. No mock customer impact, private project reveals or pretend case-study figures. If that evidence isn't strong, keep the current concise description. A compact toolkit line is optional; the purpose is practical context, not a grid of skill levels. Laravel · PHP · TypeScript · Vue · Inertia · MySQL · AWS · Git.
+
+### 06 / Learning
+
+**Stay curious.**
+
+I enjoy learning beyond my own field. Books on business, biographies and decision-making remind me that engineering is ultimately about people, judgment and the things we choose to build.
+
+**Different perspectives, the same curiosity.**
+
+Reading is how I challenge my own assumptions. I would rather change my mind when the evidence changes than defend an idea just because it is mine. Learning isn't about collecting information. It's about recalling, questioning and applying it when it matters.
+
+A selection from my bookshelf (title / author / theme):
+
+1. *Steve Jobs* — Walter Isaacson — Craft & conviction
+2. *The Scout Mindset* — Julia Galef — Seek truth over certainty
+3. *Clear Thinking* — Shane Parrish — Getting closer to the source
+4. *Atomic Habits* — James Clear — Systems over goals
+5. *Make It Stick* — Peter C. Brown, Henry L. Roediger III & Mark A. McDaniel — Learning that lasts
+6. *How to Avoid a Climate Disaster* — Bill Gates — Thinking in systems
+7. *The Psychology of Money* — Morgan Housel — Long-term judgment
+
+Do not claim ratings, reading dates or completion. Retain the currently strong text-first list and reflective passage. The learning issue evaluates reading rhythm, wrapping, hierarchy and the more specific Clear Thinking theme, not a new layout for novelty.
+
+### 07 / Contact and footer
+
+**Let's think**  
+**together.**
+
+Interested in building reliable software, thoughtful AI workflows or simply exchanging ideas? I'd love to hear from you.
+
+Primary action: **Say hello** → existing email link. Footer: original identity, copyright, GitHub, LinkedIn, back to top. No tracking, form, or urgency banner.
+
+## Shared editorial rules
+
+- Every emphatic heading ends with exactly one visible period: either a normal period or the pixel mark in its place where that signature is intentionally used, never both. The accessible heading still has normal text punctuation. Use a single shared rule on all headings and check wrapping; don't tack a mark after a normal full stop.
+- Preserve the original pixel button 25-frame-cell geometry and stepped text reveal; square silhouette on both sides, focus and touch states checked. Original lime and wordmark remain constant.
+- Keep one continuous visual rhythm. Generous negative space is intentional only if it helps the reader. Each motion effect should communicate state, hierarchy or continuity; no horizontal overflow, no mandatory scroll interaction, no decorative-only content that interrupts the narrative.
+- No fake copy or random demos. No new sections unless necessary and justified by this blueprint.
+- Semantic headings, anchor navigation, usable keyboard and touch, clearly labelled motion control, system reduced-motion honored. Text visible at 320 CSS px, short and tall viewports. Test actual Chromium and WebKit emulation (not a substitute for a physical device).
+- Reuse the current Laravel / Vue / Inertia and Motion-v implementation. Keep the existing dependency and security maintenance; no new heavy animation dependency without a measured need.
+
+## Implementation process
+
+One GitHub issue per section, plus one shared foundation issue and one integration/quality gate. For each issue: inspect current implementation; research 1–3 relevant references; write concise rationale and layout/interaction decisions in the issue; implement only that scoped change in a labelled commit on the existing review branch; run relevant tests; inspect actual screenshot or interaction; only mark complete when verified. A section may remain unchanged if it already meets the criteria. Avoid unrelated redesigns and don't merge or deploy before maintainer review. Cross-section regressions and agreed changes are tracked in the final quality issue.
+
+Sequence: shared system → header → hero → approach → principles → selected work → learning → contact/footer → integrated QA. Keep this document as the working source of truth; update it if a researched section warrants a different content decision.
