@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 
 const require = createRequire(process.env.PORTFOLIO_BROWSER_PACKAGE || import.meta.url);
-const { chromium } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
 const baseUrl = process.env.PORTFOLIO_URL || 'http://127.0.0.1:8000';
 const screenshotDir = process.env.PORTFOLIO_SCREENSHOTS || 'artifacts';
 await mkdir(screenshotDir, { recursive: true });
@@ -145,6 +145,46 @@ try {
     assert.equal(await page.getByRole('link').count(), 1);
     assert.equal(await page.getByRole('link', { name: 'Back to home' }).getAttribute('href'), '/');
     console.log('404 and safe navigation: passed');
+
+    const keyboard = await browser.newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+    await keyboard.goto(baseUrl);
+    const heroCTA = keyboard.getByRole('link', { name: 'Explore my approach' });
+    for (let i = 0; i < 12; i++) {
+        await keyboard.keyboard.press('Tab');
+        if (await heroCTA.evaluate((element) => element === document.activeElement)) break;
+    }
+    assert.ok(await heroCTA.evaluate((element) => element.matches(':focus-visible')), 'The original CTA must have visible keyboard focus');
+    assert.equal(await heroCTA.evaluate((element) => getComputedStyle(element).outlineWidth), '2px');
+    await keyboard.waitForFunction(() => [...document.querySelectorAll('.hero-content .button-pixel-bolt__pixel')].filter((pixel) => Number(getComputedStyle(pixel).opacity) === 0).length === 14);
+    await keyboard.close();
+    console.log('Keyboard CTA focus and pixel reveal: passed');
 } finally {
     await browser.close();
+}
+
+const touchBrowser = await webkit.launch({ headless: true });
+try {
+    const phone = await touchBrowser.newPage({ ...devices['iPhone SE'], viewport: { width: 320, height: 667 }, reducedMotion: 'no-preference' });
+    const touchErrors = [];
+    phone.on('pageerror', (error) => touchErrors.push(error.message));
+    await phone.goto(baseUrl);
+    await phone.evaluate(() => document.fonts.ready);
+    assert.ok(await phone.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches));
+    const cta = phone.getByRole('link', { name: 'Explore my approach' });
+    await cta.waitFor();
+    await phone.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
+    const layout = await phone.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth, cta: document.querySelector('.hero-content .source-primary').getBoundingClientRect().toJSON() }));
+    assert.ok(layout.width <= layout.viewport, '320px touch viewport must not overflow');
+    assert.ok(layout.cta.left >= 0 && layout.cta.right <= layout.viewport && layout.cta.height >= 44, 'The square CTA must fit and be a comfortable touch target');
+    assert.equal(await cta.locator('.button-pixel-bolt__pixel').count(), 25);
+    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-touch-320.png` });
+    await cta.tap();
+    assert.ok(phone.url().endsWith('#approach'), 'Tapping the CTA must navigate without requiring hover');
+    await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
+    assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');
+    assert.deepEqual(touchErrors, []);
+    await phone.close();
+    console.log('320px WebKit normal-motion touch CTA: passed');
+} finally {
+    await touchBrowser.close();
 }
