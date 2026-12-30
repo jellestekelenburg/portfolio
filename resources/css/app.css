@@ -96,19 +96,18 @@ html {
 }
 
 .grain-overlay {
-    background-image: url('/img/grain.gif');
-    background-size: 500px;
-    background-position: center;
-    width: 100vw;
-    height: 100vh;
     position: fixed;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     pointer-events: none;
-    opacity: 0.03;
     z-index: 999999;
+    opacity: 0.03;
+    background: url('/img/grain-still.gif') center / 500px repeat;
+}
+
+@media (forced-colors: active) {
+    .grain-overlay {
+        display: none;
+    }
 }
 
 .border-standard {

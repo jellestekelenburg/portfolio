@@ -52,5 +52,6 @@
 </head>
 <body class="antialiased">
 <x-inertia::app />
+<div class="grain-overlay" aria-hidden="true"></div>
 </body>
 </html>
