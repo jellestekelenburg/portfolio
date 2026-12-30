@@ -45,8 +45,13 @@ try {
         }));
         assert.ok(layout.width <= layout.viewport, `Horizontal overflow at ${viewport.width}px`);
         assert.ok(layout.fontsLoaded, 'Local typefaces did not load');
-        assert.equal(await page.locator('header .site-identity img').getAttribute('src'), '/img/branding/wordmark-dark.svg');
+        assert.equal(await page.locator('header .site-identity img').getAttribute('src'), '/img/branding/logo-inverse.svg');
         await page.waitForFunction(() => { const logo = document.querySelector('header .site-identity img'); return logo?.complete && logo.naturalWidth > 0; });
+        assert.equal(await page.locator('header .site-identity').innerText(), 'Jelle Stekelenburg');
+        assert.equal(await page.getByRole('link', { name: 'Back to top', exact: false }).count(), 0);
+        assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#learning', '#contact']);
+        assert.ok(await page.locator('.editorial-motif .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationName === 'none')), 'Reduced motion must stop editorial animation');
+        assert.ok(!(await page.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Reduced motion retains native cursor');
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
         await page.getByRole('img', { name: 'Nuvio file management application interface' }).scrollIntoViewIfNeeded();
@@ -77,7 +82,7 @@ try {
             assert.ok(await menu.evaluate((element) => element === document.activeElement));
             assert.equal(await menu.getAttribute('aria-expanded'), 'false');
             await menu.click();
-            assert.ok(await page.getByRole('link', { name: 'GitHub profile' }).isVisible());
+            assert.ok(await page.getByRole('link', { name: 'Contact', exact: true }).isVisible());
         }
         await page.getByRole('link', { name: 'Learning', exact: true }).click();
         assert.ok(page.url().endsWith('#learning'));
@@ -107,6 +112,11 @@ try {
     await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
+    assert.ok(await motionPage.locator('.site-header').evaluate((header) => getComputedStyle(header).backdropFilter.includes('blur')), 'Header uses a translucent blur when supported');
+    assert.ok((await motionPage.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Fine pointer has the native custom cursor asset');
+    assert.equal(await motionPage.locator('.hero-lede').evaluate((element) => getComputedStyle(element).cursor), 'text');
+    assert.ok((await motionPage.locator('.site-nav a').first().evaluate((element) => getComputedStyle(element).cursor)).includes('cursor-link.svg'), 'Links retain distinct pointer affordance');
+
     const primaryButton = motionPage.getByRole('link', { name: 'Explore my approach' });
     const pixelCount = await primaryButton.locator('.button-pixel-bolt__pixel').count();
     assert.equal(pixelCount, 25, 'Original pixel-bolt animation must remain intact');
@@ -132,6 +142,21 @@ try {
     });
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.scroll-words span[aria-hidden]')].every((word) => Number(getComputedStyle(word).opacity) >= 0.999));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-approach-readable.png` });
+
+    for (const variant of ['systems', 'reading']) {
+        const motif = motionPage.locator(`.editorial-motif--${variant}`);
+        await motif.scrollIntoViewIfNeeded();
+        await motif.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await motionPage.waitForFunction((variant) => document.querySelector(`.editorial-motif--${variant}`).classList.contains('is-running'), variant);
+        const firstOpacity = await motif.locator('.is-path').first().evaluate((pixel) => getComputedStyle(pixel).opacity);
+        await motionPage.waitForFunction(({ variant, firstOpacity }) => getComputedStyle(document.querySelector(`.editorial-motif--${variant} .is-path`)).opacity !== firstOpacity, {variant, firstOpacity});
+        await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motif-${variant}.png` });
+    }
+    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
+    await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
+    assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
+    await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
+    await motionPage.waitForFunction(() => !document.querySelector('.editorial-motif--reading').classList.contains('is-running'), undefined, {timeout: 5000});
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     // Load the preceding lazy image and finish the contact entrance before
@@ -255,7 +280,7 @@ try {
     const menu = phone.getByRole('button', { name: 'Open menu' });
     await menu.tap();
     assert.equal(await phone.getByRole('button', { name: 'Close menu' }).getAttribute('aria-expanded'), 'true');
-    assert.ok(await phone.getByRole('link', { name: 'GitHub profile' }).isVisible());
+    assert.ok(await phone.getByRole('link', { name: 'Contact', exact: true }).isVisible());
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-menu-320.png` });
     await phone.getByRole('link', { name: 'Learning', exact: true }).tap();
     assert.ok(phone.url().endsWith('#learning'));
@@ -313,9 +338,10 @@ try {
     await phone.waitForFunction(() => getComputedStyle(document.querySelector('.contact-layout h2')).opacity === '1');
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-contact-320.png` });
     await phone.locator('footer').screenshot({ path: `${screenshotDir}/portfolio-webkit-footer-320.png` });
-    await phone.getByRole('link', { name: 'Back to top', exact: false }).tap();
-    assert.ok(phone.url().endsWith('#home'));
-    await phone.waitForFunction(() => window.scrollY < 2);
+    assert.equal(await phone.getByRole('link', { name: 'Back to top', exact: false }).count(), 0);
+    assert.ok(!(await phone.locator('.engineering-site').evaluate((element) => getComputedStyle(element).cursor)).includes('cursor.svg'), 'Touch retains native cursor');
+    assert.ok(await phone.locator('.editorial-motif--systems').isVisible());
+    assert.ok(await phone.locator('.editorial-motif--reading').isVisible());
     assert.deepEqual(touchErrors, []);
     await phone.close();
     console.log('320px WebKit normal-motion touch CTA: passed');

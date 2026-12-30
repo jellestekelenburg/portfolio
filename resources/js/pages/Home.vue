@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ArrowUpRight, Github, Menu, Pause, Play, X } from 'lucide-vue-next';
+import { ArrowUpRight, Menu, Pause, Play, X } from 'lucide-vue-next';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
+import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
 import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
 import ScrollWords from '@/components/ScrollWords.vue';
@@ -130,6 +131,7 @@ const links = [
     { label: 'Approach', href: '#approach' },
     { label: 'Work', href: '#work' },
     { label: 'Learning', href: '#learning' },
+    { label: 'Contact', href: '#contact' },
 ];
 </script>
 
@@ -143,6 +145,7 @@ const links = [
         <a class="skip-link" href="#main">Skip to content</a>
         <header
             class="site-header"
+            :class="{ 'menu-is-open': menuOpen }"
             @keydown.esc="dismissMenu"
             @focusout="onHeaderFocusOut"
         >
@@ -151,12 +154,15 @@ const links = [
                 class="site-identity"
                 aria-label="Jelle Stekelenburg, home"
                 @click="menuOpen = false"
-                ><img
-                    src="/img/branding/wordmark-dark.svg"
-                    alt="Jelle Stekelenburg"
-                    width="528"
-                    height="95"
-            /></a>
+            >
+                <img
+                    src="/img/branding/logo-inverse.svg"
+                    alt=""
+                    width="40"
+                    height="29"
+                />
+                <span>Jelle Stekelenburg</span>
+            </a>
             <button
                 type="button"
                 ref="menuButton"
@@ -180,21 +186,6 @@ const links = [
                     @click="menuOpen = false"
                     >{{ link.label }}</a
                 >
-                <a
-                    href="https://github.com/jellestekelenburg"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub profile"
-                    class="nav-github"
-                    @click="menuOpen = false"
-                    ><Github :size="21" aria-hidden="true" /><span
-                        class="nav-github-label"
-                        >GitHub</span
-                    ></a
-                >
-                <a href="#contact" class="nav-contact" @click="menuOpen = false"
-                    >Contact <ArrowUpRight :size="15" aria-hidden="true"
-                /></a>
             </nav>
         </header>
         <main id="main" tabindex="-1">
@@ -242,9 +233,9 @@ const links = [
                             duration: reduce ? 0 : 0.7,
                             delay: reduce ? 0 : 0.42,
                         }"
-                        >I'm Jelle, an AI-native software engineer focused on
-                        mission-critical software, secure architecture and
-                        systems designed to last.</motion.p
+                        >I'm Jelle Stekelenburg, an AI-native software engineer
+                        focused on mission-critical software, secure
+                        architecture and systems designed to last.</motion.p
                     >
                     <motion.div
                         :initial="reduce ? false : { opacity: 0, y: 10 }"
@@ -318,7 +309,11 @@ const links = [
             </section>
             <section id="work" tabindex="-1" class="work-section">
                 <div class="split-intro shell">
-                    <div aria-hidden="true" class="side-pattern" />
+                    <EditorialMotif
+                        variant="systems"
+                        :paused="motionPaused"
+                        class="side-pattern"
+                    />
                     <div>
                         <motion.h2
                             class="display-title"
@@ -418,21 +413,11 @@ const links = [
                             about recalling, questioning and applying it when it
                             matters.
                         </p>
-                        <div class="reading-motif" aria-hidden="true">
-                            <span
-                                v-for="n in 35"
-                                :key="n"
-                                :class="{
-                                    'is-lit':
-                                        n === 10 ||
-                                        n === 11 ||
-                                        n === 17 ||
-                                        n === 18 ||
-                                        n === 24 ||
-                                        n === 25,
-                                }"
-                            />
-                        </div>
+                        <EditorialMotif
+                            variant="reading"
+                            :paused="motionPaused"
+                            class="reading-motif"
+                        />
                     </div>
                     <div class="reading-rows">
                         <article
@@ -478,13 +463,15 @@ const links = [
             </section>
         </main>
         <footer class="site-footer shell">
-            <a href="#home" class="site-identity"
-                ><img
-                    src="/img/branding/wordmark-dark.svg"
-                    alt="Jelle Stekelenburg"
-                    width="528"
-                    height="95" /></a
-            ><span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
+            <div class="footer-identity">
+                <img
+                    src="/img/branding/logo-inverse.svg"
+                    alt=""
+                    width="40"
+                    height="29"
+                />
+                <span>© {{ new Date().getFullYear() }} Jelle Stekelenburg</span>
+            </div>
             <nav aria-label="Social links">
                 <a
                     href="https://github.com/jellestekelenburg"
@@ -495,8 +482,8 @@ const links = [
                     href="https://www.linkedin.com/in/jelle-stekelenburg/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    >LinkedIn <ArrowUpRight :size="14" aria-hidden="true" /></a
-                ><a href="#home">Back to top ↑</a>
+                    >LinkedIn <ArrowUpRight :size="14" aria-hidden="true"
+                /></a>
             </nav>
         </footer>
     </div>
