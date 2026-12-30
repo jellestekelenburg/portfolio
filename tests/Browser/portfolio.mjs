@@ -274,7 +274,22 @@ try {
         return [...range.getClientRects()].map((rect) => rect.toJSON());
     }));
     assert.ok(bookshelf.flat().every((rect) => rect.left >= 0 && rect.right <= 320), 'All book titles, authors, and themes must fit at 320px');
-    await phone.locator('.reading-rows').screenshot({ path: `${screenshotDir}/portfolio-webkit-books-320.png` });
+    // Use real viewport positions. Tall element captures can composite
+    // fixed navigation/skip controls at unexpected positions in WebKit.
+    for (const [index, title] of [[0, 'start'], [4, 'long-author']]) {
+        await phone.locator('.reading-row').nth(index).evaluate((row) => {
+            const header = document.querySelector('.site-header').getBoundingClientRect();
+            const top = row.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: top - header.height - 12, behavior: 'instant' });
+        });
+        await phone.waitForFunction((index) => {
+            const header = document.querySelector('.site-header').getBoundingClientRect();
+            const row = document.querySelectorAll('.reading-row')[index].getBoundingClientRect();
+            return row.top >= header.bottom && row.top < window.innerHeight;
+        }, index);
+        assert.ok(await phone.locator('.skip-link').evaluate((element) => element.getBoundingClientRect().bottom < 0));
+        await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-books-${title}-320.png` });
+    }
     const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
     await reliability.tap();
     await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });
@@ -283,6 +298,8 @@ try {
     await phone.waitForFunction(() => Number(getComputedStyle(document.querySelector('#principle-panel-1 .diagram-packet--primary')).opacity) > 0.8);
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
+    await phone.waitForFunction(() => document.querySelectorAll('.diagram-packet').length === 0);
+    await phone.waitForFunction(() => getComputedStyle(document.querySelector('.contact-layout h2')).opacity === '1');
     assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');
     const contactText = await phone.locator('.contact-layout h2, .contact-layout p, .site-footer a').evaluateAll((elements) => elements.flatMap((element) => {
         const range = document.createRange();
@@ -292,7 +309,9 @@ try {
     assert.ok(contactText.every((rect) => rect.left >= 0 && rect.right <= 320), 'Contact and footer must fit 320px');
     assert.equal(await phone.locator('footer').getByRole('link', { name: 'GitHub' }).getAttribute('href'), 'https://github.com/jellestekelenburg');
     assert.equal(await phone.locator('footer').getByRole('link', { name: 'LinkedIn' }).getAttribute('href'), 'https://www.linkedin.com/in/jelle-stekelenburg/');
-    await phone.locator('#contact').screenshot({ path: `${screenshotDir}/portfolio-webkit-contact-320.png` });
+    await phone.locator('#contact').evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await phone.waitForFunction(() => getComputedStyle(document.querySelector('.contact-layout h2')).opacity === '1');
+    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-contact-320.png` });
     await phone.locator('footer').screenshot({ path: `${screenshotDir}/portfolio-webkit-footer-320.png` });
     await phone.getByRole('link', { name: 'Back to top', exact: false }).tap();
     assert.ok(phone.url().endsWith('#home'));
