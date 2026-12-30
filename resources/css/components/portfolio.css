@@ -71,6 +71,13 @@
         -webkit-backdrop-filter: blur(20px);
         backdrop-filter: blur(20px);
     }
+    /* Narrow screens place more text directly behind the identity. A denser
+       scrim preserves the glass effect without readable ghost text in WebKit. */
+    @media (max-width: 620px) {
+        .site-header:not(.menu-is-open) {
+            background: #030303f5;
+        }
+    }
 }
 /* Native pointer assets preserve the click hotspot and text selection. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
