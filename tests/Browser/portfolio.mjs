@@ -52,11 +52,15 @@ try {
         await page.waitForFunction(() => { const image = document.querySelector('.work-image img'); return image?.complete && image.naturalWidth > 0; });
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
-        await page.getByRole('button', { name: 'Critical', exact: true }).click();
-        await page.getByText('Authorization, payment or data integrity', { exact: true }).waitFor();
-        assert.equal(await page.getByRole('button', { name: 'Critical', exact: true }).getAttribute('aria-pressed'), 'true');
-        await page.getByRole('button', { name: 'Small', exact: true }).click();
-        await page.getByText('A text or spacing change', { exact: true }).waitFor();
+        assert.equal(await page.getByText('How far can a change reach?', { exact: true }).count(), 0, 'Unrelated blast-radius widget must not be present');
+        const principleNames = ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'];
+        for (const [index, title] of principleNames.entries()) {
+            await page.getByRole('button', { name: title }).click();
+            const figure = page.locator(`.architecture-visual[data-state="${index}"]`);
+            await figure.waitFor({ state: 'visible' });
+            assert.ok(await figure.locator('.architecture-description').isVisible());
+            assert.equal(await figure.locator('.diagram-node').count(), 4);
+        }
         await page.getByRole('button', { name: 'Make reliability deliberate.' }).click();
         await page.getByText('Design for things going wrong:', { exact: false }).waitFor();
         assert.equal(await page.getByRole('button', { name: 'Make reliability deliberate.' }).getAttribute('aria-expanded'), 'true');
@@ -139,6 +143,15 @@ try {
     });
     await motionPage.waitForFunction(() => { const panel = document.querySelector('#principle-panel-2'); return document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('.principle-panel').length === 1 && panel && getComputedStyle(panel).opacity === '1'; });
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
+    for (const [index, title] of ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'].entries()) {
+        await motionPage.getByRole('button', { name: title }).click();
+        await motionPage.locator(`.architecture-visual[data-state="${index}"]`).waitFor();
+        await motionPage.waitForFunction((index) => {
+            const panel = document.querySelector(`#principle-panel-${index}`);
+            return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1';
+        }, index);
+        await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
+    }
     assert.deepEqual(animationErrors, []);
     await motionPage.close();
     console.log('Motion canvas, pause/resume and principle explorer: passed');
@@ -213,6 +226,11 @@ try {
         return heading.top >= header.bottom - 1 && heading.bottom <= window.innerHeight && getComputedStyle(document.querySelector('#learning h2')).opacity === '1';
     });
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-learning-anchor-320.png` });
+    const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
+    await reliability.tap();
+    await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });
+    await phone.locator('#principle-panel-1 .architecture-svg').scrollIntoViewIfNeeded();
+    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
     await phone.getByRole('link', { name: 'Say hello' }).scrollIntoViewIfNeeded();
     assert.equal(await phone.getByRole('link', { name: 'Say hello' }).getAttribute('href'), 'mailto:jellemaarten02@gmail.com');
     assert.deepEqual(touchErrors, []);

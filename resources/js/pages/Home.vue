@@ -3,7 +3,6 @@ import { ArrowUpRight, Github, Menu, Pause, Play, X } from 'lucide-vue-next';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
-import ChangeRisk from '@/components/ChangeRisk.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
 import PrincipleExplorer from '@/components/PrincipleExplorer.vue';
 import ScrollWords from '@/components/ScrollWords.vue';
@@ -314,7 +313,6 @@ const links = [
                     ></motion.h2>
                 </div>
                 <PrincipleExplorer :principles="principles" />
-                <ChangeRisk />
             </section>
             <section id="work" tabindex="-1" class="work-section">
                 <div class="split-intro shell">

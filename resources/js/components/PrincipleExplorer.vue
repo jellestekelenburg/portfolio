@@ -6,7 +6,7 @@ import {
     useReducedMotion,
     useScroll,
 } from 'motion-v';
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
+import { onMounted, onBeforeUnmount, ref } from 'vue';
 import ArchitectureDiagram from '@/components/ArchitectureDiagram.vue';
 
 type Principle = {
@@ -20,16 +20,18 @@ const props = defineProps<{ principles: Principle[] }>();
 const stage = ref<HTMLElement | null>(null);
 const active = ref(0);
 const wide = ref(false);
+const stacked = ref(false);
 const reduce = useReducedMotion();
 const { scrollYProgress } = useScroll({
     target: stage,
     offset: ['start start', 'end end'],
 });
-const current = computed(() => props.principles[active.value]);
 let previousScrollIndex = 0;
 let media: MediaQueryList | null = null;
+let stackedMedia: MediaQueryList | null = null;
 function updateWidth() {
     wide.value = Boolean(media?.matches);
+    stacked.value = Boolean(stackedMedia?.matches);
 }
 useMotionValueEvent(scrollYProgress, 'change', (value) => {
     if (!wide.value || reduce.value || !props.principles.length) return;
@@ -47,10 +49,15 @@ function choose(index: number) {
 }
 onMounted(() => {
     media = window.matchMedia('(min-width: 1000px) and (min-height: 780px)');
+    stackedMedia = window.matchMedia('(max-width: 899px)');
     updateWidth();
     media.addEventListener('change', updateWidth);
+    stackedMedia.addEventListener('change', updateWidth);
 });
-onBeforeUnmount(() => media?.removeEventListener('change', updateWidth));
+onBeforeUnmount(() => {
+    media?.removeEventListener('change', updateWidth);
+    stackedMedia?.removeEventListener('change', updateWidth);
+});
 </script>
 
 <template>
@@ -61,10 +68,7 @@ onBeforeUnmount(() => media?.removeEventListener('change', updateWidth));
         aria-label="Engineering principles"
     >
         <div class="principle-sticky">
-            <ArchitectureDiagram
-                :active="active"
-                :label="current?.label ?? ''"
-            />
+            <ArchitectureDiagram v-if="!stacked" :active="active" />
             <div class="principle-list">
                 <div
                     v-for="(principle, index) in principles"
@@ -112,6 +116,10 @@ onBeforeUnmount(() => media?.removeEventListener('change', updateWidth));
                             }"
                         >
                             <p>{{ principle.text }}</p>
+                            <ArchitectureDiagram
+                                v-if="stacked"
+                                :active="index"
+                            />
                             <div class="principle-keywords">
                                 <span class="architecture-square" />
                                 {{ principle.keywords }}
