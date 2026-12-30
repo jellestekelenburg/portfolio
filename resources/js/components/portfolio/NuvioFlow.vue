@@ -36,6 +36,7 @@ const wide = useMediaQuery('(min-width: 900px) and (min-height: 730px)');
 const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 const pinned = computed(() => wide.value && !reduced.value);
 const selected = ref(0);
+const scrollPosition = ref(0);
 const progress = ref([0, 0, 0]);
 const decision = computed(() => decisions[selected.value]!);
 let frame = 0;
@@ -43,6 +44,22 @@ let frame = 0;
 function ease(value: number) {
     const t = Math.max(0, Math.min(1, value));
     return t * t * (3 - 2 * t);
+}
+
+function layerOpacity(index: number) {
+    // At a chapter boundary both neighbouring scenes remain mounted and
+    // dissolve into each other with complementary opacities.
+    const blend = 0.13;
+    const enter =
+        index === 0
+            ? 1
+            : ease((scrollPosition.value - index + blend) / (blend * 2));
+    const leave =
+        index === decisions.length - 1
+            ? 1
+            : 1 -
+              ease((scrollPosition.value - index - 1 + blend) / (blend * 2));
+    return Math.min(enter, leave);
 }
 
 function setProgress(next: number[]) {
@@ -66,13 +83,17 @@ function updateProgress() {
                 .bottom ?? 0;
         const readingLine = header + (viewport - header) * 0.5;
         let active = 0;
+        let positionInStory = 0;
 
         setProgress(
             steps.map((step, index) => {
                 const rect = step.getBoundingClientRect();
                 const position = (readingLine - rect.top) / rect.height;
 
-                if (position >= 0) active = index;
+                if (position >= 0) {
+                    active = index;
+                    positionInStory = index + Math.min(1, position);
+                }
 
                 // Reserve the start and end of each chapter for reading the states.
                 // Finish before the final sticky stage reaches the end of its track.
@@ -81,6 +102,7 @@ function updateProgress() {
         );
 
         selected.value = active;
+        scrollPosition.value = positionInStory;
         return;
     }
 
@@ -172,11 +194,24 @@ onBeforeUnmount(() => {
             class="sticky top-(--header-height) flex h-[calc(100svh-var(--header-height))] min-w-0 flex-col items-center justify-center"
             aria-label="Illustration of the current upload stage"
         >
-            <NuvioScene
-                :stage="decision.stage"
-                :progress="progress[selected] ?? 0"
-                class="max-w-[min(100%,calc((100svh-var(--header-height)-8rem)*1.25))]"
-            />
+            <div
+                class="relative aspect-[5/4] w-full max-w-[min(100%,calc((100svh-var(--header-height)-8rem)*1.25))]"
+            >
+                <div
+                    v-for="(item, index) in decisions"
+                    :key="item.stage"
+                    :data-nuvio-layer="item.stage"
+                    :data-layer-opacity="layerOpacity(index).toFixed(3)"
+                    :aria-hidden="index !== selected"
+                    class="pointer-events-none absolute inset-0"
+                    :style="{ opacity: layerOpacity(index) }"
+                >
+                    <NuvioScene
+                        :stage="item.stage"
+                        :progress="progress[index] ?? 0"
+                    />
+                </div>
+            </div>
             <figcaption
                 class="flex items-center gap-3 text-center font-grotesk text-xs text-portfolio-muted"
             >

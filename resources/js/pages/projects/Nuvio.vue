@@ -148,18 +148,34 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                         <h2
                             class="text-[clamp(32px,4.6vw,68px)] leading-[1.06]"
                         >
-                            Hide the complexity.<br />Not the
-                            responsibility<PixelPeriod />
+                            Simplicity is earned<PixelPeriod />
                         </h2>
                         <p class="mt-7 max-w-[58ch] text-portfolio-muted">
-                            Nuvio is a personal project, not a claim of
-                            production scale. It is an opportunity to think
-                            carefully about the connection between a calm
-                            interface and decisions about transfer, verification
-                            and consistent data.
+                            I started Nuvio because a file manager seemed like a
+                            simple thing to build. Then came the large files,
+                            the small files that needed grouping, the folders
+                            that had to move, and all the questions those
+                            seemingly ordinary actions introduced.
                         </p>
                         <p class="mt-4 max-w-[58ch] text-portfolio-muted">
-                            If you are interested in the implementation, the
+                            Every answer opened up another question. I learned
+                            when to push updates to the browser and when polling
+                            makes more sense, how caching behaves when requests
+                            arrive in bursts, how to move files without losing
+                            track of their structure, and how to work with AWS
+                            S3 and other external integrations.
+                        </p>
+                        <p
+                            class="mt-6 max-w-[58ch] text-[clamp(20px,2.4vw,30px)] leading-[1.4] tracking-[-0.025em] text-portfolio-paper"
+                        >
+                            Good software is the software you do not have to
+                            think about. Nuvio made me appreciate how much
+                            thought goes into making it feel that way.
+                        </p>
+                        <p
+                            class="mt-7 max-w-[58ch] text-sm text-portfolio-muted"
+                        >
+                            Explore the
                             <a
                                 href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadPlanService.php"
                                 target="_blank"
@@ -175,7 +191,7 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                                 class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
                                 >multipart service</a
                             >
-                            show how the two transfer paths are coordinated.
+                            for a closer look at the implementation.
                         </p>
                         <a
                             href="/#work"

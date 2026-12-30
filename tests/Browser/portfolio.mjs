@@ -49,7 +49,7 @@ try {
         await page.waitForFunction(() => { const logo = document.querySelector('header .site-identity img'); return logo?.complete && logo.naturalWidth > 0; });
         assert.equal(await page.locator('header .site-identity').innerText(), 'Jelle Stekelenburg');
         assert.equal(await page.getByRole('link', { name: 'Back to top', exact: false }).count(), 0);
-        assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#learning', '#contact']);
+        assert.deepEqual(await page.locator('#main-navigation a').evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href'))), ['#approach', '#work', '#principles', '#learning', '#contact']);
         assert.equal(await page.locator('#main-navigation [aria-current="location"]').count(), 0, 'No false current chapter on the hero');
         assert.ok(await page.evaluate(() => {
             const work = document.querySelector('#work');
@@ -81,17 +81,16 @@ try {
         await page.screenshot({ path: `${screenshotDir}/portfolio-${viewport.width}.png`, fullPage: true });
         assert.equal(await page.getByText('How far can a change reach?', { exact: true }).count(), 0, 'Unrelated blast-radius widget must not be present');
         const principleNames = ['Security is a starting point.', 'Make reliability deliberate.', 'Use intelligence with judgment.', 'Build for the next person.'];
+        assert.equal(await page.locator('.principle-fallback [data-principle-step]').count(), 4, 'Reduced motion exposes all four principles without clicks');
         for (const [index, title] of principleNames.entries()) {
-            await page.getByRole('button', { name: title }).click();
-            const figure = page.locator(`.architecture-visual[data-state="${index}"]`);
-            await figure.waitFor({ state: 'visible' });
+            const step = page.locator(`[data-principle-step="${index}"]`);
+            assert.equal(await step.getByRole('heading', {name:title}).count(),1);
+            const figure = step.locator(`.architecture-visual[data-state="${index}"]`);
+            await figure.scrollIntoViewIfNeeded();
             assert.ok(await figure.locator('.architecture-description').isVisible());
             assert.equal(await figure.locator('.diagram-node').count(), 4);
             assert.equal(await figure.locator('.diagram-packet').count(), 0, 'Reduced motion must not render moving packets');
         }
-        await page.getByRole('button', { name: 'Make reliability deliberate.' }).click();
-        await page.getByText('Design for things going wrong:', { exact: false }).waitFor();
-        assert.equal(await page.getByRole('button', { name: 'Make reliability deliberate.' }).getAttribute('aria-expanded'), 'true');
         if (viewport.width < 621) {
             const menu = page.getByRole('button', { name: 'Open menu' });
             await menu.click();
@@ -101,6 +100,24 @@ try {
             assert.equal(await menu.getAttribute('aria-expanded'), 'false');
             await menu.click();
             assert.ok(await page.getByRole('link', { name: 'Contact', exact: true }).isVisible());
+        }
+        // Navigate to Work, Principles, then Learning in their actual document order.
+        for (const [name, hash] of [['Work','#work'],['Principles','#principles']]) {
+            if (viewport.width < 760 && await page.getByRole('button',{name:'Open menu'}).count()) {
+                await page.getByRole('button',{name:'Open menu'}).click();
+            }
+            await page.getByRole('link',{name,exact:true}).click();
+            await page.waitForFunction(hash=>document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href')===hash,hash);
+            assert.ok(page.url().endsWith(hash));
+            const section=page.locator(hash);
+            await page.waitForFunction(hash=>{
+            const top=document.querySelector(hash).getBoundingClientRect().top;
+            const bottom=document.querySelector('.site-header').getBoundingClientRect().bottom;
+            return top>=bottom-2 && top<=bottom+18;
+        },hash);
+        }
+        if (viewport.width < 760 && await page.getByRole('button',{name:'Open menu'}).count()) {
+            await page.getByRole('button',{name:'Open menu'}).click();
         }
         await page.getByRole('link', { name: 'Learning', exact: true }).click();
         assert.ok(page.url().endsWith('#learning'));
@@ -215,11 +232,28 @@ try {
     }
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-contact-button-hover.png` });
 
-    await motionPage.locator('.principle-stage').evaluate((stage) => {
-        const top = stage.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + (stage.offsetHeight - window.innerHeight) * 0.7, behavior: 'instant' });
-    });
-    await motionPage.waitForFunction(() => { const panel = document.querySelector('#principle-panel-2'); return document.querySelector('#principle-button-2')?.getAttribute('aria-expanded') === 'true' && document.querySelectorAll('.principle-panel').length === 1 && panel && getComputedStyle(panel).opacity === '1'; });
+    const scrollPrinciple = async (target,index) => {
+        await target.locator('.principle-stage').evaluate((stage,index)=>{
+            const rect=stage.getBoundingClientRect();
+            const header=document.querySelector('.site-header').getBoundingClientRect().bottom;
+            const sticky=stage.querySelector('.principle-sticky').getBoundingClientRect();
+            window.scrollTo({top:window.scrollY+rect.top-header+(rect.height-sticky.height)*((index+0.5)/4),behavior:'instant'});
+        },index);
+        await target.waitForFunction(index=>{
+            const panel=document.querySelector(`#principle-panel-${index}`);
+            return document.querySelector('.principle-stage')?.dataset.active===String(index) &&
+                document.querySelectorAll('.principle-panel').length===1 && panel && getComputedStyle(panel).opacity==='1';
+        },index);
+    };
+    await motionPage.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
+    for (const index of [0,1,2,3,2,1,0]) {
+        await scrollPrinciple(motionPage,index);
+        assert.equal(await motionPage.locator(`#principle-button-${index}`).getAttribute('aria-expanded'),'true');
+        assert.equal(await motionPage.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#principles');
+        assert.ok(await motionPage.locator('.principle-sticky').evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('.site-header').getBoundingClientRect().bottom)<2));
+        assert.ok(await motionPage.locator('.principle-list').evaluate(el=>!['auto','scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight<=el.clientHeight+2),'No nested scroll trap');
+    }
+    await scrollPrinciple(motionPage,2);
     await motionPage.locator('.diagram-packet--primary').waitFor({ state: 'attached' });
     const packetPosition = await motionPage.locator('.diagram-packet--primary').evaluate((packet) => { const matrix = packet.getCTM(); return [matrix.e, matrix.f]; });
     await motionPage.waitForFunction(([x, y]) => { const packet = document.querySelector('.diagram-packet--primary'); const next = packet?.getCTM(); return next && (Math.abs(next.e - x) > 2 || Math.abs(next.f - y) > 2); }, packetPosition);
@@ -242,16 +276,56 @@ try {
     assert.deepEqual(animationErrors, []);
     await motionPage.close();
     console.log('Motion canvas, pause/resume and principle explorer: passed');
-    const short = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
+    const laptop = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
+    await laptop.goto(baseUrl);
+    await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
+    for (const index of [0,1,2,3,2,1,0]) {
+        await scrollPrinciple(laptop,index);
+        assert.ok(await laptop.locator('.principle-list').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2 && !['auto','scroll'].includes(getComputedStyle(el).overflowY)));
+        assert.ok(await laptop.locator(`#principle-panel-${index}`).evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+2));
+        await laptop.screenshot({path:`${screenshotDir}/portfolio-laptop-principle-${index}.png`});
+    }
+    // Real wheel over the list should move the page rather than an inner scroller.
+    await scrollPrinciple(laptop,1);
+    const listBox=await laptop.locator('.principle-list').boundingBox();
+    await laptop.mouse.move(listBox.x+listBox.width/2,listBox.y+listBox.height/2);
+    const previousY=await laptop.evaluate(()=>scrollY);
+    await laptop.mouse.wheel(0,120);
+    await laptop.waitForFunction(y=>scrollY>y,previousY);
+    await laptop.close();
+    const short = await browser.newPage({ viewport: { width: 1024, height: 600 }, reducedMotion: 'no-preference' });
     await short.goto(baseUrl);
-    await short.locator('.principle-stage').waitFor();
-    assert.equal(await short.locator('.principle-stage--scroll').count(), 0, 'Short viewport must not pin the accordion');
-    await short.getByRole('button', { name: 'Build for the next person.' }).click();
-    await short.getByText('Prefer explicit interfaces, clear boundaries', { exact: false }).waitFor();
-    assert.ok(await short.locator('#principle-panel-3').isVisible());
+    await short.locator('.principle-fallback').waitFor();
+    assert.equal(await short.locator('.principle-stage--scroll').count(), 0);
+    assert.equal(await short.locator('[data-principle-step]').count(),4,'Short viewport must reveal all principles');
+    for (const index of [0,1,2,3]) {
+        const step=short.locator(`[data-principle-step="${index}"]`);
+        await step.scrollIntoViewIfNeeded();
+        assert.ok(await step.locator('h3').isVisible());
+        assert.ok(await step.locator('.architecture-visual').isVisible());
+    }
     await short.screenshot({ path: `${screenshotDir}/portfolio-short-viewport.png` });
     await short.close();
-    console.log('Short viewport accordion fallback and original brand: passed');
+    console.log('Laptop scroll and short viewport sequential fallback: passed');
+    for (const width of [700,760]) {
+        const navPage=await browser.newPage({viewport:{width,height:720},reducedMotion:'reduce'});
+        await navPage.goto(baseUrl);
+        await navPage.getByRole('heading',{name:'Build for the moments that matter.'}).waitFor();
+        if (width<760) {
+            await navPage.getByRole('button',{name:'Open menu'}).click();
+            assert.ok(await navPage.getByRole('link',{name:'Principles',exact:true}).isVisible());
+        } else {
+            assert.equal(await navPage.getByRole('button',{name:'Open menu'}).count(),0);
+            assert.ok(await navPage.locator('.site-header').evaluate(el=>{
+                const identity=el.querySelector('.site-identity').getBoundingClientRect();
+                const nav=el.querySelector('nav').getBoundingClientRect();
+                return identity.right<=nav.left && nav.right<=innerWidth;
+            }));
+        }
+        assert.ok(await navPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await navPage.close();
+    }
+
     const page = await browser.newPage();
     const response = await page.goto(`${baseUrl}/does-not-exist`);
     assert.equal(response.status(), 404);
@@ -288,6 +362,9 @@ try {
         assert.equal(await detail.locator('meta[property="og:type"]').getAttribute('content'), 'article');
         assert.equal(await detail.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
         assert.equal(await detail.getByRole('link', {name:'Live demo'}).getAttribute('href'), 'https://nuvio-production-4iz7fa.laravel.cloud/');
+        assert.equal(await detail.locator('#main-navigation [aria-current="location"]').getAttribute('href'), '/#work');
+        assert.ok(await detail.getByRole('heading',{name:/Simplicity is earned/}).isVisible());
+        assert.ok(await detail.getByText('Every answer opened up another question.',{exact:false}).isVisible());
         assert.ok(await detail.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await detail.waitForFunction(() => {
             const img = document.querySelector('img[alt="Nuvio file management application interface"]');
@@ -306,7 +383,7 @@ try {
             await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-reduced.png`,fullPage:true});
         } else {
             await detail.waitForFunction(() => document.querySelector('[data-pinned]')?.dataset.pinned === 'true');
-            assert.equal(await detail.locator('.nuvio-scene').count(),1);
+            assert.equal(await detail.locator('[data-nuvio-layer]').count(),3,'Three persistent layers allow a continuous crossfade');
             for (const stage of stages) {
                 const step = detail.locator(`[data-nuvio-step="${stage}"]`);
                 const scene = detail.locator(`.nuvio-scene[data-scene="${stage}"]`);
@@ -345,13 +422,27 @@ try {
                 const after=await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top}));
                 assert.notDeepEqual(after,midway);
                 await detail.screenshot({path: `${screenshotDir}/portfolio-nuvio-story-${stage}.png`});
+                assert.equal(await detail.locator(`[data-nuvio-layer="${stage}"]`).getAttribute('data-layer-opacity'),'1.000');
                 // Scrolling back reverses the transformation naturally.
                 await scrollToFraction(0.03);
                 await detail.waitForFunction(stage => document.querySelector(`.nuvio-scene[data-scene="${stage}"]`)?.dataset.progress === '0.000',stage);
                 assert.deepEqual(await tile.evaluate(el=>({transform:getComputedStyle(el).transform,left:getComputedStyle(el).left,top:getComputedStyle(el).top})),before);
             }
-            await detail.getByRole('heading',{name:/Hide the complexity/}).scrollIntoViewIfNeeded();
-            assert.ok(await detail.getByRole('heading',{name:/Hide the complexity/}).isVisible());
+            // At each boundary the outgoing and incoming scene must both remain visible.
+            for (const [previous,next] of [['batch','multipart'],['multipart','complete'],['batch','multipart']]) {
+                await detail.locator(`[data-nuvio-step="${next}"]`).evaluate(element=>{
+                    const rect=element.getBoundingClientRect();
+                    const header=document.querySelector('.site-header').getBoundingClientRect().bottom;
+                    window.scrollTo({top:scrollY+rect.top-(header+(innerHeight-header)*0.5),behavior:'instant'});
+                });
+                await detail.waitForFunction(([previous,next])=>{
+                    const opacity=stage=>Number(getComputedStyle(document.querySelector(`[data-nuvio-layer="${stage}"]`)).opacity);
+                    return opacity(previous)>0.3 && opacity(previous)<0.7 && opacity(next)>0.3 && opacity(next)<0.7 && Math.abs(opacity(previous)+opacity(next)-1)<0.02;
+                },[previous,next]);
+                await detail.screenshot({path:`${screenshotDir}/portfolio-nuvio-crossfade-${next}.png`});
+            }
+            await detail.getByRole('heading',{name:/Simplicity is earned/}).scrollIntoViewIfNeeded();
+            assert.ok(await detail.getByRole('heading',{name:/Simplicity is earned/}).isVisible());
         }
         assert.deepEqual(uploadRequests,[]);
         assert.deepEqual(errors,[]);
@@ -440,13 +531,16 @@ try {
     await phonePreview.evaluate((img) => img.decode());
     assert.equal(await phone.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
     await phone.screenshot({path: `${screenshotDir}/portfolio-webkit-nuvio-cover-320.png`});
-    const reliability = phone.getByRole('button', { name: 'Make reliability deliberate.' });
-    await reliability.tap();
-    await phone.locator('#principle-panel-1 .architecture-visual[data-state="1"]').waitFor({ state: 'visible' });
-    await phone.locator('#principle-panel-1 .architecture-svg').scrollIntoViewIfNeeded();
-    await phone.locator('#principle-panel-1 .diagram-packet--primary').waitFor({ state: 'attached' });
-    await phone.waitForFunction(() => Number(getComputedStyle(document.querySelector('#principle-panel-1 .diagram-packet--primary')).opacity) > 0.8);
-    await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-principle-320.png` });
+    assert.equal(await phone.locator('[data-principle-step]').count(),4,'Touch readers see all four principles without selecting them');
+    for (const index of [0,1,2,3]) {
+        const step=phone.locator(`[data-principle-step="${index}"]`);
+        const figure=step.locator('.architecture-visual');
+        await figure.scrollIntoViewIfNeeded();
+        await figure.locator('.diagram-packet--primary').waitFor({state:'attached'});
+        await phone.waitForFunction(index=>Number(getComputedStyle(document.querySelector(`[data-principle-step="${index}"] .diagram-packet--primary`)).opacity)>0.8,index);
+        await phone.screenshot({path:`${screenshotDir}/portfolio-webkit-principle-${index}-320.png`});
+    }
+    assert.equal(await phone.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#principles');
     const demoLink = phone.getByRole('link', { name: 'Live demo' });
     assert.equal(await demoLink.getAttribute('href'), 'https://nuvio-production-4iz7fa.laravel.cloud/');
     const demoBounds = await demoLink.boundingBox();

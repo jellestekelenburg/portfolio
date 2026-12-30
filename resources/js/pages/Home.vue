@@ -197,7 +197,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                 </div>
             </section>
             <PortfolioWork :paused="motionPaused" />
-            <section class="principles-section">
+            <section id="principles" tabindex="-1" class="principles-section">
                 <div class="shell chapter-heading">
                     <motion.h2
                         class="display-title"

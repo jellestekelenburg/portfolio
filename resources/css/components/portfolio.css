@@ -192,7 +192,7 @@
     transition: opacity 0.12s linear;
 }
 .principle-stage--scroll {
-    min-height: 230vh;
+    min-height: calc(280svh - var(--header-height));
 }
 .principle-stage--scroll .principle-sticky {
     height: calc(100svh - var(--header-height));
@@ -209,14 +209,14 @@
 }
 .principle-stage--scroll .principle-list {
     min-height: 0;
-    max-height: calc(100svh - var(--header-height) - 2px);
-    padding-block: clamp(18px, 4vh, 42px);
-    overflow-y: auto;
-    justify-content: safe center;
+    padding-block: clamp(8px, 2vh, 30px);
 }
 .principle-stage--scroll .principle-toggle {
-    min-height: 62px;
-    padding-block: 18px;
+    min-height: 48px;
+    padding-block: clamp(10px, 1.8vh, 18px);
+}
+.principle-stage--scroll .principle-panel > p {
+    padding-block: clamp(10px, 2vh, 25px);
 }
 .architecture-svg {
     animation: diagram-enter 0.26s ease-out both;
@@ -337,15 +337,6 @@
     .engineering-site {
         --header-height: 72px;
     }
-    .principle-sticky > .architecture-visual {
-        display: none;
-    }
-    .principle-panel .architecture-visual {
-        min-height: 0;
-        padding: 20px var(--gutter) 26px;
-        gap: 12px;
-        border-top: 1px solid var(--line);
-    }
     .architecture-svg {
         max-height: 380px;
     }
@@ -391,28 +382,6 @@
     .hero-line > span {
         opacity: 1 !important;
         transform: none !important;
-    }
-}
-
-@media (max-height: 779px) {
-    .principle-stage--scroll {
-        min-height: 0;
-    }
-    .principle-stage--scroll .principle-sticky {
-        position: relative;
-        top: auto;
-        height: auto;
-        min-height: 0;
-    }
-    .principle-stage--scroll .principle-list {
-        max-height: none;
-        overflow: visible;
-    }
-    .principle-stage--scroll .architecture-visual {
-        max-height: none;
-    }
-    .principle-stage--scroll .architecture-svg {
-        max-height: 590px;
     }
 }
 
