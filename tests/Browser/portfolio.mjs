@@ -388,11 +388,11 @@ try {
         if(index===1) {
             const scaling=motionPage.locator('.principle-model[data-model="1"]');
             const frames=await scaling.evaluate(model=>{
-                const server=model.querySelector('[data-layer="new-capacity"]'),route=model.querySelector('[data-layer="capacity-traffic"]'),incoming=model.querySelector('[data-layer="incoming-traffic"] path'),existing=model.querySelector('[data-layer="traffic"] path');
-                const animations=[server.getAnimations()[0],route.getAnimations()[0],incoming.getAnimations().find(a=>a.animationName.includes('demand-density'))];
+                const server=model.querySelector('[data-layer="new-capacity"]'),route=model.querySelector('[data-layer="capacity-traffic"]'),led=model.querySelector('[data-layer="router-capacity-led"]'),incoming=model.querySelector('[data-layer="incoming-traffic"] path'),existing=model.querySelector('[data-layer="traffic"] path');
+                const animations=[server.getAnimations()[0],route.getAnimations()[0],led.getAnimations()[0],incoming.getAnimations().find(a=>a.animationName.includes('demand-density'))];
                 const times=animations.map(a=>a.currentTime);
                 animations.forEach(a=>a.pause());
-                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);const rect=server.getBoundingClientRect();return {server:{x:rect.x,y:rect.y,opacity:Number(getComputedStyle(server).opacity)},route:Number(getComputedStyle(route).opacity),density:getComputedStyle(incoming).strokeDasharray};};
+                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);const rect=server.getBoundingClientRect();return {server:{x:rect.x,y:rect.y,opacity:Number(getComputedStyle(server).opacity)},route:Number(getComputedStyle(route).opacity),led:Number(getComputedStyle(led).opacity),density:getComputedStyle(incoming).strokeDasharray};};
                 const result=[sample(.10),sample(.28),sample(.54),sample(.72)];
                 const a=model.querySelector('[data-layer="server-a"]').getBoundingClientRect(),b=model.querySelector('[data-layer="server-b"]').getBoundingClientRect(),c=server.getBoundingClientRect();
                 const row=[a,b,c].map(r=>({left:r.left,right:r.right,top:r.top,height:r.height}));
@@ -405,6 +405,15 @@ try {
             assert.ok(Math.abs(more.server.x-connected.server.x)<1 && more.server.y<connected.server.y-5,'New rack descends vertically into a separate slot');
             assert.equal(landed.route,0,'No traffic sent to an unconnected rack');
             assert.equal(connected.route,1,'Traffic routes after rack is seated');
+            assert.ok(frames.result.every(frame=>frame.led===frame.route),'Third router LED stays in sync with actual capacity readiness');
+            assert.equal(await scaling.locator('[data-layer="traffic"] path').count(),3,'Shared output trunk and both existing server routes carry traffic');
+            const lidOpaque=await scaling.evaluate(model=>{
+                const fill=model.querySelector('[data-layer="router"] path:nth-child(3)').getAttribute('fill');
+                const id=fill.match(/^url\(#(.+)\)$/)?.[1];
+                const stops=id?document.getElementById(id)?.querySelectorAll('stop'):[];
+                return stops?.length===2 && [...stops].every(stop=>Number(stop.getAttribute('stop-opacity')??1)===1);
+            });
+            assert.ok(lidOpaque,'Opaque router lid masks the rear cable instead of revealing ghost strokes');
             assert.ok(frames.existingRunning,'Existing server traffic continues while capacity changes');
             assert.ok(frames.row.every(r=>Math.abs(r.top-frames.row[0].top)<1 && Math.abs(r.height-frames.row[0].height)<1),'Three rack silhouettes share one visual row');
             assert.ok(frames.row[0].right<frames.row[1].left && frames.row[1].right<frames.row[2].left,'No server obscures another');

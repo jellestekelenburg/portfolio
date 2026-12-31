@@ -327,9 +327,34 @@ const incomingPackets = line(
     '#c6ff33',
     2.4,
 );
-const existingRoutes = serverSlots
-    .slice(0, 2)
-    .map(([x, y]) => serverRoute(x, y, '#c6ff33', 2));
+function routerTrunk(stroke: string, width: number): Face {
+    return line(
+        [
+            [39, 39, 12.4],
+            [25, 25, 12.4],
+        ],
+        stroke,
+        width,
+    );
+}
+
+// The housing has one inlet at its front, an outgoing trunk behind,
+// and one status light for each connected server.
+function routerIndicator(x: number, stroke: string): Face {
+    return line(
+        [
+            [x, 60, 25.4],
+            [x + 3, 60, 25.4],
+        ],
+        stroke,
+        2.2,
+    );
+}
+
+const existingRoutes = [
+    routerTrunk('#c6ff33', 2),
+    ...serverSlots.slice(0, 2).map(([x, y]) => serverRoute(x, y, '#c6ff33', 2)),
+];
 const growthRoute = serverRoute(...serverSlots[2], '#c6ff33', 2);
 
 const scenes: Layer[][] = [
@@ -458,14 +483,7 @@ const scenes: Layer[][] = [
                     serverRoute(x, y, '#52653c', 1.5),
                 ),
                 incomingRoute,
-                line(
-                    [
-                        [39, 39, 12.4],
-                        [25, 25, 12.4],
-                    ],
-                    '#687951',
-                    1.8,
-                ),
+                routerTrunk('#687951', 1.8),
             ],
         },
         { name: 'incoming-traffic', move: true, faces: [incomingPackets] },
@@ -481,25 +499,38 @@ const scenes: Layer[][] = [
         {
             name: 'router',
             faces: [
-                ...block(39, 39, 12, 34, 34, 13, 'glass'),
+                // Opaque housing: a rear cable must not show through the lid.
+                ...block(39, 39, 12, 34, 34, 13, 'light').map((face) => ({
+                    ...face,
+                    stroke: '#90a66e',
+                })),
+                // The input cable terminates in a visible recessed port
+                // on the front face, not an unexplained top-surface symbol.
                 line(
                     [
-                        [47, 66, 25.3],
-                        [57, 55, 25.3],
-                        [66, 47, 25.3],
+                        [52, 73.2, 16.3],
+                        [60, 73.2, 16.3],
                     ],
-                    '#c6ff33',
-                    2,
+                    '#0b1009',
+                    4.5,
                 ),
                 line(
                     [
-                        [57, 55, 25.3],
-                        [67, 59, 25.3],
+                        [56, 73.3, 12.5],
+                        [56, 73.3, 16.3],
                     ],
                     '#c6ff33',
-                    2,
+                    1.8,
                 ),
+                routerIndicator(45, '#c6ff33'),
+                routerIndicator(55, '#c6ff33'),
+                routerIndicator(65, '#4e603d'),
             ],
+        },
+        {
+            name: 'router-capacity-led',
+            move: true,
+            faces: [routerIndicator(65, '#c6ff33')],
         },
     ],
     // Timeless: the socket and its contact points remain at exactly the
@@ -939,7 +970,8 @@ function fill(tone: string): string {
 .is-flowing [data-layer='new-capacity'] {
     animation: capacity-connect 6s ease-in-out infinite;
 }
-.is-flowing [data-layer='capacity-traffic'] {
+.is-flowing [data-layer='capacity-traffic'],
+.is-flowing [data-layer='router-capacity-led'] {
     animation: capacity-signal 6s linear infinite;
 }
 @keyframes routed-traffic {
