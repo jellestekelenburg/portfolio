@@ -387,12 +387,22 @@ const scenes: Layer[][] = [
                 ),
             ),
         },
+        // Painter order follows the world Y-axis from the far post to the
+        // near post. Each beam is nested behind its nearer guide; a single
+        // static group of all three posts would put both beams in front.
         {
-            name: 'policy-guide-posts',
+            name: 'policy-far-post',
+            faces: block(-7, -64, 12, 14, 9, 40, 'glass'),
+        },
+        {
+            name: 'permitted-barrier',
+            move: true,
+            faces: block(-5, -55, 38, 10, 52, 12, 'accent'),
+        },
+        {
+            name: 'policy-center-post',
             faces: [
-                ...block(-7, -64, 12, 14, 9, 40, 'glass'),
                 ...block(-10, -5, 12, 20, 10, 40, 'glass'),
-                ...block(-7, 55, 12, 14, 9, 40, 'glass'),
                 {
                     d: polygon(plane(-10, -5, 52.4, 20, 10)),
                     tone: 'accent-top',
@@ -401,13 +411,8 @@ const scenes: Layer[][] = [
             ],
         },
         {
-            name: 'permitted-barrier',
-            move: true,
-            faces: block(-5, -55, 38, 10, 50, 12, 'accent'),
-        },
-        {
             name: 'denied-barrier',
-            faces: block(-5, 5, 13, 10, 50, 12, 'light'),
+            faces: block(-5, 5, 13, 10, 52, 12, 'light'),
         },
         {
             name: 'denied-decision',
@@ -430,6 +435,10 @@ const scenes: Layer[][] = [
                     2.4,
                 ),
             ],
+        },
+        {
+            name: 'policy-near-post',
+            faces: block(-7, 55, 12, 14, 9, 40, 'glass'),
         },
     ],
     // Scalable: more incoming work precedes the third server. Its own

@@ -327,7 +327,7 @@ try {
             return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1' && document.querySelectorAll('.principle-model').length === 1 && document.querySelector(`.principle-model[data-model="${index}"]`);
         }, index);
         const actions = [
-            ['permitted-barrier','policy-guide-posts',0.10,0.55],
+            ['permitted-barrier','policy-center-post',0.10,0.55],
             ['new-capacity','platform',0.10,0.60],
             ['future-module','interface',0.20,0.75],
             ['verification','test-condition',0.20,0.75],
@@ -352,6 +352,9 @@ try {
         if ([1,2,3].includes(index)) assert.ok(behavior.after.opacity>behavior.before.opacity, 'The new capacity, replacement or verified result emerges after its initiating condition');
         if(index===0) {
             const secure=motionPage.locator('.principle-model[data-model="0"]');
+            const painterOrder=await secure.evaluate(model=>[...model.querySelectorAll('.model-layer')].map(layer=>layer.dataset.layer));
+            const depthOrdered=['policy-far-post','permitted-barrier','policy-center-post','denied-barrier','policy-near-post'];
+            assert.deepEqual(painterOrder.filter(name=>depthOrdered.includes(name)),depthOrdered,'Guide posts occlude the nearer ends of each beam in world depth order');
             const frames=await secure.evaluate(model=>{
                 const names=['permitted-request','denied-request','permitted-barrier','permitted-route','denied-decision','data-received'];
                 const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
