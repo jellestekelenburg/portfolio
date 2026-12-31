@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { useIntersectionObserver } from '@vueuse/core';
+import { useDocumentVisibility, useIntersectionObserver } from '@vueuse/core';
+import { useReducedMotion } from 'motion-v';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
     variant: 'systems' | 'reading';
-    paused: boolean;
 }>();
 
 const motif = ref<HTMLElement | null>(null);
 const visible = ref(false);
+const reducedMotion = useReducedMotion();
+const documentVisibility = useDocumentVisibility();
 
 useIntersectionObserver(motif, ([entry]) => {
     visible.value = entry?.isIntersecting ?? false;
@@ -148,7 +150,12 @@ const cells = computed(() => {
             variant === 'systems'
                 ? 'aspect-[17/11] w-full grid-cols-[repeat(17,minmax(0,1fr))] grid-rows-[repeat(11,minmax(0,1fr))] place-items-center justify-self-start'
                 : 'aspect-[25/13] w-full max-w-[360px] grid-cols-[repeat(25,minmax(0,1fr))] grid-rows-[repeat(13,minmax(0,1fr))] place-items-center',
-            { 'is-running': visible && !paused },
+            {
+                'is-running':
+                    visible &&
+                    !reducedMotion &&
+                    documentVisibility === 'visible',
+            },
         ]"
     >
         <span

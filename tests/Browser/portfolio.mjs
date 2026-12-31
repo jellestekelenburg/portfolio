@@ -8,6 +8,65 @@ const baseUrl = process.env.PORTFOLIO_URL || 'http://127.0.0.1:8000';
 const screenshotDir = process.env.PORTFOLIO_SCREENSHOTS || 'artifacts';
 await mkdir(screenshotDir, { recursive: true });
 
+async function verifyHomeBorders(page) {
+    const borders = await page.evaluate(() => {
+        const get = selector => document.querySelector(selector);
+        const hasBorder = (el, edge) => parseFloat(getComputedStyle(el)[`border${edge}Width`]) >= 1;
+        const fullBleed = el => {
+            const rect = el.getBoundingClientRect();
+            return Math.abs(rect.left) < 2 && Math.abs(rect.right - innerWidth) < 2;
+        };
+        const frame = el => ['Top', 'Right', 'Bottom', 'Left'].every(edge => hasBorder(el, edge));
+        const learning = get('.learning-list');
+        const books = get('.reading-rows');
+        const lastBook = books.lastElementChild.getBoundingClientRect();
+        const learningBox = learning.getBoundingClientRect();
+        const list = get('.principle-list-frame');
+        const fallback = [...document.querySelectorAll('[data-principle-step]')];
+        return {
+            learning: frame(learning),
+            readingRowsJoin: Math.abs(books.getBoundingClientRect().right - learningBox.right) <= 1.5 &&
+                Math.abs(lastBook.bottom - learningBox.bottom) <= 1.5 &&
+                [...books.children].every(row => Math.abs(row.getBoundingClientRect().right - learningBox.right) <= 1.5),
+            project: frame(get('.work-feature')),
+            toolkit: fullBleed(get('.tool-line').parentElement) && hasBorder(get('.tool-line').parentElement, 'Bottom'),
+            footer: fullBleed(get('footer')) && hasBorder(get('footer'), 'Top'),
+            principles: list
+                ? hasBorder(list, 'Left') && hasBorder(list, 'Right') && hasBorder(list.firstElementChild, 'Top') && hasBorder(list.lastElementChild, 'Bottom') &&
+                    Math.abs(list.firstElementChild.getBoundingClientRect().top - list.getBoundingClientRect().top) < 1.5 &&
+                    Math.abs(list.lastElementChild.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) < 1.5
+                : fallback.length === 5 && fallback.every(step => fullBleed(step) && hasBorder(step, 'Top')) && hasBorder(fallback.at(-1), 'Bottom'),
+        };
+    });
+    for (const [part, valid] of Object.entries(borders)) {
+        assert.ok(valid, `${part}: rules must either connect to side edges or reach the viewport`);
+    }
+}
+
+async function verifyMenuBorders(page) {
+    assert.ok(await page.locator('#main-navigation a').evaluateAll(anchors => anchors.every(anchor => {
+        const rect = anchor.getBoundingClientRect();
+        return Math.abs(rect.left) < 2 && Math.abs(rect.right - innerWidth) < 2 &&
+            parseFloat(getComputedStyle(anchor).borderBottomWidth) >= 1;
+    })), 'Mobile menu row rules must reach both viewport edges');
+}
+
+async function verifyNuvioBorders(page) {
+    const borders = await page.evaluate(() => {
+        const takeaway = document.querySelector('.nuvio-takeaway');
+        const bounds = takeaway.getBoundingClientRect();
+        return {
+            takeaway: Math.abs(bounds.left) < 2 && Math.abs(bounds.right - innerWidth) < 2 &&
+                parseFloat(getComputedStyle(takeaway).borderTopWidth) >= 1,
+            journey: [...document.querySelectorAll('[data-nuvio-step]')].every(step => {
+                const style = getComputedStyle(step);
+                return parseFloat(style.borderTopWidth) === 0 && parseFloat(style.borderBottomWidth) === 0;
+            }),
+        };
+    });
+    assert.ok(borders.takeaway && borders.journey, 'Nuvio uses a full-width chapter divider without short rules across its scroll journey');
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
@@ -90,6 +149,7 @@ try {
 
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
+        await verifyHomeBorders(page);
         const preview = page.locator('.work-image img');
         await preview.scrollIntoViewIfNeeded();
         await preview.evaluate((img) => img.decode());
@@ -121,6 +181,7 @@ try {
         if (viewport.width < 621) {
             const menu = page.getByRole('button', { name: 'Open menu' });
             await menu.click();
+            await verifyMenuBorders(page);
             await page.getByRole('link', { name: 'Learning', exact: true }).focus();
             await page.keyboard.press('Escape');
             assert.ok(await menu.evaluate((element) => element === document.activeElement));
@@ -171,12 +232,7 @@ try {
     await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; return data.some((value, i) => i % 4 === 3 && value > 0); });
     const before = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForFunction((previous) => document.querySelector('.systems-field--hero').toDataURL() !== previous, before);
-    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
-    const frozen = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
-    await motionPage.waitForTimeout(180);
-    assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
-    await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
+    assert.equal(await motionPage.getByRole('button', {name:/pause|resume.*motion|resume flow/i}).count(), 0, 'No manual motion controls');
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
     assert.ok(await motionPage.locator('.site-header').evaluate((header) => getComputedStyle(header).backdropFilter.includes('blur')), 'Header uses a translucent blur when supported');
@@ -230,16 +286,15 @@ try {
         await motionPage.waitForFunction(({ variant, firstOpacity }) => getComputedStyle(document.querySelector(`.editorial-motif--${variant} .is-path`)).opacity !== firstOpacity, {variant, firstOpacity});
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motif-${variant}.png` });
     }
-    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
-    assert.equal(await motionPage.locator('.portfolio-cursor').count(), 0, 'Global pause disables the animated cursor');
-    await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
-    assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
+    // No global toggle: offscreen artwork stops on its own.
+    await motionPage.locator('#home').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await motionPage.waitForFunction(()=>!document.querySelector('.editorial-motif--reading').classList.contains('is-running'));
+    assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll(pixels=>pixels.every(pixel=>getComputedStyle(pixel).animationPlayState==='paused')));
     const preview = motionPage.locator('.work-image img');
     await preview.scrollIntoViewIfNeeded();
     await preview.evaluate((img) => img.decode());
     assert.equal(await motionPage.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
     await motionPage.locator('.work-feature').screenshot({path: `${screenshotDir}/portfolio-nuvio-cover.png`});
-    await motionPage.getByRole('button', {name:'Resume ambient motion'}).click();
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     await contactButton.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -306,16 +361,14 @@ try {
     }
     await scrollPrinciple(motionPage,2);
     const activeModel = motionPage.locator('.principle-model[data-model="2"]');
-    await activeModel.locator('.model-motion').waitFor();
+    await activeModel.locator('.model-motion').first().waitFor();
     await motionPage.waitForFunction(() => document.querySelectorAll('.principle-model').length === 1 && document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
-    const position = await activeModel.locator('.model-motion').first().evaluate(layer => layer.getBoundingClientRect().y);
-    await motionPage.waitForFunction(y => Math.abs(document.querySelector('.principle-model[data-model="2"] .model-motion').getBoundingClientRect().y-y)>2, position);
-    await motionPage.getByRole('button', { name: 'Pause flow' }).click();
-    assert.equal(await motionPage.locator('.principle-model.is-flowing').count(), 0);
-    assert.ok(await activeModel.locator('.model-motion').evaluateAll(layers => layers.every(layer => getComputedStyle(layer).animationName === 'none')));
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
-    await motionPage.getByRole('button', { name: 'Resume flow' }).click();
-    await motionPage.waitForFunction(() => document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
+    const position = await activeModel.locator('[data-layer="cloud-storage"]').evaluate(layer => layer.getBoundingClientRect().y);
+    await motionPage.waitForFunction(y => Math.abs(document.querySelector('.principle-model[data-model="2"] [data-layer="cloud-storage"]').getBoundingClientRect().y-y)>2, position);
+    await motionPage.locator('#home').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await motionPage.waitForFunction(()=>!document.querySelector('.principle-model')?.classList.contains('is-flowing'));
+    await scrollPrinciple(motionPage,2);
+    await motionPage.waitForFunction(()=>document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
     for (const [index, title] of ['Secure by design.', 'Scale without tangling.', 'Built to outlast change.', 'Function over cleverness.', 'Readable by humans and AI.'].entries()) {
         await motionPage.getByRole('button', { name: title }).click();
@@ -334,14 +387,260 @@ try {
             const panel = document.querySelector(`#principle-panel-${index}`);
             return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1' && document.querySelectorAll('.principle-model').length === 1 && document.querySelector(`.principle-model[data-model="${index}"]`);
         }, index);
+        const actions = [
+            ['permitted-barrier','policy-center-post',0.10,0.55],
+            ['new-capacity','platform',0.10,0.60],
+            ['cloud-storage','storage-foundation',0.20,0.79],
+            ['test-actual-complete','test-expected',0.20,0.75],
+            ['aligned-sheet','desk',0.10,0.60],
+        ];
+        const [action,foundation,early,late]=actions[index];
+        const behavior=await motionPage.locator(`.principle-model[data-model="${index}"]`).evaluate((model,{action,foundation,early,late})=>{
+            const moving=model.querySelector(`[data-layer="${action}"]`),fixed=model.querySelector(`[data-layer="${foundation}"]`);
+            const animation=moving?.getAnimations()[0];
+            if(!animation||!fixed) return null;
+            const elapsed=animation.currentTime;
+            const duration=Number(animation.effect.getTiming().duration);
+            animation.pause();
+            const sample=phase=>{animation.currentTime=duration*phase;const style=getComputedStyle(moving);return {transform:style.transform,opacity:Number(style.opacity),fixed:getComputedStyle(fixed).transform};};
+            const before=sample(early),after=sample(late);
+            animation.currentTime=elapsed;
+            animation.play();
+            return {before,after};
+        },{action,foundation,early,late});
+        assert.ok(behavior && (behavior.before.transform!==behavior.after.transform || behavior.before.opacity!==behavior.after.opacity), `Meaningful transition: ${action}`);
+        assert.equal(behavior.before.fixed,behavior.after.fixed,'Stable foundation does not shift');
+        if ([1,2,3].includes(index)) assert.ok(behavior.after.opacity>behavior.before.opacity, 'The new capacity, replacement or verified result emerges after its initiating condition');
+        if(index===0) {
+            const secure=motionPage.locator('.principle-model[data-model="0"]');
+            const painterOrder=await secure.evaluate(model=>[...model.querySelectorAll('.model-layer')].map(layer=>layer.dataset.layer));
+            const depthOrdered=['policy-far-post','permitted-barrier','policy-center-post','denied-barrier','policy-near-post'];
+            assert.deepEqual(painterOrder.filter(name=>depthOrdered.includes(name)),depthOrdered,'Guide posts occlude the nearer ends of each beam in world depth order');
+            const frames=await secure.evaluate(model=>{
+                const names=['permitted-request','denied-request','permitted-barrier','permitted-route','denied-decision','data-received'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);return Object.fromEntries(names.map(name=>{const style=getComputedStyle(layers[name]);return [name,{transform:style.transform,opacity:Number(style.opacity)}];}));};
+                const result=[sample(.10),sample(.28),sample(.48),sample(.82)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.equal(frames[0]['permitted-route'].opacity,0,'Default deny: no path to data before decision');
+            assert.equal(frames[1]['permitted-route'].opacity,0,'Request stops at policy before gate opens');
+            assert.equal(frames[1]['permitted-request'].transform,frames[2]['permitted-request'].transform,'Request waits until the permitted gate opens');
+            assert.notEqual(frames[1]['permitted-barrier'].transform,frames[2]['permitted-barrier'].transform,'Policy opens the permitted gate');
+            assert.equal(frames[1]['denied-request'].transform,frames[3]['denied-request'].transform,'Denied request never moves past boundary');
+            assert.equal(frames[2]['data-received'].opacity,0,'Data not received until request arrives');
+            assert.equal(frames[3]['data-received'].opacity,1,'Data receives only the permitted request');
+            assert.equal(await secure.locator('[data-layer="denied-barrier"]').evaluate(el=>el.getAnimations().length),0,'Denied barrier stays shut');
+            // Preserve visual acceptance evidence, not just CSS property assertions.
+            for(const [phase,label] of [[.10,'opening'],[.46,'decision'],[.61,'passing'],[.82,'result']]){
+                await secure.evaluate((model,phase)=>{
+                    const animations=model.getAnimations({subtree:true});
+                    animations.forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await secure.screenshot({path:`${screenshotDir}/portfolio-secure-${label}.png`});
+            }
+            await secure.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
+        if(index===1) {
+            const scaling=motionPage.locator('.principle-model[data-model="1"]');
+            const frames=await scaling.evaluate(model=>{
+                const server=model.querySelector('[data-layer="new-capacity"]'),route=model.querySelector('[data-layer="capacity-traffic"]'),led=model.querySelector('[data-layer="router-capacity-led"]'),incoming=model.querySelector('[data-layer="incoming-traffic"] path'),existing=model.querySelector('[data-layer="traffic"] path');
+                const animations=[server.getAnimations()[0],route.getAnimations()[0],led.getAnimations()[0],incoming.getAnimations().find(a=>a.animationName.includes('demand-density'))];
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);const rect=server.getBoundingClientRect();return {server:{x:rect.x,y:rect.y,opacity:Number(getComputedStyle(server).opacity)},route:Number(getComputedStyle(route).opacity),led:Number(getComputedStyle(led).opacity),density:getComputedStyle(incoming).strokeDasharray};};
+                const result=[sample(.10),sample(.28),sample(.54),sample(.72)];
+                const a=model.querySelector('[data-layer="server-a"]').getBoundingClientRect(),b=model.querySelector('[data-layer="server-b"]').getBoundingClientRect(),c=server.getBoundingClientRect();
+                const row=[a,b,c].map(r=>({left:r.left,right:r.right,top:r.top,height:r.height}));
+                const existingRunning=existing.getAnimations().some(a=>a.playState==='running');
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return {result,row,existingRunning};
+            });
+            const [idle,more,landed,connected]=frames.result;
+            assert.notEqual(idle.density,more.density,'Demand rises before capacity connects');
+            assert.ok(Math.abs(more.server.x-connected.server.x)<1 && more.server.y<connected.server.y-5,'New rack descends vertically into a separate slot');
+            assert.equal(landed.route,0,'No traffic sent to an unconnected rack');
+            assert.equal(connected.route,1,'Traffic routes after rack is seated');
+            assert.ok(frames.result.every(frame=>frame.led===frame.route),'Third router LED stays in sync with actual capacity readiness');
+            assert.equal(await scaling.locator('[data-layer="traffic"] path').count(),3,'Shared output trunk and both existing server routes carry traffic');
+            const lidOpaque=await scaling.evaluate(model=>{
+                const fill=model.querySelector('[data-layer="router"] path:nth-child(3)').getAttribute('fill');
+                const id=fill.match(/^url\(#(.+)\)$/)?.[1];
+                const stops=id?document.getElementById(id)?.querySelectorAll('stop'):[];
+                return stops?.length===2 && [...stops].every(stop=>Number(stop.getAttribute('stop-opacity')??1)===1);
+            });
+            assert.ok(lidOpaque,'Opaque router lid masks the rear cable instead of revealing ghost strokes');
+            assert.ok(frames.existingRunning,'Existing server traffic continues while capacity changes');
+            assert.ok(frames.row.every(r=>Math.abs(r.top-frames.row[0].top)<1 && Math.abs(r.height-frames.row[0].height)<1),'Three rack silhouettes share one visual row');
+            assert.ok(frames.row[0].right<frames.row[1].left && frames.row[1].right<frames.row[2].left,'No server obscures another');
+            for(const [phase,label] of [[.10,'two-racks'],[.28,'new-capacity'],[.54,'landed'],[.72,'three-racks']]){
+                await scaling.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await scaling.screenshot({path:`${screenshotDir}/portfolio-scalable-${label}.png`});
+            }
+            await scaling.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+        if(index===2) {
+            const timeless=motionPage.locator('.principle-model[data-model="2"]');
+            const frames=await timeless.evaluate(model=>{
+                const names=['local-storage','cloud-storage','storage-connection','upload-success'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const fixed=model.querySelector('[data-layer="upload-screen"]');
+                const sample=phase=> {
+                    animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);
+                    return {
+                        screen: fixed.getBoundingClientRect().toJSON(),
+                        states:Object.fromEntries(names.map(name=>{
+                            const style=getComputedStyle(layers[name]);
+                            return [name,{opacity:Number(style.opacity),transform:style.transform}];
+                        })),
+                    };
+                };
+                const result=[sample(.10),sample(.43),sample(.50),sample(.64),sample(.70),sample(.79)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.ok(frames.every(frame=>JSON.stringify(frame.screen)===JSON.stringify(frames[0].screen)),'Existing upload interface does not move or change');
+            const [local,removed,arriving,seated,connected,complete]=frames.map(frame=>frame.states);
+            assert.equal(local['local-storage'].opacity,1);
+            assert.equal(local['cloud-storage'].opacity,0);
+            assert.equal(local['upload-success'].opacity,1,'Local upload works before storage changes');
+            assert.equal(removed['local-storage'].opacity,0,'Old drive is removed before cloud appears');
+            assert.equal(arriving['local-storage'].opacity,0);
+            assert.equal(arriving['storage-connection'].opacity,0,'Connection is not live during the swap');
+            assert.equal(seated['storage-connection'].opacity,0,'New backend must be seated before reconnecting');
+            assert.equal(connected['storage-connection'].opacity,1);
+            assert.equal(connected['upload-success'].opacity,0,'Do not claim success before the connection returns');
+            assert.equal(complete['cloud-storage'].opacity,1);
+            assert.equal(complete['upload-success'].opacity,1,'Same successful result on the new implementation');
+            assert.ok(frames.every(frame=>frame.states['local-storage'].opacity===0 || frame.states['cloud-storage'].opacity===0),'Implementations never overlap');
+            for(const [phase,label] of [[.10,'local'],[.43,'disconnected'],[.50,'cloud-arrival'],[.64,'cloud-seated'],[.79,'cloud-success']]){
+                await timeless.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await timeless.screenshot({path:`${screenshotDir}/portfolio-timeless-${label}.png`});
+            }
+            await timeless.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
+        if(index===3) {
+            const functionality=motionPage.locator('.principle-model[data-model="3"]');
+            const frames=await functionality.evaluate(model=>{
+                const names=['test-actual-first-two','test-actual-third','test-actual-empty','test-actual-partial','test-actual-complete'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const expected=model.querySelector('[data-layer="test-expected"]');
+                const sample=phase=>{
+                    animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);
+                    return {
+                        expected:expected.textContent.trim(),
+                        expectedBounds:expected.getBoundingClientRect().toJSON(),
+                        states:Object.fromEntries(names.map(name=>{
+                            const style=getComputedStyle(layers[name]);
+                            return [name,{opacity:Number(style.opacity),transform:style.transform}];
+                        })),
+                        visibleResults:names.slice(2).filter(name=>Number(getComputedStyle(layers[name]).opacity)>.5).map(name=>layers[name].textContent.trim()),
+                    };
+                };
+                const result=[sample(.06),sample(.20),sample(.35),sample(.50),sample(.60),sample(.77),sample(.97)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.ok(frames.every(frame=>frame.expected==='EXPECTED 3' && JSON.stringify(frame.expectedBounds)===JSON.stringify(frames[0].expectedBounds)),'Test expectation remains unchanged throughout');
+            const [specifying,arriving,failed,correction,passed,held,reset]=frames;
+            assert.deepEqual(specifying.visibleResults,['RESULT 0']);
+            assert.equal(specifying.states['test-actual-first-two'].opacity,0,'Expectation precedes implementation');
+            assert.deepEqual(arriving.visibleResults,['RESULT 0'],'No result is claimed while files are still moving');
+            assert.deepEqual(failed.visibleResults,['RESULT 2']);
+            assert.equal(failed.states['test-actual-first-two'].opacity,1);
+            assert.equal(failed.states['test-actual-third'].opacity,0,'Third file is visibly missing in failed test');
+            assert.deepEqual(correction.visibleResults,['RESULT 2'],'Test still fails while final file descends');
+            assert.deepEqual(passed.visibleResults,['RESULT 3']);
+            assert.equal(passed.states['test-actual-third'].opacity,1);
+            assert.equal(passed.states['test-actual-first-two'].transform,passed.states['test-actual-third'].transform,'All three files are seated before result passes');
+            assert.deepEqual(held.visibleResults,['RESULT 3'],'Verified result holds for the reader');
+            assert.deepEqual(reset.visibleResults,['RESULT 0']);
+            for(const [phase,label] of [[.06,'expected'],[.20,'arrival'],[.35,'failed'],[.50,'correction'],[.77,'passed']]){
+                await functionality.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await functionality.screenshot({path:`${screenshotDir}/portfolio-functionality-${label}.png`});
+            }
+            await functionality.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
     }
     assert.deepEqual(animationErrors, []);
     await motionPage.close();
-    console.log('Motion canvas, pause/resume and principle explorer: passed');
+    console.log('Motion canvas, offscreen suspension and principle explorer: passed');
+    const wide = await browser.newPage({ viewport: { width: 2560, height: 1440 }, reducedMotion: 'no-preference' });
+    await wide.goto(baseUrl);
+    await wide.locator('.principle-stage--scroll').waitFor();
+    await verifyHomeBorders(wide);
+    const measures = await wide.evaluate(() => {
+        const inner = el => {
+            const b = el.getBoundingClientRect(), style = getComputedStyle(el);
+            return [b.left + parseFloat(style.paddingLeft), b.right - parseFloat(style.paddingRight)];
+        };
+        const frame = el => { const b=el.getBoundingClientRect();return [b.left,b.right]; };
+        const shells = ['.hero-content','.site-header .shell','.split-intro','.learning-heading','.chapter-heading','.contact-layout','.site-footer','.tool-line'];
+        const reference=inner(document.querySelector('.hero-content'));
+        const fullBleed=['#home','#approach','#work','#principles','#learning','#contact','.manifesto-surface'];
+        const width=document.querySelector('.hero-content').getBoundingClientRect().width;
+        return {reference,width,fullBleed:fullBleed.map(selector=>[selector,frame(document.querySelector(selector))]),heroArt:frame(document.querySelector('.hero-art')),contactArt:frame(document.querySelector('.contact-art')),shells:shells.map(selector=>[selector,inner(document.querySelector(selector))]),frames:['.work-feature','.principle-stage','.learning-list'].map(selector=>[selector,frame(document.querySelector(selector))]),overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    assert.ok(Math.abs(measures.width-1280)<2 && !measures.overflow,'Foreground uses max-w-7xl');
+    for(const [selector,extent] of measures.fullBleed) {
+        assert.ok(Math.abs(extent[0])<2 && Math.abs(extent[1]-2560)<2,selector+' must remain full bleed independently of content');
+    }
+    assert.ok(measures.heroArt[1]>=2560 && measures.contactArt[0]<=0 && measures.contactArt[1]>=2560,'Ambient artwork can extend to the viewport edges');
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.hero-lede')).opacity==='1');
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.hero-content > div')).opacity==='1');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-hero.png`});
+    await wide.locator('#approach').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.manifesto-content h2')).opacity==='1');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-approach.png`});
+    for(const [selector,extent] of [...measures.shells,...measures.frames]) {
+        assert.ok(extent.every((value,index)=>Math.abs(value-measures.reference[index])<2), selector+' should use the shared measure');
+    }
+    await scrollPrinciple(wide,2);
+    const wideLayout=await wide.locator('.principle-list').evaluate(el=>({height:el.getBoundingClientRect().height,overflow:el.scrollHeight>el.clientHeight+2}));
+    assert.ok(wideLayout.height>=450 && !wideLayout.overflow,'Roomy desktop must give principles sufficient breathing room.');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-principles.png`});
+    await wide.locator('.learning-list').evaluate(el => {
+        const bottom = el.getBoundingClientRect().bottom + scrollY;
+        scrollTo({top: bottom - innerHeight * 0.53, behavior: 'instant'});
+    });
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-reading-borders.png`});
+    await wide.goto(baseUrl+'/projects/nuvio');
+    await wide.locator('article > header h1').waitFor();
+    await verifyNuvioBorders(wide);
+    const projectMeasures=await wide.evaluate(()=>{
+        const header=document.querySelector('article > header.shell'),style=getComputedStyle(header),r=header.getBoundingClientRect();
+        const figure=document.querySelector('article > figure'),f=figure.getBoundingClientRect(),image=figure.querySelector('img').getBoundingClientRect();
+        return [r.left+parseFloat(style.paddingLeft),r.right-parseFloat(style.paddingRight),image.left,image.right,f.left,f.right];
+    });
+    assert.ok(Math.abs(projectMeasures[0]-projectMeasures[2])<2 && Math.abs(projectMeasures[1]-projectMeasures[3])<2,'Nuvio image and text share the measure');
+    assert.ok(Math.abs(projectMeasures[4])<2 && Math.abs(projectMeasures[5]-2560)<2,'Nuvio cover background is full bleed');
+    assert.ok(await wide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-project.png`});
+    await wide.close();
     const laptop = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
     await laptop.goto(baseUrl);
     await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
+    await verifyHomeBorders(laptop);
     await verifyWorkFromFooter(laptop);
     for (const index of [0,1,2,3,4,3,2,1,0]) {
         await scrollPrinciple(laptop,index);
@@ -422,6 +721,7 @@ try {
         const response = await detail.goto(`${baseUrl}/projects/nuvio`);
         assert.equal(response.status(), 200);
         await detail.getByRole('heading', {level:1,name:/Nuvio/}).waitFor();
+        await verifyNuvioBorders(detail);
         assert.equal(await detail.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
         assert.equal(await detail.locator('meta[property="og:type"]').getAttribute('content'), 'article');
         assert.equal(await detail.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
@@ -531,6 +831,7 @@ try {
     await phone.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     const layout = await phone.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth, cta: document.querySelector('.hero-content .source-primary').getBoundingClientRect().toJSON() }));
     assert.ok(layout.width <= layout.viewport, '320px touch viewport must not overflow');
+    await verifyHomeBorders(phone);
     assert.ok(layout.cta.left >= 0 && layout.cta.right <= layout.viewport && layout.cta.height >= 44, 'The square CTA must fit and be a comfortable touch target');
     const headlineLines = await phone.locator('.hero-line > span').evaluateAll((lines) => lines.map((line) => {
         const text = [...line.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
@@ -555,6 +856,7 @@ try {
     });
     const menu = phone.getByRole('button', { name: 'Open menu' });
     await menu.tap();
+    await verifyMenuBorders(phone);
     assert.equal(await phone.getByRole('button', { name: 'Close menu' }).getAttribute('aria-expanded'), 'true');
     assert.ok(await phone.getByRole('link', { name: 'Contact', exact: true }).isVisible());
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-menu-320.png` });
@@ -613,7 +915,7 @@ try {
         const figure=step.locator('.architecture-visual');
         await figure.scrollIntoViewIfNeeded();
         await figure.locator('.principle-model.is-flowing').waitFor();
-        await phone.waitForFunction(index => document.querySelector(`[data-principle-step="${index}"] .model-motion`)?.getAnimations().some(animation => animation.playState === 'running'), index);
+        await phone.waitForFunction(index => document.querySelector(`[data-principle-step="${index}"] .model-motion`)?.getAnimations({subtree:true}).some(animation => animation.playState === 'running'), index);
         await phone.screenshot({path:`${screenshotDir}/portfolio-webkit-principle-${index}-320.png`});
     }
     assert.equal(await phone.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#principles');

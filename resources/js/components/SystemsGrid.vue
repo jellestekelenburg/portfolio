@@ -2,13 +2,9 @@
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion-v';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-const props = withDefaults(
-    defineProps<{ variant?: 'hero' | 'contact'; paused?: boolean }>(),
-    {
-        variant: 'hero',
-        paused: false,
-    },
-);
+const props = withDefaults(defineProps<{ variant?: 'hero' | 'contact' }>(), {
+    variant: 'hero',
+});
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 const reducedMotion = useReducedMotion();
@@ -113,7 +109,7 @@ function stop() {
 }
 
 function tick(now: number) {
-    if (!visible || props.paused || reducedMotion.value || document.hidden) {
+    if (!visible || reducedMotion.value || document.hidden) {
         stop();
         return;
     }
@@ -129,7 +125,7 @@ function tick(now: number) {
 function synchronize() {
     stop();
     draw();
-    if (visible && !props.paused && !reducedMotion.value && !document.hidden)
+    if (visible && !reducedMotion.value && !document.hidden)
         frame = requestAnimationFrame(tick);
 }
 
@@ -148,10 +144,10 @@ function resize() {
 
 useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     progress = Math.max(0, Math.min(1, latest));
-    if (!props.paused && !reducedMotion.value && !frame) draw();
+    if (visible && !document.hidden && !reducedMotion.value && !frame) draw();
 });
 
-watch([() => props.paused, reducedMotion], synchronize);
+watch(reducedMotion, synchronize);
 onMounted(() => {
     if (!canvas.value) return;
     context = canvas.value.getContext('2d');
