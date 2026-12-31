@@ -327,7 +327,7 @@ try {
             return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1' && document.querySelectorAll('.principle-model').length === 1 && document.querySelector(`.principle-model[data-model="${index}"]`);
         }, index);
         const actions = [
-            ['shackle','lock-body',0.10,0.55],
+            ['permitted-barrier','policy-guide-posts',0.10,0.55],
             ['new-capacity','platform',0.10,0.60],
             ['future-module','interface',0.20,0.75],
             ['verification','test-condition',0.20,0.75],
@@ -350,6 +350,38 @@ try {
         assert.ok(behavior && (behavior.before.transform!==behavior.after.transform || behavior.before.opacity!==behavior.after.opacity), `Meaningful transition: ${action}`);
         assert.equal(behavior.before.fixed,behavior.after.fixed,'Stable foundation does not shift');
         if ([1,2,3].includes(index)) assert.ok(behavior.after.opacity>behavior.before.opacity, 'The new capacity, replacement or verified result emerges after its initiating condition');
+        if(index===0) {
+            const secure=motionPage.locator('.principle-model[data-model="0"]');
+            const frames=await secure.evaluate(model=>{
+                const names=['permitted-request','denied-request','permitted-barrier','permitted-route','denied-decision','data-received'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);return Object.fromEntries(names.map(name=>{const style=getComputedStyle(layers[name]);return [name,{transform:style.transform,opacity:Number(style.opacity)}];}));};
+                const result=[sample(.10),sample(.28),sample(.48),sample(.82)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.equal(frames[0]['permitted-route'].opacity,0,'Default deny: no path to data before decision');
+            assert.equal(frames[1]['permitted-route'].opacity,0,'Request stops at policy before gate opens');
+            assert.equal(frames[1]['permitted-request'].transform,frames[2]['permitted-request'].transform,'Request waits until the permitted gate opens');
+            assert.notEqual(frames[1]['permitted-barrier'].transform,frames[2]['permitted-barrier'].transform,'Policy opens the permitted gate');
+            assert.equal(frames[1]['denied-request'].transform,frames[3]['denied-request'].transform,'Denied request never moves past boundary');
+            assert.equal(frames[2]['data-received'].opacity,0,'Data not received until request arrives');
+            assert.equal(frames[3]['data-received'].opacity,1,'Data receives only the permitted request');
+            assert.equal(await secure.locator('[data-layer="denied-barrier"]').evaluate(el=>el.getAnimations().length),0,'Denied barrier stays shut');
+            // Preserve visual acceptance evidence, not just CSS property assertions.
+            for(const [phase,label] of [[.10,'opening'],[.46,'decision'],[.61,'passing'],[.82,'result']]){
+                await secure.evaluate((model,phase)=>{
+                    const animations=model.getAnimations({subtree:true});
+                    animations.forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await secure.screenshot({path:`${screenshotDir}/portfolio-secure-${label}.png`});
+            }
+            await secure.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
     }
     assert.deepEqual(animationErrors, []);

@@ -210,12 +210,80 @@ function codeSheet(
     return faces;
 }
 
-const shackle: Face[] = [11, 6].map((width, index) => ({
-    d: `M ${project([-27, 16, 84])} L ${project([-27, 16, 123])} C ${project([-27, 16, 155])} ${project([27, 16, 155])} ${project([27, 16, 123])} L ${project([27, 16, 58])}`,
-    tone: 'none',
-    stroke: index === 0 ? '#293720' : '#cbe99a',
-    width,
-}));
+// A request is a small physical token, not a decorative floating cube.
+function requestToken(x: number, y: number, permitted: boolean): Face[] {
+    const faces = block(
+        x - 9,
+        y - 9,
+        13,
+        18,
+        18,
+        5,
+        permitted ? 'accent' : 'light',
+    );
+    const ink = permitted ? '#172108' : '#e1e9d1';
+    if (permitted) {
+        faces.push(
+            line(
+                [
+                    [x - 4, y, 18.3],
+                    [x - 1, y + 3, 18.3],
+                    [x + 5, y - 4, 18.3],
+                ],
+                ink,
+                1.8,
+            ),
+        );
+    } else {
+        faces.push(
+            line(
+                [
+                    [x - 4, y - 4, 18.3],
+                    [x + 4, y + 4, 18.3],
+                ],
+                ink,
+                1.8,
+            ),
+            line(
+                [
+                    [x - 4, y + 4, 18.3],
+                    [x + 4, y - 4, 18.3],
+                ],
+                ink,
+                1.8,
+            ),
+        );
+    }
+    return faces;
+}
+
+const permittedRoute = line(
+    [
+        [-90, -31, 12.6],
+        [62, -31, 12.6],
+    ],
+    '#c6ff33',
+    2.2,
+);
+const dataTrays = [12, 25, 38].flatMap((z) => [
+    ...block(65, -53, z, 31, 44, 10, 'glass'),
+    line(
+        [
+            [72, -8.7, z + 5],
+            [88, -8.7, z + 5],
+        ],
+        '#b9cc9d',
+        1.8,
+    ),
+    line(
+        [
+            [92, -8.6, z + 5],
+            [93, -8.6, z + 5],
+        ],
+        '#63724b',
+        2.5,
+    ),
+]);
 
 const commonRoute = line(
     [
@@ -250,94 +318,101 @@ const growthRoute = line(
 );
 
 const scenes: Layer[][] = [
-    // Secure: lift the actual longer-legged shackle to expose one open end,
-    // then seat both legs and keep the body and its keyhole still.
+    // Secure: both barriers start closed. Each request stops while the
+    // policy is evaluated, only the permitted barrier opens, and that request
+    // reaches the data. Guide posts and data remain on their fixed footprint.
     [
-        { name: 'foundation', faces: block(-78, -78, 0, 156, 156, 12) },
-        { name: 'lock-footing', faces: frame(118, 13, 12, 4, 'glass') },
-        { name: 'shackle', move: true, faces: shackle },
         {
-            name: 'lock-body',
+            name: 'foundation',
             faces: [
-                ...block(-46, -34, 18, 92, 68, 66, 'light'),
-                ...block(-46, -34, 18, 92, 68, 8, 'dark'),
-                line(
-                    [
-                        [-37, 34.3, 73],
-                        [37, 34.3, 73],
-                    ],
-                    '#97ac72',
+                ...block(-106, -76, 0, 212, 152, 12),
+                ...[-31, 31].map((y) =>
+                    line(
+                        [
+                            [-102, y, 12.4],
+                            [-15, y, 12.4],
+                        ],
+                        '#687951',
+                        2,
+                    ),
                 ),
                 line(
                     [
-                        [-37, 34.3, 40],
-                        [37, 34.3, 40],
+                        [11, -31, 12.4],
+                        [62, -31, 12.4],
                     ],
-                    '#32442c',
-                ),
-                line(
-                    [
-                        [-27, 16, 84.4],
-                        [-21, 16, 84.4],
-                    ],
-                    '#131e10',
-                    6,
-                ),
-                line(
-                    [
-                        [24, 16, 84.4],
-                        [30, 16, 84.4],
-                    ],
-                    '#131e10',
-                    6,
-                ),
-                // The sloped front face carries a familiar circular keyhole.
-                line(
-                    [
-                        [0, 34.5, 58],
-                        [0, 34.5, 58.5],
-                    ],
-                    '#10180d',
-                    12,
-                ),
-                line(
-                    [
-                        [0, 34.5, 54],
-                        [0, 34.5, 44],
-                    ],
-                    '#10180d',
-                    5.5,
-                ),
-                line(
-                    [
-                        [0, 34.6, 58],
-                        [0, 34.6, 58.5],
-                    ],
-                    '#d7e5a9',
-                    7.5,
-                ),
-                line(
-                    [
-                        [0, 34.6, 54],
-                        [0, 34.6, 45],
-                    ],
-                    '#d7e5a9',
-                    3,
+                    '#758960',
+                    2,
                 ),
             ],
         },
+        { name: 'permitted-route', move: true, faces: [permittedRoute] },
         {
-            name: 'secured-signal',
+            name: 'permitted-request',
+            move: true,
+            faces: requestToken(45, -31, true),
+        },
+        {
+            name: 'denied-request',
+            move: true,
+            faces: requestToken(-57, 31, false),
+        },
+        { name: 'protected-data', faces: dataTrays },
+        {
+            name: 'data-received',
+            move: true,
+            faces: [12, 25, 38].map((z) =>
+                line(
+                    [
+                        [92, -8.5, z + 5],
+                        [93, -8.5, z + 5],
+                    ],
+                    '#c6ff33',
+                    2.5,
+                ),
+            ),
+        },
+        {
+            name: 'policy-guide-posts',
+            faces: [
+                ...block(-7, -64, 12, 14, 9, 40, 'glass'),
+                ...block(-10, -5, 12, 20, 10, 40, 'glass'),
+                ...block(-7, 55, 12, 14, 9, 40, 'glass'),
+                {
+                    d: polygon(plane(-10, -5, 52.4, 20, 10)),
+                    tone: 'accent-top',
+                    stroke: '#adc477',
+                },
+            ],
+        },
+        {
+            name: 'permitted-barrier',
+            move: true,
+            faces: block(-5, -55, 38, 10, 50, 12, 'accent'),
+        },
+        {
+            name: 'denied-barrier',
+            faces: block(-5, 5, 13, 10, 50, 12, 'light'),
+        },
+        {
+            name: 'denied-decision',
             move: true,
             faces: [
                 line(
                     [
-                        [-29, 34.7, 32],
-                        [-24, 34.7, 27],
-                        [-14, 34.7, 39],
+                        [5.2, 24, 16],
+                        [5.2, 36, 23],
                     ],
-                    '#c6ff33',
-                    2.6,
+                    '#dce5ca',
+                    2.4,
+                ),
+                line(
+                    [
+                        [5.2, 24, 23],
+                        [5.2, 36, 16],
+                    ],
+                    '#dce5ca',
+                    2.4,
                 ),
             ],
         },
@@ -678,35 +753,119 @@ function fill(tone: string): string {
     opacity: 0;
 }
 
-.is-flowing [data-layer='shackle'] {
-    animation: shackle-close 4.8s ease-in-out infinite;
+/* Security story: requests approach, stop, policy resolves, one gate
+   rises, then only its request can travel to the data. Coordinates are
+   translations of the same horizontal world axis as the two routes. */
+.is-flowing [data-layer='permitted-request'] {
+    animation: permitted-request 6s ease-in-out infinite;
+}
+.is-flowing [data-layer='denied-request'] {
+    animation: denied-request 6s ease-in-out infinite;
+}
+.is-flowing [data-layer='permitted-barrier'] {
+    animation: permit-barrier 6s ease-in-out infinite;
+}
+.is-flowing [data-layer='permitted-route'] {
+    animation: permitted-route 6s linear infinite;
+}
+.is-flowing [data-layer='denied-decision'] {
+    animation: deny-decision 6s linear infinite;
+}
+.is-flowing [data-layer='data-received'] {
+    animation: data-received 6s linear infinite;
 }
 
-.is-flowing [data-layer='secured-signal'] {
-    animation: secured-signal 4.8s linear infinite;
-}
-
-@keyframes shackle-close {
+@keyframes permitted-request {
     0%,
-    16%,
-    100% {
-        transform: translateY(-23px);
+    8% {
+        transform: translate(-114.84px, -58.08px);
+        opacity: 1;
     }
-    38%,
-    82% {
+    25%,
+    49% {
+        transform: translate(-88.74px, -44.88px);
+        opacity: 1;
+    }
+    73%,
+    88% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+    96% {
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(-114.84px, -58.08px);
+        opacity: 0;
+    }
+}
+@keyframes denied-request {
+    0%,
+    8% {
+        transform: translate(-26.1px, -13.2px);
+        opacity: 1;
+    }
+    25%,
+    88% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+    96% {
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+    100% {
+        transform: translate(-26.1px, -13.2px);
+        opacity: 0;
+    }
+}
+@keyframes permit-barrier {
+    0%,
+    29%,
+    100% {
+        transform: translateY(25px);
+        filter: saturate(0.35) brightness(0.65);
+    }
+    45%,
+    92% {
         transform: translateY(0);
+        filter: none;
     }
 }
-
-@keyframes secured-signal {
+@keyframes permitted-route {
     0%,
-    37%,
-    87%,
+    44%,
+    96%,
     100% {
-        opacity: 0.15;
+        opacity: 0;
     }
-    42%,
-    82% {
+    50%,
+    91% {
+        opacity: 1;
+    }
+}
+@keyframes deny-decision {
+    0%,
+    24%,
+    96%,
+    100% {
+        opacity: 0;
+    }
+    30%,
+    91% {
+        opacity: 1;
+    }
+}
+@keyframes data-received {
+    0%,
+    73%,
+    96%,
+    100% {
+        opacity: 0;
+    }
+    77%,
+    91% {
         opacity: 1;
     }
 }

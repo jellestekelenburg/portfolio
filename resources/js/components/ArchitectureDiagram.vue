@@ -29,7 +29,7 @@ const scenes = [
     {
         name: '01 / Trust boundary',
         caption:
-            'The lock closes around protected data. Identity and authorization decide which requests may enter.',
+            'Two requests, one authorization boundary. Only the permitted request reaches protected data.',
     },
     {
         name: '02 / Independent capacity',
