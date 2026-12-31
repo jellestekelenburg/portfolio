@@ -46,7 +46,7 @@ const tools = [
             </div>
         </div>
         <article
-            class="work-feature content-frame grid items-stretch border-y border-portfolio-line split:grid-cols-2"
+            class="work-feature content-frame grid items-stretch border border-portfolio-line split:grid-cols-2"
         >
             <div
                 class="work-image grid place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_55%_30%,#272b3a_0%,#111217_62%,#090a0d_100%)] p-6 nav:p-[clamp(24px,3vw,48px)] split:min-h-[350px]"
@@ -97,16 +97,18 @@ const tools = [
                 </div>
             </div>
         </article>
-        <div
-            class="tool-line content-frame border-b border-portfolio-line py-[30px] nav:flex nav:items-center nav:gap-[35px]"
-        >
-            <p class="eyebrow">My day-to-day toolkit</p>
-            <ul
-                aria-label="Engineering tools"
-                class="mt-3.5 flex list-none flex-wrap gap-x-6 gap-y-3 text-[15px] text-portfolio-paper nav:mt-0"
+        <div class="border-b border-portfolio-line">
+            <div
+                class="tool-line content-frame py-[30px] nav:flex nav:items-center nav:gap-[35px]"
             >
-                <li v-for="tool in tools" :key="tool">{{ tool }}</li>
-            </ul>
+                <p class="eyebrow">My day-to-day toolkit</p>
+                <ul
+                    aria-label="Engineering tools"
+                    class="mt-3.5 flex list-none flex-wrap gap-x-6 gap-y-3 text-[15px] text-portfolio-paper nav:mt-0"
+                >
+                    <li v-for="tool in tools" :key="tool">{{ tool }}</li>
+                </ul>
+            </div>
         </div>
     </section>
 </template>

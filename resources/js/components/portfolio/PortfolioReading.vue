@@ -70,7 +70,7 @@ const books = [
             </p>
         </div>
         <div
-            class="learning-list content-frame grid border-y border-portfolio-line split:grid-cols-2"
+            class="learning-list content-frame grid border border-portfolio-line split:grid-cols-2"
         >
             <div
                 class="reading-intro flex flex-col justify-center px-6 py-[35px] nav:px-10 split:py-[clamp(35px,5vw,75px)]"

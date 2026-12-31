@@ -142,65 +142,69 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                     </p>
                 </section>
 
-                <section
-                    class="content-frame grid gap-8 border-t border-portfolio-line py-24 nav:py-32 split:grid-cols-[1fr_1.1fr] split:gap-20"
-                >
-                    <p class="mt-2 eyebrow">03 / The takeaway</p>
-                    <div class="max-w-[730px]">
-                        <h2
-                            class="text-[clamp(32px,4.6vw,68px)] leading-[1.06]"
-                        >
-                            Simplicity is earned<PixelPeriod />
-                        </h2>
-                        <p class="mt-7 max-w-[58ch] text-portfolio-muted">
-                            I started Nuvio because a file manager seemed like a
-                            simple thing to build. Then came the large files,
-                            the small files that needed grouping, the folders
-                            that had to move, and all the questions those
-                            seemingly ordinary actions introduced.
-                        </p>
-                        <p class="mt-4 max-w-[58ch] text-portfolio-muted">
-                            Every answer opened up another question. I learned
-                            when to push updates to the browser and when polling
-                            makes more sense, how caching behaves when requests
-                            arrive in bursts, how to move files without losing
-                            track of their structure, and how to work with AWS
-                            S3 and other external integrations.
-                        </p>
-                        <p
-                            class="mt-6 max-w-[58ch] text-[clamp(20px,2.4vw,30px)] leading-[1.4] tracking-[-0.025em] text-portfolio-paper"
-                        >
-                            Good software is the software you do not have to
-                            think about. Nuvio made me appreciate how much
-                            thought goes into making it feel that way.
-                        </p>
-                        <p
-                            class="mt-7 max-w-[58ch] text-sm text-portfolio-muted"
-                        >
-                            Explore the
-                            <a
-                                href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadPlanService.php"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
-                                >upload planner</a
+                <section class="nuvio-takeaway border-t border-portfolio-line">
+                    <div
+                        class="content-frame grid gap-8 py-24 nav:py-32 split:grid-cols-[1fr_1.1fr] split:gap-20"
+                    >
+                        <p class="mt-2 eyebrow">03 / The takeaway</p>
+                        <div class="max-w-[730px]">
+                            <h2
+                                class="text-[clamp(32px,4.6vw,68px)] leading-[1.06]"
                             >
-                            and
-                            <a
-                                href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadMultipartService.php"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
-                                >multipart service</a
+                                Simplicity is earned<PixelPeriod />
+                            </h2>
+                            <p class="mt-7 max-w-[58ch] text-portfolio-muted">
+                                I started Nuvio because a file manager seemed
+                                like a simple thing to build. Then came the
+                                large files, the small files that needed
+                                grouping, the folders that had to move, and all
+                                the questions those seemingly ordinary actions
+                                introduced.
+                            </p>
+                            <p class="mt-4 max-w-[58ch] text-portfolio-muted">
+                                Every answer opened up another question. I
+                                learned when to push updates to the browser and
+                                when polling makes more sense, how caching
+                                behaves when requests arrive in bursts, how to
+                                move files without losing track of their
+                                structure, and how to work with AWS S3 and other
+                                external integrations.
+                            </p>
+                            <p
+                                class="mt-6 max-w-[58ch] text-[clamp(20px,2.4vw,30px)] leading-[1.4] tracking-[-0.025em] text-portfolio-paper"
                             >
-                            for a closer look at the implementation.
-                        </p>
-                        <a
-                            href="/#work"
-                            class="mt-9 inline-flex items-center gap-2 text-portfolio-accent hover:underline"
-                            ><ArrowLeft :size="18" aria-hidden="true" /> Back to
-                            work</a
-                        >
+                                Good software is the software you do not have to
+                                think about. Nuvio made me appreciate how much
+                                thought goes into making it feel that way.
+                            </p>
+                            <p
+                                class="mt-7 max-w-[58ch] text-sm text-portfolio-muted"
+                            >
+                                Explore the
+                                <a
+                                    href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadPlanService.php"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
+                                    >upload planner</a
+                                >
+                                and
+                                <a
+                                    href="https://github.com/jellestekelenburg/Nuvio/blob/main/app/Services/UploadMultipartService.php"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-portfolio-secondary underline decoration-portfolio-line underline-offset-2 hover:text-portfolio-accent"
+                                    >multipart service</a
+                                >
+                                for a closer look at the implementation.
+                            </p>
+                            <a
+                                href="/#work"
+                                class="mt-9 inline-flex items-center gap-2 text-portfolio-accent hover:underline"
+                                ><ArrowLeft :size="18" aria-hidden="true" />
+                                Back to work</a
+                            >
+                        </div>
                     </div>
                 </section>
             </article>

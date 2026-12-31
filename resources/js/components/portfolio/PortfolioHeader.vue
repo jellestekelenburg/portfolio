@@ -154,14 +154,14 @@ function onHeaderFocusOut(event: FocusEvent) {
             <nav
                 id="main-navigation"
                 aria-label="Main navigation"
-                class="site-nav absolute inset-x-0 top-(--header-height) max-h-[calc(100dvh-var(--header-height))] flex-col items-stretch overflow-y-auto border-b border-portfolio-line bg-portfolio-ink px-(--gutter) pt-2 pb-[22px] min-[760px]:static min-[760px]:flex min-[760px]:max-h-none min-[760px]:flex-row min-[760px]:items-center min-[760px]:gap-5 min-[760px]:overflow-visible min-[760px]:border-0 min-[760px]:bg-transparent min-[760px]:p-0 split:gap-[clamp(24px,3.2vw,48px)]"
+                class="site-nav absolute inset-x-0 top-(--header-height) max-h-[calc(100dvh-var(--header-height))] flex-col items-stretch overflow-y-auto border-b border-portfolio-line bg-portfolio-ink pt-2 pb-[22px] min-[760px]:static min-[760px]:flex min-[760px]:max-h-none min-[760px]:flex-row min-[760px]:items-center min-[760px]:gap-5 min-[760px]:overflow-visible min-[760px]:border-0 min-[760px]:bg-transparent min-[760px]:p-0 split:gap-[clamp(24px,3.2vw,48px)]"
                 :class="menuOpen ? 'is-open flex' : 'hidden'"
             >
                 <a
                     v-for="link in links"
                     :key="link.href"
                     :href="props.project ? `/${link.href}` : link.href"
-                    class="relative inline-flex min-h-11 items-center gap-2 border-b border-portfolio-line py-[15px] text-[17px] text-portfolio-secondary transition-colors duration-200 hover:text-portfolio-accent aria-[current=location]:text-portfolio-paper min-[760px]:border-0 min-[760px]:py-0 min-[760px]:text-[13px] split:text-sm"
+                    class="relative inline-flex min-h-11 items-center gap-2 border-b border-portfolio-line px-(--gutter) py-[15px] text-[17px] text-portfolio-secondary transition-colors duration-200 hover:text-portfolio-accent aria-[current=location]:text-portfolio-paper min-[760px]:border-0 min-[760px]:px-0 min-[760px]:py-0 min-[760px]:text-[13px] split:text-sm"
                     :aria-current="
                         (
                             props.project
@@ -176,7 +176,7 @@ function onHeaderFocusOut(event: FocusEvent) {
                     {{ link.label }}
                     <span
                         aria-hidden="true"
-                        class="chapter-pixel absolute top-1/2 right-0 size-[6px] -translate-y-1/2 bg-portfolio-accent transition-[opacity,scale] duration-200 motion-reduce:transition-none min-[760px]:top-auto min-[760px]:right-auto min-[760px]:bottom-1 min-[760px]:left-1/2 min-[760px]:-translate-x-1/2 min-[760px]:translate-y-0"
+                        class="chapter-pixel absolute top-1/2 right-(--gutter) size-[6px] -translate-y-1/2 bg-portfolio-accent transition-[opacity,scale] duration-200 motion-reduce:transition-none min-[760px]:top-auto min-[760px]:right-auto min-[760px]:bottom-1 min-[760px]:left-1/2 min-[760px]:-translate-x-1/2 min-[760px]:translate-y-0"
                         :class="
                             (
                                 props.project

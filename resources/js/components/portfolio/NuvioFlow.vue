@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
                 v-for="(item, index) in decisions"
                 :key="item.stage"
                 :data-nuvio-step="item.stage"
-                class="flex flex-col justify-center border-t border-portfolio-line py-9 last:border-b"
+                class="flex flex-col justify-center py-9"
                 :class="
                     pinned
                         ? 'min-h-[calc(100svh-var(--header-height))]'

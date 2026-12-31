@@ -8,6 +8,65 @@ const baseUrl = process.env.PORTFOLIO_URL || 'http://127.0.0.1:8000';
 const screenshotDir = process.env.PORTFOLIO_SCREENSHOTS || 'artifacts';
 await mkdir(screenshotDir, { recursive: true });
 
+async function verifyHomeBorders(page) {
+    const borders = await page.evaluate(() => {
+        const get = selector => document.querySelector(selector);
+        const hasBorder = (el, edge) => parseFloat(getComputedStyle(el)[`border${edge}Width`]) >= 1;
+        const fullBleed = el => {
+            const rect = el.getBoundingClientRect();
+            return Math.abs(rect.left) < 2 && Math.abs(rect.right - innerWidth) < 2;
+        };
+        const frame = el => ['Top', 'Right', 'Bottom', 'Left'].every(edge => hasBorder(el, edge));
+        const learning = get('.learning-list');
+        const books = get('.reading-rows');
+        const lastBook = books.lastElementChild.getBoundingClientRect();
+        const learningBox = learning.getBoundingClientRect();
+        const list = get('.principle-list-frame');
+        const fallback = [...document.querySelectorAll('[data-principle-step]')];
+        return {
+            learning: frame(learning),
+            readingRowsJoin: Math.abs(books.getBoundingClientRect().right - learningBox.right) <= 1.5 &&
+                Math.abs(lastBook.bottom - learningBox.bottom) <= 1.5 &&
+                [...books.children].every(row => Math.abs(row.getBoundingClientRect().right - learningBox.right) <= 1.5),
+            project: frame(get('.work-feature')),
+            toolkit: fullBleed(get('.tool-line').parentElement) && hasBorder(get('.tool-line').parentElement, 'Bottom'),
+            footer: fullBleed(get('footer')) && hasBorder(get('footer'), 'Top'),
+            principles: list
+                ? hasBorder(list, 'Left') && hasBorder(list, 'Right') && hasBorder(list.firstElementChild, 'Top') && hasBorder(list.lastElementChild, 'Bottom') &&
+                    Math.abs(list.firstElementChild.getBoundingClientRect().top - list.getBoundingClientRect().top) < 1.5 &&
+                    Math.abs(list.lastElementChild.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) < 1.5
+                : fallback.length === 5 && fallback.every(step => fullBleed(step) && hasBorder(step, 'Top')) && hasBorder(fallback.at(-1), 'Bottom'),
+        };
+    });
+    for (const [part, valid] of Object.entries(borders)) {
+        assert.ok(valid, `${part}: rules must either connect to side edges or reach the viewport`);
+    }
+}
+
+async function verifyMenuBorders(page) {
+    assert.ok(await page.locator('#main-navigation a').evaluateAll(anchors => anchors.every(anchor => {
+        const rect = anchor.getBoundingClientRect();
+        return Math.abs(rect.left) < 2 && Math.abs(rect.right - innerWidth) < 2 &&
+            parseFloat(getComputedStyle(anchor).borderBottomWidth) >= 1;
+    })), 'Mobile menu row rules must reach both viewport edges');
+}
+
+async function verifyNuvioBorders(page) {
+    const borders = await page.evaluate(() => {
+        const takeaway = document.querySelector('.nuvio-takeaway');
+        const bounds = takeaway.getBoundingClientRect();
+        return {
+            takeaway: Math.abs(bounds.left) < 2 && Math.abs(bounds.right - innerWidth) < 2 &&
+                parseFloat(getComputedStyle(takeaway).borderTopWidth) >= 1,
+            journey: [...document.querySelectorAll('[data-nuvio-step]')].every(step => {
+                const style = getComputedStyle(step);
+                return parseFloat(style.borderTopWidth) === 0 && parseFloat(style.borderBottomWidth) === 0;
+            }),
+        };
+    });
+    assert.ok(borders.takeaway && borders.journey, 'Nuvio uses a full-width chapter divider without short rules across its scroll journey');
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
@@ -90,6 +149,7 @@ try {
 
         await page.getByRole('heading', { name: 'The Scout Mindset' }).waitFor();
         await page.getByRole('heading', { name: 'Steve Jobs' }).waitFor();
+        await verifyHomeBorders(page);
         const preview = page.locator('.work-image img');
         await preview.scrollIntoViewIfNeeded();
         await preview.evaluate((img) => img.decode());
@@ -121,6 +181,7 @@ try {
         if (viewport.width < 621) {
             const menu = page.getByRole('button', { name: 'Open menu' });
             await menu.click();
+            await verifyMenuBorders(page);
             await page.getByRole('link', { name: 'Learning', exact: true }).focus();
             await page.keyboard.press('Escape');
             assert.ok(await menu.evaluate((element) => element === document.activeElement));
@@ -527,6 +588,7 @@ try {
     const wide = await browser.newPage({ viewport: { width: 2560, height: 1440 }, reducedMotion: 'no-preference' });
     await wide.goto(baseUrl);
     await wide.locator('.principle-stage--scroll').waitFor();
+    await verifyHomeBorders(wide);
     const measures = await wide.evaluate(() => {
         const inner = el => {
             const b = el.getBoundingClientRect(), style = getComputedStyle(el);
@@ -557,8 +619,14 @@ try {
     const wideLayout=await wide.locator('.principle-list').evaluate(el=>({height:el.getBoundingClientRect().height,overflow:el.scrollHeight>el.clientHeight+2}));
     assert.ok(wideLayout.height>=450 && !wideLayout.overflow,'Roomy desktop must give principles sufficient breathing room.');
     await wide.screenshot({path:`${screenshotDir}/portfolio-wide-principles.png`});
+    await wide.locator('.learning-list').evaluate(el => {
+        const bottom = el.getBoundingClientRect().bottom + scrollY;
+        scrollTo({top: bottom - innerHeight * 0.53, behavior: 'instant'});
+    });
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-reading-borders.png`});
     await wide.goto(baseUrl+'/projects/nuvio');
     await wide.locator('article > header h1').waitFor();
+    await verifyNuvioBorders(wide);
     const projectMeasures=await wide.evaluate(()=>{
         const header=document.querySelector('article > header.shell'),style=getComputedStyle(header),r=header.getBoundingClientRect();
         const figure=document.querySelector('article > figure'),f=figure.getBoundingClientRect(),image=figure.querySelector('img').getBoundingClientRect();
@@ -572,6 +640,7 @@ try {
     const laptop = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
     await laptop.goto(baseUrl);
     await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
+    await verifyHomeBorders(laptop);
     await verifyWorkFromFooter(laptop);
     for (const index of [0,1,2,3,4,3,2,1,0]) {
         await scrollPrinciple(laptop,index);
@@ -652,6 +721,7 @@ try {
         const response = await detail.goto(`${baseUrl}/projects/nuvio`);
         assert.equal(response.status(), 200);
         await detail.getByRole('heading', {level:1,name:/Nuvio/}).waitFor();
+        await verifyNuvioBorders(detail);
         assert.equal(await detail.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
         assert.equal(await detail.locator('meta[property="og:type"]').getAttribute('content'), 'article');
         assert.equal(await detail.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
@@ -761,6 +831,7 @@ try {
     await phone.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     const layout = await phone.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth, cta: document.querySelector('.hero-content .source-primary').getBoundingClientRect().toJSON() }));
     assert.ok(layout.width <= layout.viewport, '320px touch viewport must not overflow');
+    await verifyHomeBorders(phone);
     assert.ok(layout.cta.left >= 0 && layout.cta.right <= layout.viewport && layout.cta.height >= 44, 'The square CTA must fit and be a comfortable touch target');
     const headlineLines = await phone.locator('.hero-line > span').evaluateAll((lines) => lines.map((line) => {
         const text = [...line.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
@@ -785,6 +856,7 @@ try {
     });
     const menu = phone.getByRole('button', { name: 'Open menu' });
     await menu.tap();
+    await verifyMenuBorders(phone);
     assert.equal(await phone.getByRole('button', { name: 'Close menu' }).getAttribute('aria-expanded'), 'true');
     assert.ok(await phone.getByRole('link', { name: 'Contact', exact: true }).isVisible());
     await phone.screenshot({ path: `${screenshotDir}/portfolio-webkit-menu-320.png` });
