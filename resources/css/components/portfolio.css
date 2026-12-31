@@ -11,14 +11,14 @@
     --color-portfolio-secondary: #b7bbb7;
 }
 @utility shell {
-    @apply mx-auto w-full max-w-6xl px-(--gutter);
+    @apply mx-auto w-full max-w-7xl px-(--gutter);
 }
 /* Framed content aligns to the inner edges of the shared editorial shell. */
 @utility content-frame {
     @apply mx-auto;
     width: min(
         calc(100% - 2 * var(--gutter)),
-        calc(var(--container-6xl) - 2 * var(--gutter))
+        calc(var(--container-7xl) - 2 * var(--gutter))
     );
 }
 @utility eyebrow {

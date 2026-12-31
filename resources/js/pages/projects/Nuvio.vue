@@ -37,7 +37,7 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                                 Personal project / File management
                             </p>
                             <h1
-                                class="mt-4 text-[clamp(88px,13vw,148px)] leading-none"
+                                class="mt-4 text-[clamp(88px,13vw,180px)] leading-none"
                             >
                                 Nuvio<PixelPeriod />
                             </h1>
@@ -79,16 +79,18 @@ import PortfolioHeader from '@/components/portfolio/PortfolioHeader.vue';
                 </header>
 
                 <figure
-                    class="content-frame mt-10 overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#293145_0%,#10141e_45%,#030303_80%)] px-(--gutter) pt-8 nav:mt-16 nav:pt-16"
+                    class="mt-10 overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#293145_0%,#10141e_45%,#030303_80%)] pt-8 nav:mt-16 nav:pt-16"
                 >
-                    <img
-                        src="/img/file-manager.webp"
-                        alt="Nuvio file management application interface"
-                        class="mx-auto h-auto w-full max-w-full drop-shadow-[0_32px_60px_#0009]"
-                        width="2054"
-                        height="1316"
-                        fetchpriority="high"
-                    />
+                    <div class="shell">
+                        <img
+                            src="/img/file-manager.webp"
+                            alt="Nuvio file management application interface"
+                            class="mx-auto h-auto w-full max-w-full drop-shadow-[0_32px_60px_#0009]"
+                            width="2054"
+                            height="1316"
+                            fetchpriority="high"
+                        />
+                    </div>
                 </figure>
 
                 <section

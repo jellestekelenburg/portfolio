@@ -366,9 +366,21 @@ try {
         const frame = el => { const b=el.getBoundingClientRect();return [b.left,b.right]; };
         const shells = ['.hero-content','.site-header .shell','.split-intro','.learning-heading','.chapter-heading','.contact-layout','.site-footer','.tool-line'];
         const reference=inner(document.querySelector('.hero-content'));
-        return {reference,shells:shells.map(selector=>[selector,inner(document.querySelector(selector))]),frames:['.work-feature','.principle-stage','.learning-list'].map(selector=>[selector,frame(document.querySelector(selector))]),overflow:document.documentElement.scrollWidth>innerWidth};
+        const fullBleed=['#home','#approach','#work','#principles','#learning','#contact','.manifesto-surface'];
+        const width=document.querySelector('.hero-content').getBoundingClientRect().width;
+        return {reference,width,fullBleed:fullBleed.map(selector=>[selector,frame(document.querySelector(selector))]),heroArt:frame(document.querySelector('.hero-art')),contactArt:frame(document.querySelector('.contact-art')),shells:shells.map(selector=>[selector,inner(document.querySelector(selector))]),frames:['.work-feature','.principle-stage','.learning-list'].map(selector=>[selector,frame(document.querySelector(selector))]),overflow:document.documentElement.scrollWidth>innerWidth};
     });
-    assert.ok(measures.reference[1]-measures.reference[0]<=1152 && !measures.overflow);
+    assert.ok(Math.abs(measures.width-1280)<2 && !measures.overflow,'Foreground uses max-w-7xl');
+    for(const [selector,extent] of measures.fullBleed) {
+        assert.ok(Math.abs(extent[0])<2 && Math.abs(extent[1]-2560)<2,selector+' must remain full bleed independently of content');
+    }
+    assert.ok(measures.heroArt[1]>=2560 && measures.contactArt[0]<=0 && measures.contactArt[1]>=2560,'Ambient artwork can extend to the viewport edges');
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.hero-lede')).opacity==='1');
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.hero-content > div')).opacity==='1');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-hero.png`});
+    await wide.locator('#approach').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await wide.waitForFunction(()=>getComputedStyle(document.querySelector('.manifesto-content h2')).opacity==='1');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-approach.png`});
     for(const [selector,extent] of [...measures.shells,...measures.frames]) {
         assert.ok(extent.every((value,index)=>Math.abs(value-measures.reference[index])<2), selector+' should use the shared measure');
     }
@@ -380,10 +392,11 @@ try {
     await wide.locator('article > header h1').waitFor();
     const projectMeasures=await wide.evaluate(()=>{
         const header=document.querySelector('article > header.shell'),style=getComputedStyle(header),r=header.getBoundingClientRect();
-        const figure=document.querySelector('article > figure'),f=figure.getBoundingClientRect();
-        return [r.left+parseFloat(style.paddingLeft),r.right-parseFloat(style.paddingRight),f.left,f.right];
+        const figure=document.querySelector('article > figure'),f=figure.getBoundingClientRect(),image=figure.querySelector('img').getBoundingClientRect();
+        return [r.left+parseFloat(style.paddingLeft),r.right-parseFloat(style.paddingRight),image.left,image.right,f.left,f.right];
     });
-    assert.ok(Math.abs(projectMeasures[0]-projectMeasures[2])<2 && Math.abs(projectMeasures[1]-projectMeasures[3])<2,'Nuvio cover and text share the measure');
+    assert.ok(Math.abs(projectMeasures[0]-projectMeasures[2])<2 && Math.abs(projectMeasures[1]-projectMeasures[3])<2,'Nuvio image and text share the measure');
+    assert.ok(Math.abs(projectMeasures[4])<2 && Math.abs(projectMeasures[5]-2560)<2,'Nuvio cover background is full bleed');
     assert.ok(await wide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await wide.screenshot({path:`${screenshotDir}/portfolio-wide-project.png`});
     await wide.close();

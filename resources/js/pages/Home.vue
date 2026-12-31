@@ -82,7 +82,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
             <section
                 id="home"
                 ref="hero"
-                class="hero relative isolate mx-auto flex min-h-[max(730px,100svh)] max-w-6xl items-start overflow-hidden pt-(--header-height) nav:min-h-[850px] split:min-h-[max(740px,100svh)] split:items-center"
+                class="hero relative isolate flex min-h-[max(730px,100svh)] items-start overflow-hidden pt-(--header-height) nav:min-h-[850px] split:min-h-[max(740px,100svh)] split:items-center"
             >
                 <motion.div
                     class="hero-art pointer-events-none absolute -right-[22%] -bottom-[7%] -z-10 h-[44%] w-[110%] nav:-right-[12%] nav:-bottom-[3%] nav:h-1/2 nav:w-[85%] split:-right-[5%] split:-bottom-[5%] split:h-[76%] split:w-3/5"
@@ -97,7 +97,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                     class="hero-content relative z-[2] shell w-full pt-[70px] nav:pt-[105px] split:pt-10 split:pb-[90px]"
                 >
                     <h1
-                        class="hero-heading w-max max-w-full text-[clamp(47px,9.7vw,61px)] leading-[0.96] tracking-[-0.046em] max-compact:text-[clamp(39px,12.6vw,47px)] nav:text-[clamp(61px,9vw,88px)] nav:tracking-[-0.052em] split:text-[clamp(68px,6.15vw,90px)]"
+                        class="hero-heading w-max max-w-full text-[clamp(47px,9.7vw,61px)] leading-[0.96] tracking-[-0.046em] max-compact:text-[clamp(39px,12.6vw,47px)] nav:text-[clamp(61px,9vw,88px)] nav:tracking-[-0.052em] split:text-[clamp(68px,6.15vw,106px)]"
                     >
                         <span class="sr-only"
                             >Build for the moments that matter.</span
@@ -157,7 +157,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
             <section
                 id="approach"
                 tabindex="-1"
-                class="manifesto relative isolate mx-auto grid min-h-[590px] max-w-6xl place-items-center overflow-hidden py-[90px] nav:min-h-[620px] nav:py-[100px] split:min-h-[740px] split:py-[145px]"
+                class="manifesto relative isolate grid min-h-[590px] place-items-center overflow-hidden py-[90px] nav:min-h-[620px] nav:py-[100px] split:min-h-[740px] split:py-[145px]"
             >
                 <div
                     class="manifesto-surface absolute inset-x-0 inset-y-[18px] -z-10 bg-[#111210]"
@@ -198,7 +198,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
             <section
                 id="contact"
                 tabindex="-1"
-                class="contact-section relative isolate mx-auto grid min-h-[540px] max-w-6xl place-items-center overflow-hidden py-[75px] text-center nav:min-h-[560px] nav:py-[110px] split:min-h-[650px]"
+                class="contact-section relative isolate grid min-h-[540px] place-items-center overflow-hidden py-[75px] text-center nav:min-h-[560px] nav:py-[110px] split:min-h-[650px]"
             >
                 <div
                     class="contact-art pointer-events-none absolute -right-[30%] -bottom-[27%] -left-[45%] -z-10 h-4/5 opacity-[0.56] nav:-inset-x-[8%]"
