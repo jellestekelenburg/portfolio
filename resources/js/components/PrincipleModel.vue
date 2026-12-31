@@ -109,25 +109,24 @@ function inlay(
 }
 
 function server(x: number, y: number, tone: Tone): Face[] {
-    const faces = block(x, y, 14, 38, 40, 51, tone);
-    // Rack slots, nested in the visible face, distinguish servers from cubes.
-    for (const z of [25, 38, 51]) {
+    const faces = block(x, y, 12, 34, 34, 57, tone);
+    for (const z of [24, 37, 50, 63]) {
         faces.push(
             line(
                 [
-                    [x + 5, y + 40.3, z],
-                    [x + 27, y + 40.3, z],
+                    [x + 5, y + 34.4, z],
+                    [x + 24, y + 34.4, z],
                 ],
                 '#131c0f',
-                5,
+                4,
             ),
             line(
                 [
-                    [x + 31, y + 40.5, z],
-                    [x + 33, y + 40.5, z],
+                    [x + 28, y + 34.5, z],
+                    [x + 30, y + 34.5, z],
                 ],
                 '#c6ff33',
-                2.4,
+                2,
             ),
         );
     }
@@ -285,37 +284,53 @@ const dataTrays = [12, 25, 38].flatMap((z) => [
     ),
 ]);
 
-const commonRoute = line(
+// A diagonal row in world coordinates has equal projected screen height.
+// Identical footprints are genuinely beside each other, not in two rows.
+const serverSlots = [
+    [-66, 30],
+    [-18, -18],
+    [30, -66],
+] as const;
+
+function serverRoute(
+    x: number,
+    y: number,
+    stroke: string,
+    width: number,
+): Face {
+    return line(
+        [
+            [25, 25, 12.4],
+            [x + 43, y + 43, 12.4],
+            [x + 33, y + 33, 12.4],
+        ],
+        stroke,
+        width,
+    );
+}
+
+const incomingRoute = line(
     [
-        [-96, 39, 12],
-        [-66, 39, 12],
-        [-45, 39, 12],
-        [-45, -1, 12],
+        [-80, 89, 12.4],
+        [56, 89, 12.4],
+        [56, 73, 12.4],
     ],
-    '#b8ee73',
-    2.2,
+    '#a7bd76',
+    1.8,
 );
-const existingRoute = line(
+const incomingPackets = line(
     [
-        [-45, -1, 12],
-        [-5, -1, 12],
-        [-5, -34, 12],
-        [21, -34, 12],
-        [54, -34, 12],
-    ],
-    '#b8ee73',
-    2.2,
-);
-const growthRoute = line(
-    [
-        [-45, -1, 12],
-        [19, -1, 12],
-        [19, 39, 12],
-        [54, 39, 12],
+        [-80, 89, 12.5],
+        [56, 89, 12.5],
+        [56, 73, 12.5],
     ],
     '#c6ff33',
-    2.2,
+    2.4,
 );
+const existingRoutes = serverSlots
+    .slice(0, 2)
+    .map(([x, y]) => serverRoute(x, y, '#c6ff33', 2));
+const growthRoute = serverRoute(...serverSlots[2], '#c6ff33', 2);
 
 const scenes: Layer[][] = [
     // Secure: both barriers start closed. Each request stops while the
@@ -417,37 +432,66 @@ const scenes: Layer[][] = [
             ],
         },
     ],
-    // Scalable: load reaches a small router, branches to existing racks,
-    // then travels along the extra route once the new rack is connected.
+    // Scalable: more incoming work precedes the third server. Its own
+    // slot is horizontally aligned with the two live racks; traffic is
+    // routed to it only after the server has landed and is connected.
     [
         {
             name: 'platform',
             faces: [
-                ...block(-99, -73, 0, 198, 146, 10),
-                {
-                    d: polygon(plane(35, 18, 10.4, 38, 40)),
+                ...block(-94, -94, 0, 188, 188, 12),
+                ...serverSlots.map(([x, y]) => ({
+                    d: polygon(plane(x, y, 12.4, 34, 34)),
                     tone: 'none',
-                    stroke: '#c6ff33',
-                },
-                { ...commonRoute, stroke: '#607246' },
-                { ...existingRoute, stroke: '#607246' },
-                { ...growthRoute, stroke: '#607246' },
+                    stroke: '#66814a',
+                })),
+                ...serverSlots.map(([x, y]) =>
+                    serverRoute(x, y, '#52653c', 1.5),
+                ),
+                incomingRoute,
+                line(
+                    [
+                        [39, 39, 12.4],
+                        [25, 25, 12.4],
+                    ],
+                    '#687951',
+                    1.8,
+                ),
             ],
         },
-        { name: 'traffic', move: true, faces: [commonRoute, existingRoute] },
+        { name: 'incoming-traffic', move: true, faces: [incomingPackets] },
+        { name: 'traffic', move: true, faces: existingRoutes },
         { name: 'capacity-traffic', move: true, faces: [growthRoute] },
+        { name: 'server-a', faces: server(...serverSlots[0], 'light') },
+        { name: 'server-b', faces: server(...serverSlots[1], 'light') },
+        {
+            name: 'new-capacity',
+            move: true,
+            faces: server(...serverSlots[2], 'accent'),
+        },
         {
             name: 'router',
             faces: [
-                ...block(-77, 21, 12, 32, 34, 12, 'glass'),
-                inlay(-68, 29, 24.4, 13),
+                ...block(39, 39, 12, 34, 34, 13, 'glass'),
+                line(
+                    [
+                        [47, 66, 25.3],
+                        [57, 55, 25.3],
+                        [66, 47, 25.3],
+                    ],
+                    '#c6ff33',
+                    2,
+                ),
+                line(
+                    [
+                        [57, 55, 25.3],
+                        [67, 59, 25.3],
+                    ],
+                    '#c6ff33',
+                    2,
+                ),
             ],
         },
-        {
-            name: 'units',
-            faces: [...server(-24, -54, 'light'), ...server(35, -54, 'light')],
-        },
-        { name: 'new-capacity', move: true, faces: server(35, 18, 'accent') },
     ],
     // Timeless: the socket and its contact points remain at exactly the
     // same coordinates throughout the module replacement.
@@ -870,53 +914,76 @@ function fill(tone: string): string {
     }
 }
 
+/* Keep the existing routes active. Rising demand increases incoming
+   pulse density, then a new rack descends into its own slot. */
 .is-flowing [data-layer='traffic'] path,
 .is-flowing [data-layer='capacity-traffic'] path {
-    stroke-dasharray: 6 8;
+    stroke-dasharray: 5 6;
     animation: routed-traffic 0.9s linear infinite;
 }
-
+.is-flowing [data-layer='incoming-traffic'] path {
+    stroke-dasharray: 4 10;
+    animation:
+        incoming-flow 0.8s linear infinite,
+        demand-density 6s steps(1, end) infinite;
+}
 .is-flowing [data-layer='new-capacity'] {
-    animation: capacity-connect 5.2s ease-in-out infinite;
+    animation: capacity-connect 6s ease-in-out infinite;
 }
-
 .is-flowing [data-layer='capacity-traffic'] {
-    animation: capacity-signal 5.2s linear infinite;
+    animation: capacity-signal 6s linear infinite;
 }
-
 @keyframes routed-traffic {
+    to {
+        stroke-dashoffset: -11;
+    }
+}
+@keyframes incoming-flow {
     to {
         stroke-dashoffset: -14;
     }
 }
-
-@keyframes capacity-connect {
+@keyframes demand-density {
     0%,
-    15%,
+    12%,
     100% {
-        transform: translate(22px, -38px);
-        opacity: 0;
+        stroke-dasharray: 4 10;
     }
-    24% {
-        transform: translate(22px, -38px);
-        opacity: 1;
-    }
-    43%,
-    86% {
-        transform: translate(0, 0);
-        opacity: 1;
+    16%,
+    89% {
+        stroke-dasharray: 7 3;
     }
 }
-
+@keyframes capacity-connect {
+    0%,
+    18%,
+    100% {
+        transform: translateY(-34px);
+        opacity: 0;
+    }
+    28% {
+        transform: translateY(-34px);
+        opacity: 1;
+    }
+    54%,
+    88% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    96% {
+        transform: translateY(0);
+        opacity: 0;
+    }
+}
 @keyframes capacity-signal {
     0%,
-    41%,
-    89%,
+    55%,
+    96%,
     100% {
-        opacity: 0.08;
+        opacity: 0;
     }
-    46%,
-    86% {
+    60%,
+    89% {
         opacity: 1;
     }
 }

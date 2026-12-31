@@ -34,7 +34,7 @@ const scenes = [
     {
         name: '02 / Independent capacity',
         caption:
-            'Traffic is distributed across independent servers. As demand grows, another server joins without interrupting the existing ones.',
+            'As requests increase, another server joins the same pool. Only once it is connected does the load balancer send it traffic.',
     },
     {
         name: '03 / Stable contract',

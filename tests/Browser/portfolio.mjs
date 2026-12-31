@@ -382,6 +382,37 @@ try {
             await secure.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
         }
 
+        if(index===1) {
+            const scaling=motionPage.locator('.principle-model[data-model="1"]');
+            const frames=await scaling.evaluate(model=>{
+                const server=model.querySelector('[data-layer="new-capacity"]'),route=model.querySelector('[data-layer="capacity-traffic"]'),incoming=model.querySelector('[data-layer="incoming-traffic"] path'),existing=model.querySelector('[data-layer="traffic"] path');
+                const animations=[server.getAnimations()[0],route.getAnimations()[0],incoming.getAnimations().find(a=>a.animationName.includes('demand-density'))];
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const sample=phase=>{animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);const rect=server.getBoundingClientRect();return {server:{x:rect.x,y:rect.y,opacity:Number(getComputedStyle(server).opacity)},route:Number(getComputedStyle(route).opacity),density:getComputedStyle(incoming).strokeDasharray};};
+                const result=[sample(.10),sample(.28),sample(.54),sample(.72)];
+                const a=model.querySelector('[data-layer="server-a"]').getBoundingClientRect(),b=model.querySelector('[data-layer="server-b"]').getBoundingClientRect(),c=server.getBoundingClientRect();
+                const row=[a,b,c].map(r=>({left:r.left,right:r.right,top:r.top,height:r.height}));
+                const existingRunning=existing.getAnimations().some(a=>a.playState==='running');
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return {result,row,existingRunning};
+            });
+            const [idle,more,landed,connected]=frames.result;
+            assert.notEqual(idle.density,more.density,'Demand rises before capacity connects');
+            assert.ok(Math.abs(more.server.x-connected.server.x)<1 && more.server.y<connected.server.y-5,'New rack descends vertically into a separate slot');
+            assert.equal(landed.route,0,'No traffic sent to an unconnected rack');
+            assert.equal(connected.route,1,'Traffic routes after rack is seated');
+            assert.ok(frames.existingRunning,'Existing server traffic continues while capacity changes');
+            assert.ok(frames.row.every(r=>Math.abs(r.top-frames.row[0].top)<1 && Math.abs(r.height-frames.row[0].height)<1),'Three rack silhouettes share one visual row');
+            assert.ok(frames.row[0].right<frames.row[1].left && frames.row[1].right<frames.row[2].left,'No server obscures another');
+            for(const [phase,label] of [[.10,'two-racks'],[.28,'new-capacity'],[.54,'landed'],[.72,'three-racks']]){
+                await scaling.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await scaling.screenshot({path:`${screenshotDir}/portfolio-scalable-${label}.png`});
+            }
+            await scaling.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
     }
     assert.deepEqual(animationErrors, []);
