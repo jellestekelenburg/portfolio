@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Pause, Play } from 'lucide-vue-next';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import AppHead from '@/components/AppHead.vue';
@@ -52,7 +51,6 @@ const principles = [
     },
 ];
 
-const motionPaused = ref(false);
 const hero = ref<HTMLElement | null>(null);
 const reduce = useReducedMotion();
 const { scrollYProgress } = useScroll({
@@ -68,7 +66,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
     <div
         class="engineering-site min-h-screen overflow-clip bg-portfolio-ink font-sans text-[17px] leading-[1.65] text-portfolio-paper"
     >
-        <PortfolioCursor :paused="motionPaused" />
+        <PortfolioCursor />
         <AppHead
             title="AI-native software engineer"
             description="Jelle Stekelenburg, an AI-native software engineer in the Netherlands. Focused on dependable systems, security, and long-term engineering thinking."
@@ -84,22 +82,22 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
             <section
                 id="home"
                 ref="hero"
-                class="hero relative isolate flex min-h-[max(730px,100svh)] items-start overflow-hidden pt-(--header-height) nav:min-h-[850px] split:min-h-[max(740px,100svh)] split:items-center"
+                class="hero relative isolate mx-auto flex min-h-[max(730px,100svh)] max-w-6xl items-start overflow-hidden pt-(--header-height) nav:min-h-[850px] split:min-h-[max(740px,100svh)] split:items-center"
             >
                 <motion.div
                     class="hero-art pointer-events-none absolute -right-[22%] -bottom-[7%] -z-10 h-[44%] w-[110%] nav:-right-[12%] nav:-bottom-[3%] nav:h-1/2 nav:w-[85%] split:-right-[5%] split:-bottom-[5%] split:h-[76%] split:w-3/5"
                     :style="{
-                        y: reduce || motionPaused ? 0 : visualY,
-                        opacity: reduce || motionPaused ? 1 : visualOpacity,
+                        y: reduce ? 0 : visualY,
+                        opacity: reduce ? 1 : visualOpacity,
                     }"
                     aria-hidden="true"
-                    ><SystemsGrid :paused="motionPaused"
+                    ><SystemsGrid
                 /></motion.div>
                 <div
                     class="hero-content relative z-[2] shell w-full pt-[70px] nav:pt-[105px] split:pt-10 split:pb-[90px]"
                 >
                     <h1
-                        class="hero-heading w-max max-w-full text-[clamp(47px,9.7vw,61px)] leading-[0.96] tracking-[-0.046em] max-compact:text-[clamp(39px,12.6vw,47px)] nav:text-[clamp(61px,9vw,88px)] nav:tracking-[-0.052em] split:text-[clamp(68px,6.15vw,106px)]"
+                        class="hero-heading w-max max-w-full text-[clamp(47px,9.7vw,61px)] leading-[0.96] tracking-[-0.046em] max-compact:text-[clamp(39px,12.6vw,47px)] nav:text-[clamp(61px,9vw,88px)] nav:tracking-[-0.052em] split:text-[clamp(68px,6.15vw,90px)]"
                     >
                         <span class="sr-only"
                             >Build for the moments that matter.</span
@@ -155,38 +153,17 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                         ></motion.div
                     >
                 </div>
-                <button
-                    v-if="!reduce"
-                    class="motion-control absolute right-(--gutter) bottom-4 z-[4] inline-flex cursor-pointer items-center gap-[7px] border border-[#333c24] bg-[#080a06d9] px-2.5 py-[7px] text-[11px] text-[#b1b8a5] nav:bottom-6"
-                    type="button"
-                    :aria-pressed="motionPaused"
-                    :aria-label="
-                        motionPaused
-                            ? 'Resume ambient motion'
-                            : 'Pause ambient motion'
-                    "
-                    @click="motionPaused = !motionPaused"
-                >
-                    <Play v-if="motionPaused" :size="13" /><Pause
-                        v-else
-                        :size="13"
-                    /><span
-                        >Ambient motion {{ motionPaused ? 'off' : 'on' }}</span
-                    >
-                </button>
             </section>
             <section
                 id="approach"
                 tabindex="-1"
-                class="manifesto relative isolate grid min-h-[590px] place-items-center overflow-hidden py-[90px] nav:min-h-[620px] nav:py-[100px] split:min-h-[740px] split:py-[145px]"
+                class="manifesto relative isolate mx-auto grid min-h-[590px] max-w-6xl place-items-center overflow-hidden py-[90px] nav:min-h-[620px] nav:py-[100px] split:min-h-[740px] split:py-[145px]"
             >
                 <div
                     class="manifesto-surface absolute inset-x-0 inset-y-[18px] -z-10 bg-[#111210]"
                     aria-hidden="true"
                 />
-                <div
-                    class="manifesto-content shell max-w-[1020px] px-[23px] text-center nav:px-[35px] split:px-(--gutter)"
-                >
+                <div class="manifesto-content shell text-center">
                     <motion.h2
                         class="display-title"
                         :initial="reduce ? false : { opacity: 0, y: 34 }"
@@ -203,7 +180,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                     />
                 </div>
             </section>
-            <PortfolioWork :paused="motionPaused" />
+            <PortfolioWork />
             <section id="principles" tabindex="-1" class="principles-section">
                 <div class="shell chapter-heading">
                     <motion.h2
@@ -215,22 +192,19 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                         >My engineering<br /><em>principles<PixelPeriod /></em
                     ></motion.h2>
                 </div>
-                <PrincipleExplorer
-                    :principles="principles"
-                    v-model:paused="motionPaused"
-                />
+                <PrincipleExplorer :principles="principles" />
             </section>
-            <PortfolioReading :paused="motionPaused" />
+            <PortfolioReading />
             <section
                 id="contact"
                 tabindex="-1"
-                class="contact-section relative isolate grid min-h-[540px] place-items-center overflow-hidden py-[75px] text-center nav:min-h-[560px] nav:py-[110px] split:min-h-[650px]"
+                class="contact-section relative isolate mx-auto grid min-h-[540px] max-w-6xl place-items-center overflow-hidden py-[75px] text-center nav:min-h-[560px] nav:py-[110px] split:min-h-[650px]"
             >
                 <div
                     class="contact-art pointer-events-none absolute -right-[30%] -bottom-[27%] -left-[45%] -z-10 h-4/5 opacity-[0.56] nav:-inset-x-[8%]"
                     aria-hidden="true"
                 >
-                    <SystemsGrid variant="contact" :paused="motionPaused" />
+                    <SystemsGrid variant="contact" />
                 </div>
                 <div class="contact-layout relative z-[2] shell">
                     <motion.h2

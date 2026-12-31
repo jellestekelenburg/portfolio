@@ -118,7 +118,7 @@ Clear names, structure and consistent conventions should make code understandabl
 
 Naming / conventions / shared context
 
-Each illustration is a distinct, original axonometric model with dimensional surfaces, layered geometry, restrained lime accents and deliberate motion rather than a technical flowchart. Secure: a luminous protected core framed by separated perimeter layers. Scalable: independently replaceable units with a new unit floating into an empty slot. Timeless: an unchanged structural foundation and interface beneath replaceable layers. Functionality: test foundation, implementation layer, verification and the finished result. Readable: overlapping sheets with consistent indentation for shared human/AI context. Crossfade between studies while preserving native scroll and pause/reduced-motion fallback. The models are conceptual illustrations, not claims about employer systems or achieved performance.
+Each illustration is an original axonometric study with recognizable objects, dimensional surfaces, restrained lime accents and a purposeful cause-and-effect motion. Secure: a padlock closes around protected data. Scalable: incoming traffic is distributed to extra server capacity. Timeless: implementation changes while its foundation and interface stay stable. Functionality: the test, implementation and verified result form a sequence. Readable: clear code structure aligns across the human and AI reader’s layers. Crossfade between studies while preserving native scroll, reduced-motion and offscreen behavior. No manual motion controls. All sections share a centered max-w-6xl editorial measure. The models are conceptual illustrations, not claims about employer systems or achieved performance.
 
 ### 05 / Selected work
 

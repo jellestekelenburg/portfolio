@@ -11,7 +11,15 @@
     --color-portfolio-secondary: #b7bbb7;
 }
 @utility shell {
-    @apply mx-auto max-w-[1680px] px-(--gutter);
+    @apply mx-auto w-full max-w-6xl px-(--gutter);
+}
+/* Framed content aligns to the inner edges of the shared editorial shell. */
+@utility content-frame {
+    @apply mx-auto;
+    width: min(
+        calc(100% - 2 * var(--gutter)),
+        calc(var(--container-6xl) - 2 * var(--gutter))
+    );
 }
 @utility eyebrow {
     @apply font-grotesk text-xs leading-normal tracking-[0.035em] text-portfolio-muted;
@@ -25,7 +33,7 @@
 @utility section-lede {
     @apply mt-[30px] max-w-[620px] text-[clamp(17px,1.6vw,22px)] leading-[1.55] text-[#9ca29e];
 }
-/* One continuous, edge-to-edge composition with an original square field. */
+/* Shared editorial measure with the original square field. */
 .engineering-site {
     --paper: var(--color-portfolio-paper);
     --muted: var(--color-portfolio-muted);
@@ -35,7 +43,7 @@
     --accent-bright: var(--color-portfolio-accent);
     --mono: 'Space Grotesk', ui-monospace, monospace;
     --serif: 'DM Sans', system-ui, sans-serif;
-    --gutter: clamp(24px, 2.85vw, 56px);
+    --gutter: clamp(24px, 2.85vw, 40px);
     --header-height: 88px;
     color-scheme: dark;
 }
@@ -205,21 +213,21 @@
     max-height: calc(100svh - var(--header-height));
 }
 .principle-stage--scroll .architecture-svg {
-    max-height: min(480px, calc(100svh - var(--header-height) - 190px));
+    max-height: min(500px, calc(100svh - var(--header-height) - 165px));
 }
 .principle-stage--scroll .principle-list {
     min-height: 0;
-    padding-block: clamp(8px, 2vh, 30px);
+    padding-block: clamp(12px, 3vh, 36px);
 }
 .principle-stage--scroll .principle-toggle {
-    min-height: 48px;
-    padding-block: clamp(9px, 1.6vh, 16px);
+    min-height: clamp(52px, 8vh, 110px);
+    padding-block: clamp(10px, 2vh, 30px);
 }
 .principle-stage--scroll .principle-panel > p {
-    padding-block: clamp(10px, 2vh, 25px);
+    padding-block: clamp(16px, 3vh, 42px);
 }
-/* Each study is a projected, layered model. Animate only the floating
-   layer, and crossfade the complete model at chapter boundaries. */
+/* Crossfade the complete study at chapter boundaries. Scene-specific
+   action lives with the model geometry. */
 .principle-model {
     transform: translateY(0);
 }
@@ -236,85 +244,6 @@
 .model-scene-leave-to {
     opacity: 0;
     transform: translateY(-9px);
-}
-.principle-model.is-flowing .model-motion {
-    animation: layer-float 4s ease-in-out infinite;
-    animation-delay: var(--layer-delay);
-}
-@keyframes layer-float {
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(-11px);
-    }
-}
-/* Motions describe different engineering actions, not an identical hover. */
-.principle-model.is-flowing [data-layer='new-capacity'] {
-    animation-name: capacity-fit;
-    animation-duration: 5.2s;
-}
-@keyframes capacity-fit {
-    0%,
-    100% {
-        transform: translateY(-8px);
-    }
-    45%,
-    66% {
-        transform: translateY(28px);
-    }
-}
-.principle-model.is-flowing [data-layer='future-module'] {
-    animation-name: module-lift;
-    animation-duration: 5s;
-}
-@keyframes module-lift {
-    0%,
-    100% {
-        transform: translate(0, 0);
-    }
-    50% {
-        transform: translate(12px, -19px);
-    }
-}
-.principle-model.is-flowing [data-layer='test-foundation'] {
-    animation-name: test-signal;
-}
-@keyframes test-signal {
-    0%,
-    100% {
-        filter: brightness(1);
-    }
-    50% {
-        filter: brightness(1.3);
-    }
-}
-.principle-model.is-flowing [data-layer='verification'] {
-    animation-name: verified-layer;
-}
-@keyframes verified-layer {
-    0%,
-    100% {
-        transform: translateY(0);
-        filter: brightness(0.9);
-    }
-    50% {
-        transform: translateY(-7px);
-        filter: brightness(1.3);
-    }
-}
-.principle-model.is-flowing [data-layer='front-sheet'] {
-    animation-name: sheet-separate;
-}
-@keyframes sheet-separate {
-    0%,
-    100% {
-        transform: translate(0, 0);
-    }
-    50% {
-        transform: translate(9px, -8px);
-    }
 }
 .editorial-motif--systems {
     mask-image: linear-gradient(

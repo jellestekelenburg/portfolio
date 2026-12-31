@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'motion-v';
 import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
 
-const { paused } = defineProps<{ paused: boolean }>();
 const reduce = useReducedMotion();
 
 const books = [
@@ -71,10 +70,10 @@ const books = [
             </p>
         </div>
         <div
-            class="learning-list grid border-y border-portfolio-line split:grid-cols-2"
+            class="learning-list content-frame grid border-y border-portfolio-line split:grid-cols-2"
         >
             <div
-                class="reading-intro flex flex-col justify-center px-(--gutter) py-[35px] split:py-[clamp(35px,5vw,75px)]"
+                class="reading-intro flex flex-col justify-center px-6 py-[35px] nav:px-10 split:py-[clamp(35px,5vw,75px)]"
             >
                 <span class="eyebrow">A selection from my bookshelf</span>
                 <p
@@ -94,7 +93,6 @@ const books = [
                 </p>
                 <EditorialMotif
                     variant="reading"
-                    :paused="paused"
                     class="reading-motif mt-8 split:mt-10"
                 />
             </div>
@@ -104,7 +102,7 @@ const books = [
                 <article
                     v-for="book in books"
                     :key="book.title"
-                    class="reading-row grid grid-cols-[20px_minmax(0,1fr)] gap-x-3.5 gap-y-2 border-b border-portfolio-line px-(--gutter) py-5 last:border-b-0 nav:grid-cols-[22px_minmax(0,1fr)] nav:gap-x-[22px] nav:gap-y-[11px] nav:py-6"
+                    class="reading-row grid grid-cols-[20px_minmax(0,1fr)] gap-x-3.5 gap-y-2 border-b border-portfolio-line px-6 py-5 last:border-b-0 nav:grid-cols-[22px_minmax(0,1fr)] nav:gap-x-[22px] nav:gap-y-[11px] nav:px-10 nav:py-6"
                 >
                     <span class="pt-[7px] eyebrow text-portfolio-accent">{{
                         book.number

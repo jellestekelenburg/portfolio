@@ -171,12 +171,7 @@ try {
     await motionPage.waitForFunction(() => { const canvas = document.querySelector('.systems-field--hero'); const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data; return data.some((value, i) => i % 4 === 3 && value > 0); });
     const before = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
     await motionPage.waitForFunction((previous) => document.querySelector('.systems-field--hero').toDataURL() !== previous, before);
-    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
-    const frozen = await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL());
-    await motionPage.waitForTimeout(180);
-    assert.equal(await motionPage.locator('.systems-field--hero').evaluate((canvas) => canvas.toDataURL()), frozen);
-    await motionPage.getByRole('button', { name: 'Resume ambient motion' }).click();
+    assert.equal(await motionPage.getByRole('button', {name:/pause|resume.*motion|resume flow/i}).count(), 0, 'No manual motion controls');
     await motionPage.waitForFunction(() => [...document.querySelectorAll('.hero-line > span, .hero-lede, .hero-content > div')].every((element) => getComputedStyle(element).opacity === '1'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-hero.png` });
     assert.ok(await motionPage.locator('.site-header').evaluate((header) => getComputedStyle(header).backdropFilter.includes('blur')), 'Header uses a translucent blur when supported');
@@ -230,16 +225,15 @@ try {
         await motionPage.waitForFunction(({ variant, firstOpacity }) => getComputedStyle(document.querySelector(`.editorial-motif--${variant} .is-path`)).opacity !== firstOpacity, {variant, firstOpacity});
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motif-${variant}.png` });
     }
-    await motionPage.getByRole('button', { name: 'Pause ambient motion' }).click();
-    assert.equal(await motionPage.locator('.portfolio-cursor').count(), 0, 'Global pause disables the animated cursor');
-    await motionPage.locator('.editorial-motif--reading').scrollIntoViewIfNeeded();
-    assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll((pixels) => pixels.every((pixel) => getComputedStyle(pixel).animationPlayState === 'paused')), 'Global pause stops editorial motion');
+    // No global toggle: offscreen artwork stops on its own.
+    await motionPage.locator('#home').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await motionPage.waitForFunction(()=>!document.querySelector('.editorial-motif--reading').classList.contains('is-running'));
+    assert.ok(await motionPage.locator('.editorial-motif--reading .is-path').evaluateAll(pixels=>pixels.every(pixel=>getComputedStyle(pixel).animationPlayState==='paused')));
     const preview = motionPage.locator('.work-image img');
     await preview.scrollIntoViewIfNeeded();
     await preview.evaluate((img) => img.decode());
     assert.equal(await motionPage.locator('.work-image button, .work-image .nuvio-scene').count(), 0);
     await motionPage.locator('.work-feature').screenshot({path: `${screenshotDir}/portfolio-nuvio-cover.png`});
-    await motionPage.getByRole('button', {name:'Resume ambient motion'}).click();
 
     const contactButton = motionPage.getByRole('link', { name: 'Say hello' });
     await contactButton.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -306,16 +300,14 @@ try {
     }
     await scrollPrinciple(motionPage,2);
     const activeModel = motionPage.locator('.principle-model[data-model="2"]');
-    await activeModel.locator('.model-motion').waitFor();
+    await activeModel.locator('.model-motion').first().waitFor();
     await motionPage.waitForFunction(() => document.querySelectorAll('.principle-model').length === 1 && document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
     const position = await activeModel.locator('.model-motion').first().evaluate(layer => layer.getBoundingClientRect().y);
     await motionPage.waitForFunction(y => Math.abs(document.querySelector('.principle-model[data-model="2"] .model-motion').getBoundingClientRect().y-y)>2, position);
-    await motionPage.getByRole('button', { name: 'Pause flow' }).click();
-    assert.equal(await motionPage.locator('.principle-model.is-flowing').count(), 0);
-    assert.ok(await activeModel.locator('.model-motion').evaluateAll(layers => layers.every(layer => getComputedStyle(layer).animationName === 'none')));
-    assert.equal(await motionPage.getByRole('button', { name: 'Resume ambient motion' }).getAttribute('aria-pressed'), 'true');
-    await motionPage.getByRole('button', { name: 'Resume flow' }).click();
-    await motionPage.waitForFunction(() => document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
+    await motionPage.locator('#home').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await motionPage.waitForFunction(()=>!document.querySelector('.principle-model')?.classList.contains('is-flowing'));
+    await scrollPrinciple(motionPage,2);
+    await motionPage.waitForFunction(()=>document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
     await motionPage.screenshot({ path: `${screenshotDir}/portfolio-motion-principles.png` });
     for (const [index, title] of ['Secure by design.', 'Scale without tangling.', 'Built to outlast change.', 'Function over cleverness.', 'Readable by humans and AI.'].entries()) {
         await motionPage.getByRole('button', { name: title }).click();
@@ -334,11 +326,67 @@ try {
             const panel = document.querySelector(`#principle-panel-${index}`);
             return panel && document.querySelectorAll('.principle-panel').length === 1 && getComputedStyle(panel).opacity === '1' && document.querySelectorAll('.principle-model').length === 1 && document.querySelector(`.principle-model[data-model="${index}"]`);
         }, index);
+        const actions = [
+            ['shackle','lock-body',0.10,0.55],
+            ['new-capacity','platform',0.10,0.60],
+            ['future-module','interface',0.20,0.75],
+            ['verification','test-condition',0.20,0.75],
+            ['aligned-sheet','desk',0.10,0.60],
+        ];
+        const [action,foundation,early,late]=actions[index];
+        const behavior=await motionPage.locator(`.principle-model[data-model="${index}"]`).evaluate((model,{action,foundation,early,late})=>{
+            const moving=model.querySelector(`[data-layer="${action}"]`),fixed=model.querySelector(`[data-layer="${foundation}"]`);
+            const animation=moving?.getAnimations()[0];
+            if(!animation||!fixed) return null;
+            const elapsed=animation.currentTime;
+            const duration=Number(animation.effect.getTiming().duration);
+            animation.pause();
+            const sample=phase=>{animation.currentTime=duration*phase;const style=getComputedStyle(moving);return {transform:style.transform,opacity:Number(style.opacity),fixed:getComputedStyle(fixed).transform};};
+            const before=sample(early),after=sample(late);
+            animation.currentTime=elapsed;
+            animation.play();
+            return {before,after};
+        },{action,foundation,early,late});
+        assert.ok(behavior && (behavior.before.transform!==behavior.after.transform || behavior.before.opacity!==behavior.after.opacity), `Meaningful transition: ${action}`);
+        assert.equal(behavior.before.fixed,behavior.after.fixed,'Stable foundation does not shift');
+        if ([1,2,3].includes(index)) assert.ok(behavior.after.opacity>behavior.before.opacity, 'The new capacity, replacement or verified result emerges after its initiating condition');
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
     }
     assert.deepEqual(animationErrors, []);
     await motionPage.close();
-    console.log('Motion canvas, pause/resume and principle explorer: passed');
+    console.log('Motion canvas, offscreen suspension and principle explorer: passed');
+    const wide = await browser.newPage({ viewport: { width: 2560, height: 1440 }, reducedMotion: 'no-preference' });
+    await wide.goto(baseUrl);
+    await wide.locator('.principle-stage--scroll').waitFor();
+    const measures = await wide.evaluate(() => {
+        const inner = el => {
+            const b = el.getBoundingClientRect(), style = getComputedStyle(el);
+            return [b.left + parseFloat(style.paddingLeft), b.right - parseFloat(style.paddingRight)];
+        };
+        const frame = el => { const b=el.getBoundingClientRect();return [b.left,b.right]; };
+        const shells = ['.hero-content','.site-header .shell','.split-intro','.learning-heading','.chapter-heading','.contact-layout','.site-footer','.tool-line'];
+        const reference=inner(document.querySelector('.hero-content'));
+        return {reference,shells:shells.map(selector=>[selector,inner(document.querySelector(selector))]),frames:['.work-feature','.principle-stage','.learning-list'].map(selector=>[selector,frame(document.querySelector(selector))]),overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    assert.ok(measures.reference[1]-measures.reference[0]<=1152 && !measures.overflow);
+    for(const [selector,extent] of [...measures.shells,...measures.frames]) {
+        assert.ok(extent.every((value,index)=>Math.abs(value-measures.reference[index])<2), selector+' should use the shared measure');
+    }
+    await scrollPrinciple(wide,2);
+    const wideLayout=await wide.locator('.principle-list').evaluate(el=>({height:el.getBoundingClientRect().height,overflow:el.scrollHeight>el.clientHeight+2}));
+    assert.ok(wideLayout.height>=450 && !wideLayout.overflow,'Roomy desktop must give principles sufficient breathing room.');
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-principles.png`});
+    await wide.goto(baseUrl+'/projects/nuvio');
+    await wide.locator('article > header h1').waitFor();
+    const projectMeasures=await wide.evaluate(()=>{
+        const header=document.querySelector('article > header.shell'),style=getComputedStyle(header),r=header.getBoundingClientRect();
+        const figure=document.querySelector('article > figure'),f=figure.getBoundingClientRect();
+        return [r.left+parseFloat(style.paddingLeft),r.right-parseFloat(style.paddingRight),f.left,f.right];
+    });
+    assert.ok(Math.abs(projectMeasures[0]-projectMeasures[2])<2 && Math.abs(projectMeasures[1]-projectMeasures[3])<2,'Nuvio cover and text share the measure');
+    assert.ok(await wide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await wide.screenshot({path:`${screenshotDir}/portfolio-wide-project.png`});
+    await wide.close();
     const laptop = await browser.newPage({ viewport: { width: 1280, height: 720 }, reducedMotion: 'no-preference' });
     await laptop.goto(baseUrl);
     await laptop.waitForFunction(()=>document.querySelector('.principle-stage--scroll'));
@@ -613,7 +661,7 @@ try {
         const figure=step.locator('.architecture-visual');
         await figure.scrollIntoViewIfNeeded();
         await figure.locator('.principle-model.is-flowing').waitFor();
-        await phone.waitForFunction(index => document.querySelector(`[data-principle-step="${index}"] .model-motion`)?.getAnimations().some(animation => animation.playState === 'running'), index);
+        await phone.waitForFunction(index => document.querySelector(`[data-principle-step="${index}"] .model-motion`)?.getAnimations({subtree:true}).some(animation => animation.playState === 'running'), index);
         await phone.screenshot({path:`${screenshotDir}/portfolio-webkit-principle-${index}-320.png`});
     }
     assert.equal(await phone.locator('#main-navigation [aria-current="location"]').getAttribute('href'),'#principles');

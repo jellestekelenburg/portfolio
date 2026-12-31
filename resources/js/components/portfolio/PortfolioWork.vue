@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from 'motion-v';
 import EditorialMotif from '@/components/EditorialMotif.vue';
 import PixelPeriod from '@/components/PixelPeriod.vue';
 
-const props = defineProps<{ paused: boolean }>();
 const reduce = useReducedMotion();
 
 const tools = [
@@ -27,7 +26,6 @@ const tools = [
         >
             <EditorialMotif
                 variant="systems"
-                :paused="props.paused"
                 class="side-pattern mt-2.5 w-full max-w-[300px] max-split:order-2 split:mt-0 split:max-w-[440px]"
             />
             <div>
@@ -48,10 +46,10 @@ const tools = [
             </div>
         </div>
         <article
-            class="work-feature grid items-stretch border-y border-portfolio-line split:grid-cols-2"
+            class="work-feature content-frame grid items-stretch border-y border-portfolio-line split:grid-cols-2"
         >
             <div
-                class="work-image grid place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_55%_30%,#272b3a_0%,#111217_62%,#090a0d_100%)] p-6 nav:p-[clamp(32px,5vw,86px)] split:min-h-[350px]"
+                class="work-image grid place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_55%_30%,#272b3a_0%,#111217_62%,#090a0d_100%)] p-6 nav:p-[clamp(24px,3vw,48px)] split:min-h-[350px]"
             >
                 <img
                     src="/img/file-manager.webp"
@@ -63,7 +61,7 @@ const tools = [
                 />
             </div>
             <div
-                class="work-copy flex flex-col justify-center self-stretch border-t border-portfolio-line px-(--gutter) py-[35px] nav:py-[clamp(36px,5.5vw,80px)] split:border-t-0 split:border-l"
+                class="work-copy flex flex-col justify-center self-stretch border-t border-portfolio-line px-6 py-[35px] nav:px-10 nav:py-[clamp(36px,5.5vw,80px)] split:border-t-0 split:border-l"
             >
                 <p class="eyebrow">Personal project / File management</p>
                 <h3 class="mt-[18px] mb-5 text-[clamp(52px,5vw,82px)]">
@@ -100,7 +98,7 @@ const tools = [
             </div>
         </article>
         <div
-            class="tool-line shell border-b border-portfolio-line py-[30px] nav:flex nav:items-center nav:gap-[35px]"
+            class="tool-line content-frame border-b border-portfolio-line py-[30px] nav:flex nav:items-center nav:gap-[35px]"
         >
             <p class="eyebrow">My day-to-day toolkit</p>
             <ul

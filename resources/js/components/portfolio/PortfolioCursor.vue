@@ -4,14 +4,11 @@ import {
     useEventListener,
     useMediaQuery,
 } from '@vueuse/core';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
-const props = defineProps<{ paused: boolean }>();
-
-const supported = useMediaQuery(
+const enabled = useMediaQuery(
     '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)',
 );
-const enabled = computed(() => supported.value && !props.paused);
 const follower = ref<HTMLElement | null>(null);
 const visible = ref(false);
 const interactive = ref(false);

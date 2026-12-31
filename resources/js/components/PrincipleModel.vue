@@ -4,7 +4,7 @@ import { computed, useId } from 'vue';
 type Point = [number, number, number];
 type Tone = 'dark' | 'light' | 'accent' | 'glass';
 type Face = { d: string; tone: string; stroke?: string; width?: number };
-type Layer = { name: string; faces: Face[]; move?: boolean; delay?: number };
+type Layer = { name: string; faces: Face[]; move?: boolean };
 
 const props = defineProps<{ active: number; flowing: boolean }>();
 const id = useId();
@@ -108,45 +108,33 @@ function inlay(
     };
 }
 
-function guide(size: number, bottom: number, top: number): Face[] {
-    const h = size / 2;
-    return [
-        line(
-            [
-                [-h, -h, bottom],
-                [-h, -h, top],
-            ],
-            '#54634a',
-            0.6,
-        ),
-        line(
-            [
-                [h, -h, bottom],
-                [h, -h, top],
-            ],
-            '#54634a',
-            0.6,
-        ),
-        line(
-            [
-                [-h, h, bottom],
-                [-h, h, top],
-            ],
-            '#54634a',
-            0.6,
-        ),
-        line(
-            [
-                [h, h, bottom],
-                [h, h, top],
-            ],
-            '#54634a',
-            0.6,
-        ),
-    ];
+function server(x: number, y: number, tone: Tone): Face[] {
+    const faces = block(x, y, 14, 38, 40, 51, tone);
+    // Rack slots, nested in the visible face, distinguish servers from cubes.
+    for (const z of [25, 38, 51]) {
+        faces.push(
+            line(
+                [
+                    [x + 5, y + 40.3, z],
+                    [x + 27, y + 40.3, z],
+                ],
+                '#131c0f',
+                5,
+            ),
+            line(
+                [
+                    [x + 31, y + 40.5, z],
+                    [x + 33, y + 40.5, z],
+                ],
+                '#c6ff33',
+                2.4,
+            ),
+        );
+    }
+    return faces;
 }
 
-function panel(
+function codeSheet(
     x: number,
     y: number,
     bottom: number,
@@ -155,207 +143,395 @@ function panel(
     tone: Tone,
 ): Face[] {
     const top = bottom + h;
-    const a: Point = [x, y, bottom];
-    const b: Point = [x + w, y, bottom];
-    const c: Point = [x + w, y, top];
-    const d: Point = [x, y, top];
-    const edge = tone === 'accent' ? '#c6ff33' : '#83936a';
+    const a: Point = [x, y + 4, bottom];
+    const b: Point = [x + w, y + 4, bottom];
+    const c: Point = [x + w, y + 4, top];
+    const d: Point = [x, y + 4, top];
+    const edge = '#8da36a';
     const faces: Face[] = [
         { d: polygon([a, b, c, d]), tone: `${tone}-top`, stroke: edge },
         {
-            d: polygon([b, [x + w, y + 4, bottom], [x + w, y + 4, top], c]),
+            d: polygon([d, c, [x + w, y, top], [x, y, top]]),
             tone: `${tone}-side`,
             stroke: edge,
         },
+        line(
+            [
+                [x + 8, y + 4.3, top - 17],
+                [x + w - 8, y + 4.3, top - 17],
+            ],
+            '#a2b17f',
+        ),
+        line(
+            [
+                [x + 17, y + 4.3, bottom + 12],
+                [x + 17, y + 4.3, top - 24],
+            ],
+            '#526043',
+        ),
     ];
-    // Consistent indentation and line lengths, not placeholder text.
-    for (const [index, length] of [0.62, 0.36, 0.51, 0.27, 0.58].entries()) {
-        const z = top - 23 - index * 14;
-        const indent = index === 1 || index === 2 ? 18 : 10;
+
+    // Visible indentation rails and grouped, token-like syntax strokes.
+    const code = [
+        { indent: 0, tokens: [17, 7] },
+        { indent: 1, tokens: [13, 14] },
+        { indent: 2, tokens: [9, 8] },
+        { indent: 2, tokens: [15, 4] },
+        { indent: 1, tokens: [16, 5] },
+        { indent: 0, tokens: [7] },
+    ];
+    for (const [index, row] of code.entries()) {
+        const z = top - 29 - index * 14;
+        let cursor = x + 23 + row.indent * 7;
         faces.push(
             line(
                 [
-                    [x + indent, y + 0.2, z],
-                    [x + indent + w * length, y + 0.2, z],
+                    [x + 7, y + 4.4, z],
+                    [x + 12, y + 4.4, z],
                 ],
-                index === 0 || index === 4 ? '#bce77b' : '#7b8b68',
-                index === 0 ? 2 : 1.4,
+                '#748261',
+                1.2,
             ),
         );
+        for (const [tokenIndex, length] of row.tokens.entries()) {
+            faces.push(
+                line(
+                    [
+                        [cursor, y + 4.5, z],
+                        [cursor + length, y + 4.5, z],
+                    ],
+                    tokenIndex === 0 ? '#c1e690' : '#82966c',
+                    2.2,
+                ),
+            );
+            cursor += length + 4;
+        }
     }
     return faces;
 }
 
+const shackle: Face[] = [11, 6].map((width, index) => ({
+    d: `M ${project([-27, 16, 84])} L ${project([-27, 16, 123])} C ${project([-27, 16, 155])} ${project([27, 16, 155])} ${project([27, 16, 123])} L ${project([27, 16, 58])}`,
+    tone: 'none',
+    stroke: index === 0 ? '#293720' : '#cbe99a',
+    width,
+}));
+
+const commonRoute = line(
+    [
+        [-96, 39, 12],
+        [-66, 39, 12],
+        [-45, 39, 12],
+        [-45, -1, 12],
+    ],
+    '#b8ee73',
+    2.2,
+);
+const existingRoute = line(
+    [
+        [-45, -1, 12],
+        [-5, -1, 12],
+        [-5, -34, 12],
+        [21, -34, 12],
+        [54, -34, 12],
+    ],
+    '#b8ee73',
+    2.2,
+);
+const growthRoute = line(
+    [
+        [-45, -1, 12],
+        [19, -1, 12],
+        [19, 39, 12],
+        [54, 39, 12],
+    ],
+    '#c6ff33',
+    2.2,
+);
+
 const scenes: Layer[][] = [
-    // Secure: a protected core, surrounded by two open perimeter layers.
+    // Secure: lift the actual longer-legged shackle to expose one open end,
+    // then seat both legs and keep the body and its keyhole still.
     [
         { name: 'foundation', faces: block(-78, -78, 0, 156, 156, 12) },
-        { name: 'lower-perimeter', faces: frame(144, 20, 33, 7, 'glass') },
+        { name: 'lock-footing', faces: frame(118, 13, 12, 4, 'glass') },
+        { name: 'shackle', move: true, faces: shackle },
         {
-            name: 'protected-core',
-            move: true,
+            name: 'lock-body',
             faces: [
-                ...block(-26, -26, 54, 52, 52, 45, 'accent'),
-                inlay(-10, -10, 99.3, 20, 'dark-top'),
-                inlay(-5, -5, 99.6, 10),
+                ...block(-46, -34, 18, 92, 68, 66, 'light'),
+                ...block(-46, -34, 18, 92, 68, 8, 'dark'),
+                line(
+                    [
+                        [-37, 34.3, 73],
+                        [37, 34.3, 73],
+                    ],
+                    '#97ac72',
+                ),
+                line(
+                    [
+                        [-37, 34.3, 40],
+                        [37, 34.3, 40],
+                    ],
+                    '#32442c',
+                ),
+                line(
+                    [
+                        [-27, 16, 84.4],
+                        [-21, 16, 84.4],
+                    ],
+                    '#131e10',
+                    6,
+                ),
+                line(
+                    [
+                        [24, 16, 84.4],
+                        [30, 16, 84.4],
+                    ],
+                    '#131e10',
+                    6,
+                ),
+                // The sloped front face carries a familiar circular keyhole.
+                line(
+                    [
+                        [0, 34.5, 58],
+                        [0, 34.5, 58.5],
+                    ],
+                    '#10180d',
+                    12,
+                ),
+                line(
+                    [
+                        [0, 34.5, 54],
+                        [0, 34.5, 44],
+                    ],
+                    '#10180d',
+                    5.5,
+                ),
+                line(
+                    [
+                        [0, 34.6, 58],
+                        [0, 34.6, 58.5],
+                    ],
+                    '#d7e5a9',
+                    7.5,
+                ),
+                line(
+                    [
+                        [0, 34.6, 54],
+                        [0, 34.6, 45],
+                    ],
+                    '#d7e5a9',
+                    3,
+                ),
             ],
         },
         {
-            name: 'upper-perimeter',
+            name: 'secured-signal',
             move: true,
-            delay: -1.6,
-            faces: frame(130, 18, 123, 6, 'glass'),
+            faces: [
+                line(
+                    [
+                        [-29, 34.7, 32],
+                        [-24, 34.7, 27],
+                        [-14, 34.7, 39],
+                    ],
+                    '#c6ff33',
+                    2.6,
+                ),
+            ],
         },
     ],
-    // Scalable: separately replaceable units across a shared modular foundation.
+    // Scalable: load reaches a small router, branches to existing racks,
+    // then travels along the extra route once the new rack is connected.
     [
         {
             name: 'platform',
             faces: [
-                ...block(-96, -76, 0, 192, 152, 10),
-                ...[-52, -2, 48].flatMap((x) => [
-                    line(
-                        [
-                            [x, -72, 10.3],
-                            [x, 72, 10.3],
-                        ],
-                        '#546646',
-                    ),
-                ]),
-                line(
-                    [
-                        [-92, 0, 10.3],
-                        [92, 0, 10.3],
-                    ],
-                    '#546646',
-                ),
+                ...block(-99, -73, 0, 198, 146, 10),
                 {
-                    d: polygon(plane(33, 15, 10.4, 36, 36)),
+                    d: polygon(plane(35, 18, 10.4, 38, 40)),
                     tone: 'none',
                     stroke: '#c6ff33',
                 },
+                { ...commonRoute, stroke: '#607246' },
+                { ...existingRoute, stroke: '#607246' },
+                { ...growthRoute, stroke: '#607246' },
+            ],
+        },
+        { name: 'traffic', move: true, faces: [commonRoute, existingRoute] },
+        { name: 'capacity-traffic', move: true, faces: [growthRoute] },
+        {
+            name: 'router',
+            faces: [
+                ...block(-77, 21, 12, 32, 34, 12, 'glass'),
+                inlay(-68, 29, 24.4, 13),
             ],
         },
         {
             name: 'units',
-            faces: [
-                ...block(-69, -51, 17, 36, 36, 42, 'light'),
-                ...block(-18, -51, 17, 36, 36, 42, 'glass'),
-                ...block(-69, 15, 17, 36, 36, 42, 'glass'),
-                ...block(33, -51, 17, 36, 36, 42, 'light'),
-                ...block(-18, 15, 17, 36, 36, 42, 'light'),
-            ],
+            faces: [...server(-24, -54, 'light'), ...server(35, -54, 'light')],
         },
-        {
-            name: 'new-capacity',
-            move: true,
-            faces: [
-                ...block(33, 15, 45, 36, 36, 42, 'accent'),
-                inlay(45, 27, 87.3, 12, 'dark-top'),
-            ],
-        },
+        { name: 'new-capacity', move: true, faces: server(35, 18, 'accent') },
     ],
-    // Timeless: a shared interface remains in place as internals can be swapped.
+    // Timeless: the socket and its contact points remain at exactly the
+    // same coordinates throughout the module replacement.
     [
         {
             name: 'foundation',
-            faces: block(-78, -78, 0, 156, 156, 14, 'light'),
+            faces: block(-82, -82, 0, 164, 164, 13, 'dark'),
         },
-        { name: 'alignment', faces: guide(128, 14, 122) },
         {
             name: 'interface',
             faces: [
-                ...frame(150, 17, 37, 8, 'accent'),
-                ...block(-28, -28, 17, 56, 56, 34, 'dark'),
+                ...block(-70, -70, 13, 140, 140, 7, 'light'),
+                ...frame(124, 15, 20, 7, 'accent'),
+                ...[-35, -12, 11, 34].flatMap((x) => [
+                    inlay(x, -49, 27.4, 6),
+                    inlay(x, 43, 27.4, 6),
+                ]),
+                line(
+                    [
+                        [-62, 62, 28],
+                        [-62, 75, 28],
+                        [-81, 75, 28],
+                    ],
+                    '#d7ff8a',
+                    2,
+                ),
             ],
         },
         {
             name: 'current-module',
+            move: true,
             faces: [
-                ...block(-57, -57, 70, 114, 114, 12, 'glass'),
-                ...block(-24, -23, 82, 48, 46, 8, 'light'),
-                ...block(-48, -42, 82, 15, 29, 4, 'accent'),
+                ...block(-46, -46, 28, 92, 92, 12, 'glass'),
+                ...block(-25, -25, 40, 50, 50, 10, 'light'),
+                ...block(-39, -34, 40, 8, 62, 4, 'accent'),
             ],
         },
         {
             name: 'future-module',
             move: true,
             faces: [
-                ...block(-57, -57, 126, 114, 114, 10, 'glass'),
-                ...block(-37, -37, 136, 33, 33, 5, 'accent'),
-                ...block(8, -37, 136, 29, 70, 5, 'light'),
-                ...block(-37, 8, 136, 33, 25, 5, 'light'),
+                ...block(-46, -46, 28, 92, 92, 12, 'glass'),
+                ...block(-33, -33, 40, 27, 66, 12, 'accent'),
+                ...block(5, -33, 40, 28, 27, 12, 'light'),
+                ...block(5, 6, 40, 28, 27, 12, 'light'),
             ],
         },
     ],
-    // Functionality: behavior forms the foundation, the implementation sits
-    // above it, and verification only lights the final layer after both align.
+    // Functionality: illuminate the required condition, seat the matching
+    // implementation on the base, and only then reveal the verified output.
     [
         {
             name: 'test-foundation',
-            move: true,
-            delay: 0,
             faces: [
-                ...block(-80, -64, 0, 160, 128, 10, 'light'),
-                ...[-54, -13, 28].map((x) => inlay(x, -25, 10.3, 17)),
-                ...[-54, -13, 28].map((x) =>
-                    inlay(x, 12, 10.3, 17, 'glass-top'),
+                ...block(-84, -66, 0, 168, 132, 10, 'dark'),
+                ...[-57, -16, 25].map((x) =>
+                    inlay(x, -21, 10.3, 22, 'glass-top'),
+                ),
+                ...[-57, -16, 25].map((x) =>
+                    inlay(x, 14, 10.3, 22, 'glass-top'),
                 ),
             ],
         },
-        { name: 'alignment', faces: guide(110, 10, 131) },
+        {
+            name: 'test-condition',
+            move: true,
+            faces: [
+                ...[-57, -16, 25].map((x) => inlay(x, 14, 10.5, 22)),
+                line(
+                    [
+                        [-57, 48, 10.5],
+                        [47, 48, 10.5],
+                    ],
+                    '#c6ff33',
+                    2,
+                ),
+            ],
+        },
         {
             name: 'implementation',
             move: true,
-            delay: -0.8,
             faces: [
-                ...block(-70, -54, 50, 140, 108, 11),
-                ...block(-49, -32, 61, 43, 62, 10, 'light'),
-                ...block(4, -32, 61, 43, 62, 10, 'glass'),
+                ...block(-68, -53, 41, 136, 106, 11, 'light'),
+                ...block(-50, -33, 52, 43, 64, 10, 'dark'),
+                ...block(7, -33, 52, 43, 64, 10, 'glass'),
+                line(
+                    [
+                        [-45, -20, 62.4],
+                        [-19, -20, 62.4],
+                        [-19, 10, 62.4],
+                        [35, 10, 62.4],
+                    ],
+                    '#bce77b',
+                    2,
+                ),
             ],
         },
         {
             name: 'verification',
             move: true,
-            delay: -1.6,
             faces: [
-                ...block(-58, -48, 113, 116, 96, 7, 'glass'),
+                ...block(-57, -44, 99, 114, 88, 7, 'glass'),
                 line(
                     [
-                        [-34, 3, 120.5],
-                        [-8, 27, 120.5],
-                        [37, -26, 120.5],
+                        [-34, 3, 106.5],
+                        [-8, 27, 106.5],
+                        [37, -26, 106.5],
                     ],
                     '#c6ff33',
-                    4,
-                ),
-                line(
-                    [
-                        [-41, -38, 120.4],
-                        [40, -38, 120.4],
-                    ],
-                    '#91a36b',
-                    0.7,
+                    5,
                 ),
             ],
         },
     ],
-    // Readable: aligned code on translucent, overlapping sheets. The same
-    // visual indentation survives across the human and AI reader's layers.
+    // Readable: two organized sheets share a baseline and indentation grid.
+    // The second sheet moves onto its guide, not away from the first.
     [
-        { name: 'desk', faces: block(-76, -70, 0, 152, 140, 8) },
-        { name: 'back-sheet', faces: panel(-72, -46, 25, 105, 143, 'dark') },
-        { name: 'middle-sheet', faces: panel(-47, -12, 18, 105, 143, 'light') },
         {
-            name: 'front-sheet',
+            name: 'desk',
+            faces: block(-91, -62, 0, 182, 124, 9),
+        },
+        {
+            name: 'alignment-guide',
+            faces: [
+                line(
+                    [
+                        [-88, 1, 10],
+                        [88, 1, 10],
+                    ],
+                    '#d1eb94',
+                    1.3,
+                ),
+                line(
+                    [
+                        [-88, 18, 10],
+                        [88, 18, 10],
+                    ],
+                    '#68794c',
+                ),
+            ],
+        },
+        { name: 'left-sheet', faces: codeSheet(-84, 0, 12, 78, 137, 'dark') },
+        {
+            name: 'aligned-sheet',
             move: true,
-            faces: panel(-22, 23, 11, 105, 143, 'glass'),
+            faces: codeSheet(6, 0, 12, 78, 137, 'glass'),
         },
         {
             name: 'shared-context',
             faces: [
-                ...block(46, 38, 8, 20, 20, 11, 'accent'),
-                ...block(46, 61, 8, 20, 20, 11, 'light'),
+                ...block(-12, 35, 9, 24, 22, 7, 'light'),
+                line(
+                    [
+                        [-8, 46, 16.3],
+                        [8, 46, 16.3],
+                    ],
+                    '#c6ff33',
+                    2.6,
+                ),
             ],
         },
     ],
@@ -479,7 +655,6 @@ function fill(tone: string): string {
             class="model-layer"
             :class="{ 'model-motion': layer.move }"
             :data-layer="layer.name"
-            :style="{ '--layer-delay': `${layer.delay ?? 0}s` }"
         >
             <path
                 v-for="(face, index) in layer.faces"
@@ -495,3 +670,211 @@ function fill(tone: string): string {
         </g>
     </svg>
 </template>
+
+<style scoped>
+/* Stable, readable final states when motion is disabled. Active sequences
+   describe the actual behavior; none of the scene bases float. */
+[data-layer='current-module'] {
+    opacity: 0;
+}
+
+.is-flowing [data-layer='shackle'] {
+    animation: shackle-close 4.8s ease-in-out infinite;
+}
+
+.is-flowing [data-layer='secured-signal'] {
+    animation: secured-signal 4.8s linear infinite;
+}
+
+@keyframes shackle-close {
+    0%,
+    16%,
+    100% {
+        transform: translateY(-23px);
+    }
+    38%,
+    82% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes secured-signal {
+    0%,
+    37%,
+    87%,
+    100% {
+        opacity: 0.15;
+    }
+    42%,
+    82% {
+        opacity: 1;
+    }
+}
+
+.is-flowing [data-layer='traffic'] path,
+.is-flowing [data-layer='capacity-traffic'] path {
+    stroke-dasharray: 6 8;
+    animation: routed-traffic 0.9s linear infinite;
+}
+
+.is-flowing [data-layer='new-capacity'] {
+    animation: capacity-connect 5.2s ease-in-out infinite;
+}
+
+.is-flowing [data-layer='capacity-traffic'] {
+    animation: capacity-signal 5.2s linear infinite;
+}
+
+@keyframes routed-traffic {
+    to {
+        stroke-dashoffset: -14;
+    }
+}
+
+@keyframes capacity-connect {
+    0%,
+    15%,
+    100% {
+        transform: translate(22px, -38px);
+        opacity: 0;
+    }
+    24% {
+        transform: translate(22px, -38px);
+        opacity: 1;
+    }
+    43%,
+    86% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+}
+
+@keyframes capacity-signal {
+    0%,
+    41%,
+    89%,
+    100% {
+        opacity: 0.08;
+    }
+    46%,
+    86% {
+        opacity: 1;
+    }
+}
+
+.is-flowing [data-layer='current-module'] {
+    animation: existing-module-out 6s ease-in-out infinite;
+}
+
+.is-flowing [data-layer='future-module'] {
+    animation: replacement-module-in 6s ease-in-out infinite;
+}
+
+@keyframes existing-module-out {
+    0%,
+    14%,
+    100% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+    35%,
+    95% {
+        transform: translate(-56px, -35px);
+        opacity: 0;
+    }
+}
+
+@keyframes replacement-module-in {
+    0%,
+    31%,
+    100% {
+        transform: translate(56px, -35px);
+        opacity: 0;
+    }
+    42% {
+        transform: translate(56px, -35px);
+        opacity: 1;
+    }
+    65%,
+    88% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+}
+
+.is-flowing [data-layer='test-condition'] {
+    animation: required-condition 5s linear infinite;
+}
+
+.is-flowing [data-layer='implementation'] {
+    animation: implementation-seat 5s ease-in-out infinite;
+}
+
+.is-flowing [data-layer='verification'] {
+    animation: verify-output 5s ease-in-out infinite;
+}
+
+@keyframes required-condition {
+    0%,
+    100% {
+        opacity: 0.22;
+    }
+    12%,
+    86% {
+        opacity: 1;
+    }
+}
+
+@keyframes implementation-seat {
+    0%,
+    20%,
+    100% {
+        transform: translateY(-18px);
+        opacity: 0.24;
+    }
+    43%,
+    86% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes verify-output {
+    0%,
+    45%,
+    100% {
+        transform: translateY(-12px);
+        opacity: 0;
+    }
+    65%,
+    86% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.is-flowing [data-layer='aligned-sheet'] {
+    animation: align-code 4.8s ease-in-out infinite;
+}
+
+@keyframes align-code {
+    0%,
+    14%,
+    100% {
+        transform: translate(19px, -16px);
+        opacity: 0.68;
+    }
+    40%,
+    83% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-flowing .model-layer,
+    .is-flowing .model-layer path {
+        animation: none;
+    }
+}
+</style>

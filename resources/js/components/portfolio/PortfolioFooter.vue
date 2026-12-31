@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-vue-next';
 
 <template>
     <footer
-        class="site-footer shell flex flex-col flex-wrap items-start justify-between gap-4 border-t border-portfolio-line py-[31px] text-xs text-portfolio-muted nav:flex-row nav:items-center nav:gap-6"
+        class="site-footer content-frame flex flex-col flex-wrap items-start justify-between gap-4 border-t border-portfolio-line py-[31px] text-xs text-portfolio-muted nav:flex-row nav:items-center nav:gap-6"
     >
         <div
             class="footer-identity inline-flex items-center gap-3 text-[13px] whitespace-nowrap text-portfolio-muted"
