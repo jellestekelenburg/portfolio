@@ -39,7 +39,7 @@ const scenes = [
     {
         name: '03 / Stable contract',
         caption:
-            'A replacement module connects to the same interface. The foundation stays in place while the implementation changes.',
+            'A file upload works with local storage today and cloud storage tomorrow. The implementation changes, not the upload interface.',
     },
     {
         name: '04 / Behavior first',

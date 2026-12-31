@@ -65,34 +65,6 @@ function block(
     ];
 }
 
-function frame(
-    size: number,
-    inset: number,
-    z: number,
-    h: number,
-    tone: Tone,
-): Face[] {
-    const x = -size / 2;
-    const edge = tone === 'accent' ? '#c6ff33' : '#8b9b6b';
-    const outer = plane(x, x, z + h, size, size);
-    const inner = plane(
-        x + inset,
-        x + inset,
-        z + h,
-        size - inset * 2,
-        size - inset * 2,
-    );
-    const sides = block(x, x, z, size, size, h, tone).slice(0, 2);
-    return [
-        ...sides,
-        {
-            d: `${polygon(outer)} ${polygon(inner)}`,
-            tone: `${tone}-top`,
-            stroke: edge,
-        },
-    ];
-}
-
 function inlay(
     x: number,
     y: number,
@@ -357,6 +329,153 @@ const existingRoutes = [
 ];
 const growthRoute = serverRoute(...serverSlots[2], '#c6ff33', 2);
 
+// The familiar upload interface remains the same while its storage
+// implementation changes. Coordinates keep all marks on the screen face.
+function uploadPoint(x: number, z: number): Point {
+    return [-98 + x, 22.3, 37 + z];
+}
+
+function uploadScreen(): Face[] {
+    const p = uploadPoint;
+    return [
+        ...block(-98, 18, 37, 100, 4, 82, 'light'),
+        {
+            d: polygon([p(4, 4), p(96, 4), p(96, 78), p(4, 78)]),
+            tone: 'dark-front',
+            stroke: '#8e9d72',
+        },
+        line([p(5, 67), p(95, 67)], '#526043', 0.9),
+        ...[9, 15, 21].map((x) =>
+            line([p(x, 73), p(x + 1.5, 73)], '#a5b88a', 1.8),
+        ),
+        // Folded-corner document, rather than decorative code strokes.
+        {
+            d: polygon([p(38, 29), p(62, 29), p(62, 53), p(55, 61), p(38, 61)]),
+            tone: 'glass-front',
+            stroke: '#c4dc97',
+            width: 1.2,
+        },
+        line([p(55, 61), p(55, 53), p(62, 53)], '#c4dc97', 1),
+        line([p(43, 46), p(56, 46)], '#809e5e', 1),
+        line([p(43, 40), p(56, 40)], '#809e5e', 1),
+        {
+            d: polygon([p(31, 9), p(69, 9), p(69, 23), p(31, 23)]),
+            tone: 'dark-top',
+            stroke: '#6e8053',
+        },
+        line([p(44, 16), p(56, 16)], '#7f916a', 1.5),
+    ];
+}
+
+function uploadResult(): Face[] {
+    const p = uploadPoint;
+    return [
+        {
+            d: polygon([p(31, 9), p(69, 9), p(69, 23), p(31, 23)]),
+            tone: 'accent-front',
+            stroke: '#c6ff33',
+        },
+        line([p(45, 16), p(49, 12), p(57, 20)], '#e4ffb2', 1.8),
+    ];
+}
+
+function disc(
+    x: number,
+    y: number,
+    z: number,
+    radius: number,
+    tone: string,
+    stroke: string,
+): Face {
+    const points = Array.from({ length: 36 }, (_, index): Point => {
+        const angle = (index / 36) * 2 * Math.PI;
+        return [x + radius * Math.cos(angle), y + radius * Math.sin(angle), z];
+    });
+    return { d: polygon(points), tone, stroke, width: 0.8 };
+}
+
+function localStorageDrive(): Face[] {
+    return [
+        ...block(28, -44, 17, 60, 58, 8, 'light'),
+        disc(59, -15, 25.3, 22, 'dark-top', '#9cb77a'),
+        disc(59, -15, 25.5, 17, 'none', '#607d42'),
+        disc(59, -15, 25.6, 4, 'accent-top', '#c6ff33'),
+        line(
+            [
+                [79, 5, 25.7],
+                [59, -15, 25.7],
+            ],
+            '#c0d7a1',
+            2.2,
+        ),
+    ];
+}
+
+function cloudPoint(x: number, z: number, depth = 0): Point {
+    return [29 + x, -14 - depth, 69 - z];
+}
+
+function cloudOutline(depth = 0): string {
+    const p = (x: number, z: number) => project(cloudPoint(x, z, depth));
+    // A continuous cloud silhouette projected onto a vertical plane.
+    return [
+        'M',
+        p(0, 33),
+        'C',
+        p(-12, 33),
+        p(-20, 25),
+        p(-20, 15),
+        'C',
+        p(-20, 5),
+        p(-12, -3),
+        p(-2, -3),
+        'C',
+        p(1, -18),
+        p(13, -25),
+        p(26, -18),
+        'C',
+        p(36, -18),
+        p(42, -8),
+        p(42, 0),
+        'C',
+        p(55, 0),
+        p(61, 8),
+        p(61, 19),
+        'C',
+        p(61, 27),
+        p(53, 33),
+        p(43, 33),
+        'Z',
+    ].join(' ');
+}
+
+function cloudStorage(): Face[] {
+    return [
+        ...block(49, -18, 17, 9, 8, 19, 'light'),
+        { d: cloudOutline(4), tone: 'glass-side', stroke: '#718951' },
+        { d: cloudOutline(), tone: 'light-top', stroke: '#bce77b', width: 1.2 },
+        line([cloudPoint(25, 24), cloudPoint(25, 7)], '#c6ff33', 2.1),
+        line(
+            [cloudPoint(16, 15), cloudPoint(25, 6), cloudPoint(34, 15)],
+            '#c6ff33',
+            2.1,
+        ),
+    ];
+}
+
+function storagePath(stroke: string, width: number): Face {
+    return line(
+        [
+            [-35, 18, 12.4],
+            [0, 18, 12.4],
+            [0, -15, 12.4],
+            [48, -15, 12.4],
+        ],
+        stroke,
+        width,
+    );
+}
+
 const scenes: Layer[][] = [
     // Secure: both barriers start closed. Each request stops while the
     // policy is evaluated, only the permitted barrier opens, and that request
@@ -533,51 +652,48 @@ const scenes: Layer[][] = [
             faces: [routerIndicator(65, '#c6ff33')],
         },
     ],
-    // Timeless: the socket and its contact points remain at exactly the
-    // same coordinates throughout the module replacement.
+    // Timeless: the app and its upload contract remain unchanged.
+    // The local drive can be replaced by cloud storage without changing
+    // the screen or the saved outcome. The signal pauses during the swap.
     [
         {
-            name: 'foundation',
-            faces: block(-82, -82, 0, 164, 164, 13, 'dark'),
-        },
-        {
-            name: 'interface',
+            name: 'storage-foundation',
             faces: [
-                ...block(-70, -70, 13, 140, 140, 7, 'light'),
-                ...frame(124, 15, 20, 7, 'accent'),
-                ...[-35, -12, 11, 34].flatMap((x) => [
-                    inlay(x, -49, 27.4, 6),
-                    inlay(x, 43, 27.4, 6),
-                ]),
-                line(
-                    [
-                        [-62, 62, 28],
-                        [-62, 75, 28],
-                        [-81, 75, 28],
-                    ],
-                    '#d7ff8a',
-                    2,
-                ),
+                ...block(-106, -76, 0, 212, 152, 12),
+                storagePath('#70865b', 2),
             ],
         },
         {
-            name: 'current-module',
+            name: 'storage-connection',
             move: true,
+            faces: [storagePath('#c6ff33', 2)],
+        },
+        {
+            name: 'storage-mount',
             faces: [
-                ...block(-46, -46, 28, 92, 92, 12, 'glass'),
-                ...block(-25, -25, 40, 50, 50, 10, 'light'),
-                ...block(-39, -34, 40, 8, 62, 4, 'accent'),
+                ...block(28, -44, 12, 60, 58, 5, 'light'),
+                ...block(-74, 2, 12, 56, 33, 6, 'dark'),
+                ...block(-53, 12, 18, 10, 9, 24, 'light'),
             ],
         },
         {
-            name: 'future-module',
+            name: 'local-storage',
             move: true,
-            faces: [
-                ...block(-46, -46, 28, 92, 92, 12, 'glass'),
-                ...block(-33, -33, 40, 27, 66, 12, 'accent'),
-                ...block(5, -33, 40, 28, 27, 12, 'light'),
-                ...block(5, 6, 40, 28, 27, 12, 'light'),
-            ],
+            faces: localStorageDrive(),
+        },
+        {
+            name: 'cloud-storage',
+            move: true,
+            faces: cloudStorage(),
+        },
+        {
+            name: 'upload-screen',
+            faces: uploadScreen(),
+        },
+        {
+            name: 'upload-success',
+            move: true,
+            faces: uploadResult(),
         },
     ],
     // Functionality: illuminate the required condition, seat the matching
@@ -833,7 +949,7 @@ function fill(tone: string): string {
 <style scoped>
 /* Stable, readable final states when motion is disabled. Active sequences
    describe the actual behavior; none of the scene bases float. */
-[data-layer='current-module'] {
+[data-layer='local-storage'] {
     opacity: 0;
 }
 
@@ -1029,42 +1145,98 @@ function fill(tone: string): string {
     }
 }
 
-.is-flowing [data-layer='current-module'] {
-    animation: existing-module-out 6s ease-in-out infinite;
+/* The outcome is unchanged across an implementation change, not a
+   promise that the migration itself has zero downtime. */
+.is-flowing [data-layer='local-storage'] {
+    animation: local-storage-out 8s ease-in-out infinite;
 }
-
-.is-flowing [data-layer='future-module'] {
-    animation: replacement-module-in 6s ease-in-out infinite;
+.is-flowing [data-layer='cloud-storage'] {
+    animation: cloud-storage-in 8s ease-in-out infinite;
 }
-
-@keyframes existing-module-out {
+.is-flowing [data-layer='storage-connection'] {
+    animation: storage-connected 8s linear infinite;
+}
+.is-flowing [data-layer='storage-connection'] path {
+    stroke-dasharray: 4 7;
+    animation: routed-traffic 0.9s linear infinite;
+}
+.is-flowing [data-layer='upload-success'] {
+    animation: storage-result 8s linear infinite;
+}
+@keyframes local-storage-out {
     0%,
-    14%,
+    23%,
     100% {
         transform: translate(0, 0);
         opacity: 1;
     }
-    35%,
-    95% {
-        transform: translate(-56px, -35px);
+    43%,
+    94% {
+        transform: translate(31px, -24px);
+        opacity: 0;
+    }
+    96% {
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+    98% {
+        transform: translate(0, 0);
+        opacity: 1;
+    }
+}
+@keyframes cloud-storage-in {
+    0%,
+    44%,
+    100% {
+        transform: translateY(-32px);
+        opacity: 0;
+    }
+    49% {
+        transform: translateY(-32px);
+        opacity: 1;
+    }
+    64%,
+    91% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    96% {
+        transform: translateY(-32px);
         opacity: 0;
     }
 }
-
-@keyframes replacement-module-in {
+@keyframes storage-connected {
     0%,
-    31%,
+    18%,
     100% {
-        transform: translate(56px, -35px);
-        opacity: 0;
-    }
-    42% {
-        transform: translate(56px, -35px);
         opacity: 1;
     }
+    22%,
     65%,
-    88% {
-        transform: translate(0, 0);
+    96%,
+    98% {
+        opacity: 0;
+    }
+    70%,
+    90%,
+    99% {
+        opacity: 1;
+    }
+}
+@keyframes storage-result {
+    0%,
+    18%,
+    100% {
+        opacity: 1;
+    }
+    22%,
+    72%,
+    96%,
+    99% {
+        opacity: 0;
+    }
+    77%,
+    90% {
         opacity: 1;
     }
 }

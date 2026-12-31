@@ -302,8 +302,8 @@ try {
     const activeModel = motionPage.locator('.principle-model[data-model="2"]');
     await activeModel.locator('.model-motion').first().waitFor();
     await motionPage.waitForFunction(() => document.querySelectorAll('.principle-model').length === 1 && document.querySelector('.principle-model[data-model="2"]').classList.contains('is-flowing'));
-    const position = await activeModel.locator('.model-motion').first().evaluate(layer => layer.getBoundingClientRect().y);
-    await motionPage.waitForFunction(y => Math.abs(document.querySelector('.principle-model[data-model="2"] .model-motion').getBoundingClientRect().y-y)>2, position);
+    const position = await activeModel.locator('[data-layer="cloud-storage"]').evaluate(layer => layer.getBoundingClientRect().y);
+    await motionPage.waitForFunction(y => Math.abs(document.querySelector('.principle-model[data-model="2"] [data-layer="cloud-storage"]').getBoundingClientRect().y-y)>2, position);
     await motionPage.locator('#home').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
     await motionPage.waitForFunction(()=>!document.querySelector('.principle-model')?.classList.contains('is-flowing'));
     await scrollPrinciple(motionPage,2);
@@ -329,7 +329,7 @@ try {
         const actions = [
             ['permitted-barrier','policy-center-post',0.10,0.55],
             ['new-capacity','platform',0.10,0.60],
-            ['future-module','interface',0.20,0.75],
+            ['cloud-storage','storage-foundation',0.20,0.79],
             ['verification','test-condition',0.20,0.75],
             ['aligned-sheet','desk',0.10,0.60],
         ];
@@ -425,6 +425,52 @@ try {
             }
             await scaling.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
         }
+        if(index===2) {
+            const timeless=motionPage.locator('.principle-model[data-model="2"]');
+            const frames=await timeless.evaluate(model=>{
+                const names=['local-storage','cloud-storage','storage-connection','upload-success'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const fixed=model.querySelector('[data-layer="upload-screen"]');
+                const sample=phase=> {
+                    animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);
+                    return {
+                        screen: fixed.getBoundingClientRect().toJSON(),
+                        states:Object.fromEntries(names.map(name=>{
+                            const style=getComputedStyle(layers[name]);
+                            return [name,{opacity:Number(style.opacity),transform:style.transform}];
+                        })),
+                    };
+                };
+                const result=[sample(.10),sample(.43),sample(.50),sample(.64),sample(.70),sample(.79)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.ok(frames.every(frame=>JSON.stringify(frame.screen)===JSON.stringify(frames[0].screen)),'Existing upload interface does not move or change');
+            const [local,removed,arriving,seated,connected,complete]=frames.map(frame=>frame.states);
+            assert.equal(local['local-storage'].opacity,1);
+            assert.equal(local['cloud-storage'].opacity,0);
+            assert.equal(local['upload-success'].opacity,1,'Local upload works before storage changes');
+            assert.equal(removed['local-storage'].opacity,0,'Old drive is removed before cloud appears');
+            assert.equal(arriving['local-storage'].opacity,0);
+            assert.equal(arriving['storage-connection'].opacity,0,'Connection is not live during the swap');
+            assert.equal(seated['storage-connection'].opacity,0,'New backend must be seated before reconnecting');
+            assert.equal(connected['storage-connection'].opacity,1);
+            assert.equal(connected['upload-success'].opacity,0,'Do not claim success before the connection returns');
+            assert.equal(complete['cloud-storage'].opacity,1);
+            assert.equal(complete['upload-success'].opacity,1,'Same successful result on the new implementation');
+            assert.ok(frames.every(frame=>frame.states['local-storage'].opacity===0 || frame.states['cloud-storage'].opacity===0),'Implementations never overlap');
+            for(const [phase,label] of [[.10,'local'],[.43,'disconnected'],[.50,'cloud-arrival'],[.64,'cloud-seated'],[.79,'cloud-success']]){
+                await timeless.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await timeless.screenshot({path:`${screenshotDir}/portfolio-timeless-${label}.png`});
+            }
+            await timeless.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });
     }
     assert.deepEqual(animationErrors, []);
