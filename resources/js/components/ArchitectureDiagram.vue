@@ -44,7 +44,7 @@ const scenes = [
     {
         name: '04 / Behavior first',
         caption:
-            'Establish the expected behavior, build the implementation, then check the result. Optimize only when it works.',
+            'The test expects three saved files. Two is a failure, however clever the implementation. Make the test pass before optimizing.',
     },
     {
         name: '05 / Shared context',

@@ -330,7 +330,7 @@ try {
             ['permitted-barrier','policy-center-post',0.10,0.55],
             ['new-capacity','platform',0.10,0.60],
             ['cloud-storage','storage-foundation',0.20,0.79],
-            ['verification','test-condition',0.20,0.75],
+            ['test-actual-complete','test-expected',0.20,0.75],
             ['aligned-sheet','desk',0.10,0.60],
         ];
         const [action,foundation,early,late]=actions[index];
@@ -469,6 +469,54 @@ try {
                 await timeless.screenshot({path:`${screenshotDir}/portfolio-timeless-${label}.png`});
             }
             await timeless.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
+        }
+
+        if(index===3) {
+            const functionality=motionPage.locator('.principle-model[data-model="3"]');
+            const frames=await functionality.evaluate(model=>{
+                const names=['test-actual-first-two','test-actual-third','test-actual-empty','test-actual-partial','test-actual-complete'];
+                const layers=Object.fromEntries(names.map(name=>[name,model.querySelector(`[data-layer="${name}"]`)]));
+                const animations=Object.values(layers).map(layer=>layer.getAnimations()[0]);
+                const times=animations.map(a=>a.currentTime);
+                animations.forEach(a=>a.pause());
+                const expected=model.querySelector('[data-layer="test-expected"]');
+                const sample=phase=>{
+                    animations.forEach(a=>a.currentTime=Number(a.effect.getTiming().duration)*phase);
+                    return {
+                        expected:expected.textContent.trim(),
+                        expectedBounds:expected.getBoundingClientRect().toJSON(),
+                        states:Object.fromEntries(names.map(name=>{
+                            const style=getComputedStyle(layers[name]);
+                            return [name,{opacity:Number(style.opacity),transform:style.transform}];
+                        })),
+                        visibleResults:names.slice(2).filter(name=>Number(getComputedStyle(layers[name]).opacity)>.5).map(name=>layers[name].textContent.trim()),
+                    };
+                };
+                const result=[sample(.06),sample(.20),sample(.35),sample(.50),sample(.60),sample(.77),sample(.97)];
+                animations.forEach((a,i)=>{a.currentTime=times[i];a.play();});
+                return result;
+            });
+            assert.ok(frames.every(frame=>frame.expected==='EXPECTED 3' && JSON.stringify(frame.expectedBounds)===JSON.stringify(frames[0].expectedBounds)),'Test expectation remains unchanged throughout');
+            const [specifying,arriving,failed,correction,passed,held,reset]=frames;
+            assert.deepEqual(specifying.visibleResults,['RESULT 0']);
+            assert.equal(specifying.states['test-actual-first-two'].opacity,0,'Expectation precedes implementation');
+            assert.deepEqual(arriving.visibleResults,['RESULT 0'],'No result is claimed while files are still moving');
+            assert.deepEqual(failed.visibleResults,['RESULT 2']);
+            assert.equal(failed.states['test-actual-first-two'].opacity,1);
+            assert.equal(failed.states['test-actual-third'].opacity,0,'Third file is visibly missing in failed test');
+            assert.deepEqual(correction.visibleResults,['RESULT 2'],'Test still fails while final file descends');
+            assert.deepEqual(passed.visibleResults,['RESULT 3']);
+            assert.equal(passed.states['test-actual-third'].opacity,1);
+            assert.equal(passed.states['test-actual-first-two'].transform,passed.states['test-actual-third'].transform,'All three files are seated before result passes');
+            assert.deepEqual(held.visibleResults,['RESULT 3'],'Verified result holds for the reader');
+            assert.deepEqual(reset.visibleResults,['RESULT 0']);
+            for(const [phase,label] of [[.06,'expected'],[.20,'arrival'],[.35,'failed'],[.50,'correction'],[.77,'passed']]){
+                await functionality.evaluate((model,phase)=>{
+                    model.getAnimations({subtree:true}).forEach(animation=>{animation.pause();animation.currentTime=Number(animation.effect.getTiming().duration)*phase;});
+                },phase);
+                await functionality.screenshot({path:`${screenshotDir}/portfolio-functionality-${label}.png`});
+            }
+            await functionality.evaluate(model=>model.getAnimations({subtree:true}).forEach(animation=>animation.play()));
         }
 
         await motionPage.screenshot({ path: `${screenshotDir}/portfolio-principle-${index}.png` });

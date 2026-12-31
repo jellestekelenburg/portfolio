@@ -3,8 +3,15 @@ import { computed, useId } from 'vue';
 
 type Point = [number, number, number];
 type Tone = 'dark' | 'light' | 'accent' | 'glass';
-type Face = { d: string; tone: string; stroke?: string; width?: number };
-type Layer = { name: string; faces: Face[]; move?: boolean };
+type Face = {
+    d: string;
+    tone: string;
+    stroke?: string;
+    width?: number;
+    dash?: string;
+};
+type Label = { text: string; x: string; y: string; color: string };
+type Layer = { name: string; faces: Face[]; labels?: Label[]; move?: boolean };
 
 const props = defineProps<{ active: number; flowing: boolean }>();
 const id = useId();
@@ -63,21 +70,6 @@ function block(
         { d: polygon([b, c, j, g]), tone: `${tone}-side`, stroke },
         { d: polygon([a, b, c, e]), tone: `${tone}-top`, stroke },
     ];
-}
-
-function inlay(
-    x: number,
-    y: number,
-    z: number,
-    size: number,
-    tone = 'accent-top',
-): Face {
-    return {
-        d: polygon(plane(x, y, z, size, size)),
-        tone,
-        stroke: '#c6ff33',
-        width: 0.6,
-    };
 }
 
 function server(x: number, y: number, tone: Tone): Face[] {
@@ -476,6 +468,87 @@ function storagePath(stroke: string, width: number): Face {
     );
 }
 
+// A concrete, test-first example: the unchanged requirement is three
+// saved files. A missing file is visible, not just a red test light.
+const expectedFiles = [
+    [-85, 20],
+    [-58, 20],
+    [-31, 20],
+] as const;
+const actualFiles = [
+    [-12, -38],
+    [15, -38],
+    [42, -38],
+] as const;
+
+function fileCard(x: number, y: number): Face[] {
+    const z = 27;
+    return [
+        ...block(x, y, z, 24, 28, 4, 'light'),
+        {
+            d: polygon([
+                [x + 3, y + 3, z + 4.4],
+                [x + 15, y + 3, z + 4.4],
+                [x + 21, y + 9, z + 4.4],
+                [x + 21, y + 25, z + 4.4],
+                [x + 3, y + 25, z + 4.4],
+            ]),
+            tone: 'glass-front',
+            stroke: '#c4dc97',
+            width: 0.9,
+        },
+        line(
+            [
+                [x + 15, y + 3, z + 4.5],
+                [x + 15, y + 9, z + 4.5],
+                [x + 21, y + 9, z + 4.5],
+            ],
+            '#b6d392',
+            0.8,
+        ),
+        ...[14, 19].map((row) =>
+            line(
+                [
+                    [x + 7, y + row, z + 4.5],
+                    [x + 17, y + row, z + 4.5],
+                ],
+                '#b6d392',
+                0.85,
+            ),
+        ),
+    ];
+}
+
+function emptyFileSlot(x: number, y: number): Face {
+    const z = 27.3;
+    return {
+        d: polygon([
+            [x, y, z],
+            [x + 18, y, z],
+            [x + 24, y + 6, z],
+            [x + 24, y + 28, z],
+            [x, y + 28, z],
+        ]),
+        tone: 'none',
+        stroke: '#789159',
+        width: 0.8,
+        dash: '2 2',
+    };
+}
+
+function testLabel(text: string, position: Point, color = '#d7decf'): Label {
+    const [x, y] = project(position).split(' ') as [string, string];
+    return { text, x, y, color };
+}
+
+function resultLabel(count: 0 | 2 | 3): Label {
+    return testLabel(
+        `RESULT ${count}`,
+        [28, -52, 53],
+        count === 3 ? '#c6ff33' : '#e4e6d9',
+    );
+}
+
 const scenes: Layer[][] = [
     // Secure: both barriers start closed. Each request stops while the
     // policy is evaluated, only the permitted barrier opens, and that request
@@ -696,70 +769,56 @@ const scenes: Layer[][] = [
             faces: uploadResult(),
         },
     ],
-    // Functionality: illuminate the required condition, seat the matching
-    // implementation on the base, and only then reveal the verified output.
+    // Functionality: the test defines the target before implementation.
+    // Two files fails the same expectation. The third file must arrive
+    // before the result changes to success; no invented speed metrics.
     [
         {
             name: 'test-foundation',
+            faces: block(-106, -76, 0, 212, 152, 12),
+        },
+        {
+            name: 'test-expected',
             faces: [
-                ...block(-84, -66, 0, 168, 132, 10, 'dark'),
-                ...[-57, -16, 25].map((x) =>
-                    inlay(x, -21, 10.3, 22, 'glass-top'),
-                ),
-                ...[-57, -16, 25].map((x) =>
-                    inlay(x, 14, 10.3, 22, 'glass-top'),
-                ),
+                ...block(-95, 8, 12, 100, 54, 15, 'dark'),
+                ...expectedFiles.flatMap(([x, y]) => fileCard(x, y)),
+            ],
+            labels: [testLabel('EXPECTED 3', [-45, 6, 53])],
+        },
+        {
+            name: 'test-result-tray',
+            faces: [
+                ...block(-22, -50, 12, 100, 54, 15, 'light'),
+                ...actualFiles.map(([x, y]) => emptyFileSlot(x, y)),
             ],
         },
         {
-            name: 'test-condition',
+            name: 'test-actual-first-two',
             move: true,
-            faces: [
-                ...[-57, -16, 25].map((x) => inlay(x, 14, 10.5, 22)),
-                line(
-                    [
-                        [-57, 48, 10.5],
-                        [47, 48, 10.5],
-                    ],
-                    '#c6ff33',
-                    2,
-                ),
-            ],
+            faces: actualFiles.slice(0, 2).flatMap(([x, y]) => fileCard(x, y)),
         },
         {
-            name: 'implementation',
+            name: 'test-actual-third',
             move: true,
-            faces: [
-                ...block(-68, -53, 41, 136, 106, 11, 'light'),
-                ...block(-50, -33, 52, 43, 64, 10, 'dark'),
-                ...block(7, -33, 52, 43, 64, 10, 'glass'),
-                line(
-                    [
-                        [-45, -20, 62.4],
-                        [-19, -20, 62.4],
-                        [-19, 10, 62.4],
-                        [35, 10, 62.4],
-                    ],
-                    '#bce77b',
-                    2,
-                ),
-            ],
+            faces: fileCard(...actualFiles[2]),
         },
         {
-            name: 'verification',
+            name: 'test-actual-empty',
             move: true,
-            faces: [
-                ...block(-57, -44, 99, 114, 88, 7, 'glass'),
-                line(
-                    [
-                        [-34, 3, 106.5],
-                        [-8, 27, 106.5],
-                        [37, -26, 106.5],
-                    ],
-                    '#c6ff33',
-                    5,
-                ),
-            ],
+            faces: [],
+            labels: [resultLabel(0)],
+        },
+        {
+            name: 'test-actual-partial',
+            move: true,
+            faces: requestToken(70, 20, false),
+            labels: [resultLabel(2)],
+        },
+        {
+            name: 'test-actual-complete',
+            move: true,
+            faces: requestToken(70, 20, true),
+            labels: [resultLabel(3)],
         },
     ],
     // Readable: two organized sheets share a baseline and indentation grid.
@@ -938,10 +997,24 @@ function fill(tone: string): string {
                 :fill="fill(face.tone)"
                 :stroke="face.stroke ?? 'none'"
                 :stroke-width="face.width ?? 0.8"
+                :stroke-dasharray="face.dash"
                 fill-rule="evenodd"
                 stroke-linejoin="round"
                 stroke-linecap="round"
             />
+            <text
+                v-for="label in layer.labels ?? []"
+                :key="label.text"
+                :x="label.x"
+                :y="label.y"
+                :fill="label.color"
+                font-family="monospace"
+                font-size="14"
+                letter-spacing="0.1"
+                text-anchor="middle"
+            >
+                {{ label.text }}
+            </text>
         </g>
     </svg>
 </template>
@@ -1241,53 +1314,101 @@ function fill(tone: string): string {
     }
 }
 
-.is-flowing [data-layer='test-condition'] {
-    animation: required-condition 5s linear infinite;
+/* The fixed test expectation precedes the implementation. A label
+   changes only once the real file cards are seated in the result tray. */
+[data-layer='test-actual-empty'],
+[data-layer='test-actual-partial'] {
+    opacity: 0;
+}
+.is-flowing [data-layer='test-actual-first-two'] {
+    animation: first-two-files 8s ease-in-out infinite;
+}
+.is-flowing [data-layer='test-actual-third'] {
+    animation: third-file 8s ease-in-out infinite;
+}
+.is-flowing [data-layer='test-actual-empty'] {
+    animation: empty-result 8s steps(1, end) infinite;
+}
+.is-flowing [data-layer='test-actual-partial'] {
+    animation: partial-result 8s steps(1, end) infinite;
+}
+.is-flowing [data-layer='test-actual-complete'] {
+    animation: complete-result 8s steps(1, end) infinite;
 }
 
-.is-flowing [data-layer='implementation'] {
-    animation: implementation-seat 5s ease-in-out infinite;
-}
-
-.is-flowing [data-layer='verification'] {
-    animation: verify-output 5s ease-in-out infinite;
-}
-
-@keyframes required-condition {
+@keyframes first-two-files {
     0%,
-    100% {
-        opacity: 0.22;
-    }
     12%,
-    86% {
-        opacity: 1;
-    }
-}
-
-@keyframes implementation-seat {
-    0%,
-    20%,
     100% {
+        opacity: 0;
         transform: translateY(-18px);
-        opacity: 0.24;
     }
-    43%,
-    86% {
-        transform: translateY(0);
+    18% {
         opacity: 1;
+        transform: translateY(-18px);
+    }
+    28%,
+    90% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    96% {
+        opacity: 0;
+        transform: translateY(-18px);
     }
 }
 
-@keyframes verify-output {
+@keyframes third-file {
     0%,
-    45%,
+    43%,
     100% {
-        transform: translateY(-12px);
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    49% {
+        opacity: 1;
+        transform: translateY(-18px);
+    }
+    59%,
+    90% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    96% {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+}
+
+@keyframes empty-result {
+    0%,
+    96%,
+    100% {
+        opacity: 1;
+    }
+    28% {
         opacity: 0;
     }
-    65%,
-    86% {
-        transform: translateY(0);
+}
+
+@keyframes partial-result {
+    0%,
+    59%,
+    100% {
+        opacity: 0;
+    }
+    28% {
+        opacity: 1;
+    }
+}
+
+@keyframes complete-result {
+    0%,
+    90%,
+    100% {
+        opacity: 0;
+    }
+    59% {
         opacity: 1;
     }
 }
