@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useIntersectionObserver } from '@vueuse/core';
+import { useDocumentVisibility, useIntersectionObserver } from '@vueuse/core';
 import { useReducedMotion } from 'motion-v';
 import { computed, ref } from 'vue';
 import PrincipleModel from '@/components/PrincipleModel.vue';
 
-const props = defineProps<{ active: number; paused: boolean }>();
-const emit = defineEmits<{ 'update:paused': [value: boolean] }>();
+const props = defineProps<{ active: number }>();
 const figure = ref<HTMLElement | null>(null);
 const inView = ref(false);
 const reducedMotion = useReducedMotion();
+const documentVisibility = useDocumentVisibility();
 
 useIntersectionObserver(
     figure,
@@ -19,34 +19,37 @@ useIntersectionObserver(
 );
 
 const flowing = computed(
-    () => inView.value && !props.paused && !reducedMotion.value,
+    () =>
+        inView.value &&
+        !reducedMotion.value &&
+        documentVisibility.value === 'visible',
 );
 
 const scenes = [
     {
         name: '01 / Trust boundary',
         caption:
-            'Layered defenses protect the core. Identity, permission and safe data handling each serve a distinct purpose.',
+            'Two requests, one authorization boundary. Only the permitted request reaches protected data.',
     },
     {
         name: '02 / Independent capacity',
         caption:
-            'Independent units share a foundation. Add capacity without disturbing the rest of the system.',
+            'As requests increase, another server joins the same pool. Only once it is connected does the load balancer send it traffic.',
     },
     {
         name: '03 / Stable contract',
         caption:
-            'Keep the foundation and its boundaries stable. Replace the internal layers as needs and technology change.',
+            'A file upload works with local storage today and cloud storage tomorrow. The implementation changes, not the upload interface.',
     },
     {
         name: '04 / Behavior first',
         caption:
-            'Tests establish the foundation, implementation builds on it and verification confirms the result before optimization.',
+            'The test expects three saved files. Two is a failure, however clever the implementation. Make the test pass before optimizing.',
     },
     {
         name: '05 / Shared context',
         caption:
-            'Consistent structure and conventions carry the same intent through every layer, for human and AI readers alike.',
+            'Code sheets align to one consistent structure, giving people and AI the same context.',
     },
 ];
 
@@ -56,7 +59,7 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
 <template>
     <figure
         ref="figure"
-        class="architecture-visual relative m-0 grid min-h-[550px] auto-rows-auto content-center justify-items-stretch gap-[18px] self-stretch overflow-hidden px-[clamp(22px,3.8vw,64px)] py-8"
+        class="architecture-visual relative m-0 grid min-h-0 min-w-0 auto-rows-auto content-center justify-items-stretch gap-6 self-stretch overflow-hidden py-6"
         :data-state="active"
     >
         <figcaption
@@ -83,23 +86,12 @@ const scene = computed(() => scenes[props.active] ?? scenes[0]!);
                 />
             </Transition>
         </div>
-        <div
-            class="architecture-detail flex flex-wrap items-start gap-x-5 gap-y-3"
-        >
+        <div class="architecture-detail">
             <p
                 class="architecture-description max-w-[50ch] text-[clamp(14px,1.15vw,17px)] leading-[1.55] text-[#b3b9b3]"
             >
                 {{ scene.caption }}
             </p>
-            <button
-                v-if="!reducedMotion"
-                type="button"
-                class="min-h-11 cursor-pointer border border-portfolio-line bg-transparent px-2.5 py-[7px] font-grotesk text-[11px] whitespace-nowrap text-portfolio-muted hover:border-portfolio-accent hover:text-portfolio-accent aria-pressed:border-portfolio-accent aria-pressed:text-portfolio-accent nav:min-h-9"
-                :aria-pressed="paused"
-                @click="emit('update:paused', !paused)"
-            >
-                {{ paused ? 'Resume flow' : 'Pause flow' }}
-            </button>
         </div>
     </figure>
 </template>
