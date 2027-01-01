@@ -39,6 +39,7 @@ class HandleInertiaRequests extends Middleware
         $pages = config('portfolio.pages');
         $routeName = $request->route()?->getName() ?? '';
         $page = $pages[$routeName] ?? $pages['home'];
+        $structuredData = $pages[$routeName]['structured_data'] ?? null;
 
         return [
             ...parent::share($request),
@@ -56,6 +57,10 @@ class HandleInertiaRequests extends Middleware
                 'imageAlt' => $siteName,
                 'locale' => 'en_US',
                 'twitterCard' => 'summary_large_image',
+                'structuredData' => $structuredData === null ? null : json_encode(
+                    $structuredData,
+                    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR,
+                ),
             ],
         ];
     }

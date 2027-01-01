@@ -15,6 +15,7 @@ type SharedSeo = {
     imageAlt?: string;
     locale?: string;
     twitterCard?: string;
+    structuredData?: string | null;
 };
 
 const props = withDefaults(
@@ -73,6 +74,11 @@ const imageHeight = computed(() => seo.value?.imageHeight ?? 743);
 const imageAlt = computed(() => props.imageAlt ?? seo.value?.imageAlt ?? '');
 const locale = computed(() => seo.value?.locale ?? 'en_US');
 const twitterCard = computed(() => seo.value?.twitterCard ?? 'summary');
+const structuredData = computed(() =>
+    !props.noindex && page.component === 'Home'
+        ? seo.value?.structuredData
+        : null,
+);
 </script>
 
 <template>
@@ -161,5 +167,12 @@ const twitterCard = computed(() => seo.value?.twitterCard ?? 'summary');
             name="twitter:image:alt"
             :content="imageAlt"
         />
+        <component
+            :is="'script'"
+            v-if="structuredData"
+            head-key="structured-data"
+            type="application/ld+json"
+            >{{ structuredData }}</component
+        >
     </Head>
 </template>

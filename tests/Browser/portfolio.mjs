@@ -67,6 +67,22 @@ async function verifyNuvioBorders(page) {
     assert.ok(borders.takeaway && borders.journey, 'Nuvio uses a full-width chapter divider without short rules across its scroll journey');
 }
 
+async function verifyProfileIdentity(page) {
+    const script = page.locator('head script[type="application/ld+json"]');
+    await script.waitFor({ state: 'attached' });
+    assert.equal(await script.count(), 1, 'Home has exactly one structured-data script');
+    const data = JSON.parse(await script.textContent());
+    const [website, profile] = data['@graph'];
+    assert.equal(website.url, 'https://jellestek.com/');
+    assert.equal(profile.mainEntity.name, 'Jelle Stekelenburg');
+    assert.equal(profile.mainEntity['@type'], 'Person');
+    assert.equal(profile.isPartOf['@id'], website['@id']);
+    assert.deepEqual(profile.mainEntity.sameAs, [
+        'https://github.com/jellestekelenburg',
+        'https://www.linkedin.com/in/jelle-stekelenburg/',
+    ]);
+}
+
 const browser = await chromium.launch({ headless: true });
 try {
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
@@ -81,6 +97,7 @@ try {
         const response = await page.goto(baseUrl);
         assert.equal(response.status(), 200);
         await page.getByRole('heading', { name: 'Build for the moments that matter.' }).waitFor();
+        await verifyProfileIdentity(page);
         await page.evaluate(() => document.fonts.ready);
         assert.ok(await page.locator('.scroll-words span[aria-hidden]').evaluateAll((words) => words.every((word) => getComputedStyle(word).opacity === '1')), 'Reduced motion must show the entire approach text');
         for (const heading of await page.locator('.hero-heading, .display-title').all()) {
@@ -947,6 +964,7 @@ try {
     const readingMotif = await phone.locator('.editorial-motif--reading').boundingBox();
     assert.ok(readingMotif.width >= 170 && readingMotif.x >= 0 && readingMotif.x + readingMotif.width <= 320);
 
+    await verifyProfileIdentity(phone);
     await phone.getByRole('link', {name:'Explore project'}).tap();
     await phone.waitForURL('**/projects/nuvio');
     await phone.getByRole('heading', {level:1, name:/Nuvio/}).waitFor();
@@ -956,6 +974,7 @@ try {
     assert.equal(await phone.locator('link[rel="canonical"]').getAttribute('href'), `${baseUrl}/projects/nuvio`);
     assert.equal(await phone.locator('meta[property="og:type"]').getAttribute('content'), 'article');
     assert.equal(await phone.locator('meta[name="robots"]').getAttribute('content'), 'index, follow');
+    await phone.locator('head script[type="application/ld+json"]').waitFor({ state: 'detached' });
     await phone.waitForFunction(() => document.querySelector('[data-pinned]')?.dataset.pinned === 'false');
     assert.equal(await phone.locator('.nuvio-scene').count(), 3);
     assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -986,6 +1005,7 @@ try {
     await phone.waitForFunction(url => document.querySelector('link[rel="canonical"]')?.getAttribute('href') === url && document.querySelector('meta[property="og:type"]')?.getAttribute('content') === 'website', baseUrl.replace(/\/$/, ''));
     assert.equal(await phone.locator('link[rel="canonical"]').count(), 1);
     await phone.waitForFunction(() => document.querySelector('#main-navigation [aria-current="location"]')?.getAttribute('href') === '#work');
+    await verifyProfileIdentity(phone);
     assert.deepEqual(touchErrors, []);
     await phone.close();
     console.log('320px WebKit normal-motion touch CTA: passed');

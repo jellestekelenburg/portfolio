@@ -48,6 +48,9 @@
         <meta data-inertia="twitter:description" name="twitter:description" content="{{ $description }}">
         <meta data-inertia="twitter:image" name="twitter:image" content="{{ $image }}">
         <meta data-inertia="twitter:image:alt" name="twitter:image:alt" content="{{ $siteName }}">
+        @if (($page['component'] ?? null) === 'Home' && !empty($page['props']['seo']['structuredData']))
+            <script type="application/ld+json" data-inertia="structured-data">{!! $page['props']['seo']['structuredData'] !!}</script>
+        @endif
     </x-inertia::head>
 </head>
 <body class="antialiased">
