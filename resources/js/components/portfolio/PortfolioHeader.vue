@@ -60,6 +60,7 @@ useResizeObserver(header, scheduleChapterUpdate);
 
 onMounted(() => {
     content.value = document.getElementById('main');
+    menuOpen.value = window.location.hash === '#main-navigation';
     scheduleChapterUpdate();
 });
 onBeforeUnmount(() => {
@@ -140,6 +141,19 @@ function onHeaderFocusOut(event: FocusEvent) {
                 />
                 <span>Jelle Stekelenburg</span>
             </a>
+            <a
+                href="#main-navigation"
+                class="static-menu-toggle hidden min-h-11 min-w-11 place-items-center p-2 text-portfolio-paper"
+                aria-label="Open menu"
+                aria-controls="main-navigation"
+                ><Menu :size="25"
+            /></a>
+            <a
+                href="#main"
+                class="static-menu-close hidden min-h-11 min-w-11 place-items-center p-2 text-portfolio-paper"
+                aria-label="Close menu"
+                ><X :size="25"
+            /></a>
             <button
                 type="button"
                 ref="menuButton"

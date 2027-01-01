@@ -34,7 +34,8 @@ const decisions = [
 const flow = ref<HTMLElement | null>(null);
 const wide = useMediaQuery('(min-width: 900px) and (min-height: 730px)');
 const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
-const pinned = computed(() => wide.value && !reduced.value);
+const mounted = ref(false);
+const pinned = computed(() => mounted.value && wide.value && !reduced.value);
 const selected = ref(0);
 const scrollPosition = ref(0);
 const progress = ref([0, 0, 0]);
@@ -130,7 +131,10 @@ useEventListener('scroll', scheduleUpdate, { passive: true });
 useEventListener('resize', scheduleUpdate, { passive: true });
 useResizeObserver(flow, scheduleUpdate);
 watch([pinned, reduced], scheduleUpdate, { flush: 'post' });
-onMounted(scheduleUpdate);
+onMounted(() => {
+    mounted.value = true;
+    scheduleUpdate();
+});
 onBeforeUnmount(() => {
     if (frame) cancelAnimationFrame(frame);
 });

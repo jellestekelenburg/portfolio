@@ -62,6 +62,10 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rendering: [csr, ssr]
     steps:
       - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
@@ -74,7 +78,7 @@ jobs:
       - run: composer install --no-interaction --prefer-dist --optimize-autoloader
       - run: npm ci
       - run: cp .env.example .env && php artisan key:generate --no-interaction
-      - run: npm run build
+      - run: npm run ${{ matrix.rendering == 'ssr' && 'build:ssr' || 'build' }}
       - name: Install isolated browser test dependency
         run: |
           npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --package-lock=false playwright@1.62.1
@@ -84,17 +88,26 @@ jobs:
           SESSION_DRIVER: cookie
           CACHE_STORE: array
           PORTFOLIO_URL: http://127.0.0.1:8000
+          INERTIA_SSR_ENABLED: ${{ matrix.rendering == 'ssr' && 'true' || 'false' }}
+          PORTFOLIO_BROWSER_PACKAGE: ${{ runner.temp }}/portfolio-browser/package.json
         run: |
+          if [ "$INERTIA_SSR_ENABLED" = true ]; then
+            node bootstrap/ssr/ssr.js > "$RUNNER_TEMP/portfolio-ssr.log" 2>&1 &
+            curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:13714/health
+          fi
           php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
           for i in $(seq 1 30); do
             if curl --fail --silent "$PORTFOLIO_URL" > /dev/null; then break; fi
             sleep 1
           done
-          PORTFOLIO_BROWSER_PACKAGE="$RUNNER_TEMP/portfolio-browser/package.json" node tests/Browser/portfolio.mjs
+          if [ "$INERTIA_SSR_ENABLED" = true ]; then
+            node tests/Browser/portfolio-ssr.mjs
+          fi
+          node tests/Browser/portfolio.mjs
       - name: Upload desktop and mobile previews
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portfolio-preview
+          name: ${{ matrix.rendering == 'ssr' && 'portfolio-ssr-preview' || 'portfolio-preview' }}
           path: artifacts/
           if-no-files-found: ignore

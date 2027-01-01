@@ -391,3 +391,35 @@
         padding-inline: 18px calc(var(--pixel-bolt-size) + 8px);
     }
 }
+
+/* Keep the server-rendered editorial content readable until the client mounts.
+   Also covers a failed or blocked module with CSS loaded. */
+html:not([data-portfolio-enhanced]) [data-editorial-reveal],
+[data-editorial-reveal][data-already-visible] {
+    opacity: 1 !important;
+    transform: none !important;
+}
+html:not([data-portfolio-enhanced]) .scroll-words span[aria-hidden] {
+    opacity: 1 !important;
+}
+@media (max-width: 759px) {
+    html:not([data-portfolio-enhanced]) .static-menu-toggle {
+        @apply grid;
+    }
+    html:not([data-portfolio-enhanced]) .menu-toggle {
+        @apply hidden;
+    }
+    html:not([data-portfolio-enhanced]) .site-nav:target {
+        @apply flex;
+    }
+    html:not([data-portfolio-enhanced])
+        .site-header:has(.site-nav:target)
+        .static-menu-toggle {
+        @apply hidden;
+    }
+    html:not([data-portfolio-enhanced])
+        .site-header:has(.site-nav:target)
+        .static-menu-close {
+        @apply grid;
+    }
+}

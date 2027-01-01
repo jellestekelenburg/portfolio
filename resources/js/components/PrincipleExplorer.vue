@@ -21,7 +21,8 @@ const sticky = ref<HTMLElement | null>(null);
 const active = ref(0);
 const wide = useMediaQuery('(min-width: 1040px) and (min-height: 700px)');
 const reduce = useReducedMotion();
-const pinned = computed(() => wide.value && !reduce.value);
+const mounted = ref(false);
+const pinned = computed(() => mounted.value && wide.value && !reduce.value);
 let frame = 0;
 
 function scrollTrack() {
@@ -80,7 +81,10 @@ useEventListener('scroll', scheduleUpdate, { passive: true });
 useEventListener('resize', scheduleUpdate, { passive: true });
 useResizeObserver(stage, scheduleUpdate);
 watch(pinned, scheduleUpdate, { flush: 'post' });
-onMounted(scheduleUpdate);
+onMounted(() => {
+    mounted.value = true;
+    scheduleUpdate();
+});
 onBeforeUnmount(() => {
     if (frame) cancelAnimationFrame(frame);
 });

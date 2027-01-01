@@ -30,6 +30,7 @@ const tools = [
             />
             <div>
                 <motion.h2
+                    data-editorial-reveal
                     class="display-title"
                     :initial="reduce ? false : { opacity: 0, y: 28 }"
                     :while-in-view="{ opacity: 1, y: 0 }"
