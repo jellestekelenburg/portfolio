@@ -55,6 +55,7 @@ const books = [
     <section id="learning" tabindex="-1" class="learning-section">
         <div class="learning-heading shell chapter-heading">
             <motion.h2
+                data-editorial-reveal
                 class="display-title"
                 :initial="reduce ? false : { opacity: 0, y: 28 }"
                 :while-in-view="{ opacity: 1, y: 0 }"

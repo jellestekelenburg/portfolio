@@ -108,6 +108,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                             class="hero-line block overflow-hidden pb-[0.07em]"
                             aria-hidden="true"
                             ><motion.span
+                                data-editorial-reveal
                                 :initial="
                                     reduce ? false : { y: '108%', opacity: 0 }
                                 "
@@ -127,6 +128,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                         ></span>
                     </h1>
                     <motion.p
+                        data-editorial-reveal
                         class="hero-lede mt-[27px] max-w-[340px] text-[17px] leading-[1.5] text-[#929792] nav:mt-[38px] nav:max-w-[500px] nav:text-[clamp(18px,1.52vw,22px)] split:max-w-[570px]"
                         :initial="reduce ? false : { opacity: 0, y: 12 }"
                         :animate="{ opacity: 1, y: 0 }"
@@ -139,6 +141,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                         architecture and systems designed to last.</motion.p
                     >
                     <motion.div
+                        data-editorial-reveal
                         :initial="reduce ? false : { opacity: 0, y: 10 }"
                         :animate="{ opacity: 1, y: 0 }"
                         :transition="{
@@ -165,6 +168,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                 />
                 <div class="manifesto-content shell text-center">
                     <motion.h2
+                        data-editorial-reveal
                         class="display-title"
                         :initial="reduce ? false : { opacity: 0, y: 34 }"
                         :while-in-view="{ opacity: 1, y: 0 }"
@@ -184,6 +188,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
             <section id="principles" tabindex="-1" class="principles-section">
                 <div class="shell chapter-heading">
                     <motion.h2
+                        data-editorial-reveal
                         class="display-title"
                         :initial="reduce ? false : { opacity: 0, y: 28 }"
                         :while-in-view="{ opacity: 1, y: 0 }"
@@ -208,6 +213,7 @@ const titleLines = ['Build for the', 'moments that', 'matter'];
                 </div>
                 <div class="contact-layout relative z-[2] shell">
                     <motion.h2
+                        data-editorial-reveal
                         class="display-title text-[62px] nav:text-[clamp(64px,7vw,110px)]"
                         :initial="reduce ? false : { opacity: 0, y: 25 }"
                         :while-in-view="{ opacity: 1, y: 0 }"

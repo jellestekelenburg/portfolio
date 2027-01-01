@@ -4,11 +4,16 @@ import {
     useEventListener,
     useMediaQuery,
 } from '@vueuse/core';
-import { ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
-const enabled = useMediaQuery(
+const pointerCapable = useMediaQuery(
     '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)',
 );
+const mounted = ref(false);
+const enabled = computed(() => mounted.value && pointerCapable.value);
+onMounted(() => {
+    mounted.value = true;
+});
 const follower = ref<HTMLElement | null>(null);
 const visible = ref(false);
 const interactive = ref(false);

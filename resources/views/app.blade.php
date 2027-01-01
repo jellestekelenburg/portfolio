@@ -25,7 +25,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    @vite(['resources/js/app.ts'])
+    @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
 
     <x-inertia::head>
         <title>{{ $title }}</title>
