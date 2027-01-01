@@ -51,3 +51,39 @@ it('advertises exactly the indexable portfolio pages in the canonical sitemap', 
     expect($urls)->toEqualCanonicalizing($expectedUrls)
         ->and(file_get_contents(public_path('robots.txt')))->toContain('Sitemap: '.$base.'/sitemap.xml');
 });
+
+it('publishes the same structured identity in initial HTML and Inertia props', function () {
+    $response = $this->get(route('home'))->assertOk();
+    $document = new DOMDocument;
+    $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $scripts = (new DOMXPath($document))->query('//head/script[@type="application/ld+json"]');
+
+    expect($scripts->length)->toBe(1);
+    $json = $scripts->item(0)->textContent;
+    $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+    [$website, $profile] = $data['@graph'];
+
+    expect($data['@context'])->toBe('https://schema.org')
+        ->and($website['@type'])->toBe('WebSite')
+        ->and($website['url'])->toBe('https://jellestek.com/')
+        ->and($website['name'])->toBe('Jelle Stekelenburg')
+        ->and($profile['@type'])->toBe('ProfilePage')
+        ->and($profile['isPartOf']['@id'])->toBe($website['@id'])
+        ->and($profile['mainEntity']['@type'])->toBe('Person')
+        ->and($profile['mainEntity']['name'])->toBe('Jelle Stekelenburg')
+        ->and($profile['mainEntity']['sameAs'])->toBe([
+            'https://github.com/jellestekelenburg',
+            'https://www.linkedin.com/in/jelle-stekelenburg/',
+        ]);
+
+    $response->assertInertia(fn (Assert $page) => $page->where('seo.structuredData', $json));
+});
+
+it('does not present project or missing pages as a profile page', function (string $path, int $status) {
+    $this->get($path)
+        ->assertStatus($status)
+        ->assertDontSee('<script type="application/ld+json"', false);
+})->with([
+    ['/projects/nuvio', 200],
+    ['/missing-page', 404],
+]);
